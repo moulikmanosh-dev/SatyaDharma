@@ -607,7 +607,7 @@
                 const path = `uploads/${type}/${safeName}`;
                 const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, selectedUploadFile, { upsert: false });
                 if (upErr) {
-                    showToast('Storage আপলোড ব্যর্থ: ' + upErr.message, 'error');
+                    showToast('Storage আপলোড ব্যর্থ (API Key/Bucket চেক করুন): ' + upErr.message, 'error');
                     return;
                 }
                 const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
