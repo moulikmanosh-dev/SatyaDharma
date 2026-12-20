@@ -1496,19 +1496,38 @@
             const pendingList = document.getElementById('pending-list');
             if (pendingList) {
                 pendingList.innerHTML = pending.length
-                    ? pending.map(m => `
-                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-obsidian/80 border border-gold-400/20">
-                            <div>
-                                <p class="text-sm font-semibold text-white">${m.title}</p>
-                                <p class="text-xs text-slate-400">${formatMediaMeta(m)} • ${m.type}</p>
+                    ? pending.map(m => {
+                        const ytId = extractYouTubeId(m.url);
+                        const isAudio = m.type === 'music' || /\.(mp3|wav|ogg|m4a|aac)(\?|$)/i.test(m.url || '');
+                        const isVideo = m.type === 'videos' || /\.(mp4|webm|mov)(\?|$)/i.test(m.url || '');
+                        const previewHtml = ytId
+                            ? `<div class="aspect-video w-full max-w-md rounded-xl overflow-hidden bg-obsidian border border-gold-400/20"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${m.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe></div>`
+                            : isAudio
+                                ? `<audio controls src="${m.url}" class="w-full max-w-md h-9"></audio>`
+                                : isVideo
+                                    ? `<video controls src="${m.url}" class="w-full max-w-md max-h-56 rounded-xl bg-obsidian border border-gold-400/20"></video>`
+                                    : `<img src="${m.url}" alt="${m.title}" class="w-full max-w-md max-h-56 object-contain rounded-xl bg-obsidian border border-gold-400/20" onerror="this.src='https://placehold.co/600x360/121826/E2BA5A?text=Preview+Unavailable'">`;
+
+                        return `
+                        <div class="flex flex-col gap-3 p-3.5 rounded-xl bg-obsidian/80 border border-gold-400/20">
+                            <div class="flex flex-wrap items-start justify-between gap-2">
+                                <div>
+                                    <p class="text-sm font-semibold text-white">${m.title}</p>
+                                    <p class="text-xs text-slate-400">${formatMediaMeta(m)} • ${m.type}</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <a href="${m.url}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-200 text-xs font-semibold">
+                                        <i class="fa-solid fa-up-right-from-square mr-1"></i>Open
+                                    </a>
+                                    <button type="button" onclick="approveMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">Approve</button>
+                                    <button type="button" onclick="openEditMediaModal('${m.id}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">Edit</button>
+                                    <button type="button" onclick="rejectMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">Reject</button>
+                                </div>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="approveMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">Approve</button>
-                                <button type="button" onclick="openEditMediaModal('${m.id}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">Edit</button>
-                                <button type="button" onclick="rejectMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">Reject</button>
-                            </div>
+                            <div class="pt-1">${previewHtml}</div>
                         </div>
-                    `).join('')
+                    `;
+                    }).join('')
                     : '<p class="text-xs text-slate-400">কোনো Pending ফাইল নেই।</p>';
             }
         }
@@ -1518,6 +1537,19 @@
             syncAdminUI();
             showToast('Pending তালিকা রিফ্রেশ হয়েছে');
         }
+
+        function extractYouTubeId(url) {
+            if (!url) return '';
+            const str = String(url).trim();
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([A-Za-z0-9_-]{11})/,
+                /youtu\.be\/([A-Za-z0-9_-]{11})/
+            ];
+            for (const rx of patterns) {
+                const match = str.match(rx);
+                if (match && match[1]) return match[1];
+            }
+            return '';
         }
 
         async function approveMedia(id) {
