@@ -121,7 +121,7 @@
                         <path d="M74 56 C66 46, 58 48, 50 64 C60 68, 70 65, 74 56 Z" />
                         <path d="M24 74 Q50 82 76 74" />
                     </svg>
-                    <img id="brand-logo-img" src="" alt="SATYADHARMA Logo" class="hidden w-full h-full object-contain rounded-xl" onerror="resetBrandLogo(true)">
+                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি (max 100MB), ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।</p>
                 </div>
                 <div class="leading-tight">
                     <span class="block font-serif text-xl sm:text-2xl font-bold gold-gradient-text tracking-wide">সত্যধর্ম্ম</span>
@@ -322,12 +322,12 @@
                 <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35 space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="px-3.5 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer">
-                            <i class="fa-solid fa-folder-open mr-1.5"></i>ডিভাইস থেকে ফাইল / Choose File
-                            <input id="up-file" type="file" accept="image/*" onchange="handlePublicFileChange(event)" class="hidden">
+                            <i class="fa-solid fa-folder-open mr-1.5"></i>ডিভাইস থেকে ফাইল / Choose Files
+                            <input id="up-file" type="file" accept="image/*" multiple onchange="handlePublicFileChange(event)" class="hidden">
                         </label>
                         <button type="button" onclick="clearPublicUploadFile()" class="text-xs text-slate-400 hover:text-rose-300 cursor-pointer">ক্লিয়ার / Clear</button>
                     </div>
-                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি (max 2MB), ভিডিও বা অডিও ফাইল (max 50MB) সরাসরি আপলোড করুন।</p>
+                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি (max 10MB), ভিডিও বা অডিও ফাইল (max 50MB) একসাথে একাধিক আপলোড করুন।</p>
                 </div>
 
                 <div class="space-y-2.5 pt-1">
@@ -442,6 +442,7 @@
             : null;
 
         let selectedUploadFile = null;
+        let selectedUploadFiles = [];
         let selectedInvitationFile = null;
         let isAdminAuthenticated = false;
         let currentTab = 'home';
@@ -527,12 +528,164 @@
         function openUploadModal() {
             uploadedFileDataUrl = '';
             selectedUploadFile = null;
+            selectedUploadFiles = [];
             const fileInput = document.getElementById('up-file');
             if (fileInput) fileInput.value = '';
             const info = document.getElementById('up-file-info');
-            if (info) info.textContent = 'ছবি (max 2MB) সরাসরি যুক্ত করা যাবে; বড় ভিডিও/অডিওর ক্ষেত্রে লিংক দিন।';
+            if (info) info.textContent = 'ছবি (max 10MB), ভিডিও বা অডিও ফাইল (max 50MB) একসাথে একাধিক আপলোড করুন।';
             syncUploadInputMode();
             document.getElementById('upload-modal').classList.replace('hidden', 'flex');
+        }
+
+        function syncUploadInputMode() {
+            const type = document.getElementById('up-type')?.value || 'image';
+            const fileInput = document.getElementById('up-file');
+            if (!fileInput) return;
+            if (type === 'image') fileInput.accept = 'image/*';
+            else if (type === 'videos') fileInput.accept = 'video/*';
+            else fileInput.accept = 'audio/*';
+            const info = document.getElementById('up-file-info');
+            if (info && !selectedUploadFiles.length) {
+                info.textContent = type === 'image'
+                    ? 'ছবি (max 100MB) একসাথে একাধিক আপলোড করুন।'
+                    : 'ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।';
+            }
+        }
+
+        function handlePublicFileChange(event) {
+            const files = Array.from(event.target.files || []);
+            if (!files.length) return;
+            const type = document.getElementById('up-type')?.value || 'image';
+            const maxBytes = type === 'image' ? 100 * 1024 * 1024 : 1024 * 1024 * 1024;
+            const validFiles = [];
+            let skipped = 0;
+
+            for (const file of files) {
+                if (file.size > maxBytes) {
+                    skipped++;
+                    continue;
+                }
+                validFiles.push(file);
+            }
+
+            if (!validFiles.length) {
+                showToast(type === 'image' ? 'সব ছবি ১০০ MB এর বড় / Max 100MB' : 'সব ফাইল ১ GB এর বড় / Max 1GB', 'error');
+                event.target.value = '';
+                return;
+            }
+
+            selectedUploadFiles = validFiles;
+            selectedUploadFile = validFiles[0];
+
+            const titleInput = document.getElementById('up-title');
+            if (titleInput && !titleInput.value.trim()) {
+                titleInput.value = validFiles.length === 1
+                    ? validFiles[0].name.replace(/\.[^.]+$/, '')
+                    : `${validFiles[0].name.replace(/\.[^.]+$/, '')} (+${validFiles.length - 1})`;
+            }
+
+            const info = document.getElementById('up-file-info');
+            if (info) {
+                const skipNote = skipped ? ` (${skipped}টি ফাইল সাইজের কারণে বাদ)` : '';
+                info.textContent = validFiles.length === 1
+                    ? `সিলেক্টেড: ${validFiles[0].name}${skipNote}`
+                    : `সিলেক্টেড: ${validFiles.length}টি ফাইল${skipNote}`;
+            }
+
+            if (!sb && validFiles.length === 1) {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    uploadedFileDataUrl = String(reader.result || '');
+                };
+                reader.readAsDataURL(validFiles[0]);
+            } else {
+                uploadedFileDataUrl = '';
+            }
+            showToast(`${validFiles.length}টি ফাইল প্রস্তুত হয়েছে!`);
+        }
+
+        function clearPublicUploadFile() {
+            selectedUploadFile = null;
+            selectedUploadFiles = [];
+            uploadedFileDataUrl = '';
+            const fileInput = document.getElementById('up-file');
+            if (fileInput) fileInput.value = '';
+            const info = document.getElementById('up-file-info');
+            if (info) info.textContent = 'ছবি (max 100MB), ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।';
+        }
+
+        async function submitPublicUpload(e) {
+            e.preventDefault();
+            const baseTitle = document.getElementById('up-title').value.trim();
+            const type = document.getElementById('up-type').value;
+            const festival = document.getElementById('up-festival').value;
+            const year = (document.getElementById('up-year')?.value || '').trim();
+            const eventDate = (document.getElementById('up-date')?.value || '').trim();
+
+            const filesToUpload = selectedUploadFiles.length ? selectedUploadFiles : (selectedUploadFile ? [selectedUploadFile] : []);
+
+            if (!filesToUpload.length && !uploadedFileDataUrl.trim()) {
+                showToast('আগে ডিভাইস থেকে অন্তত একটি ফাইল নির্বাচন করুন।', 'error');
+                return;
+            }
+
+            let uploadedCount = 0;
+
+            if (sb && filesToUpload.length) {
+                for (let i = 0; i < filesToUpload.length; i++) {
+                    const file = filesToUpload[i];
+                    const cleanName = file.name.replace(/\.[^.]+$/, '');
+                    const itemTitle = filesToUpload.length === 1 ? baseTitle : `${baseTitle || cleanName} (${i + 1})`;
+                    const safeName = `${Date.now()}_${i}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+                    const path = `uploads/${type}/${safeName}`;
+
+                    const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false });
+                    if (upErr) {
+                        showToast(`Storage আপলোড ব্যর্থ (${file.name}): ` + upErr.message, 'error');
+                        return;
+                    }
+                    const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+                    const url = pub.publicUrl;
+
+                    const payload = { title: itemTitle, type, festival, url, status: 'pending' };
+                    if (year) payload.year = year;
+                    if (eventDate) payload.event_date = eventDate;
+
+                    let { error: dbErr } = await sb.from('media_items').insert(payload);
+                    if (dbErr && (dbErr.message?.includes('year') || dbErr.message?.includes('event_date'))) {
+                        const metaTag = [year, eventDate].filter(Boolean).join(' • ');
+                        const fallbackFestival = metaTag ? `${festival} (${metaTag})` : festival;
+                        const retry = await sb.from('media_items').insert({
+                            title: itemTitle,
+                            type,
+                            festival: fallbackFestival,
+                            url,
+                            status: 'pending'
+                        });
+                        dbErr = retry.error;
+                    }
+                    if (dbErr) {
+                        showToast('DB সেভ ব্যর্থ: ' + dbErr.message, 'error');
+                        return;
+                    }
+                    uploadedCount++;
+                }
+                await loadSupabaseData();
+            } else {
+                const url = uploadedFileDataUrl.trim();
+                if (!baseTitle || !url) return;
+                mediaItems.unshift({ id: 'm_' + Date.now(), title: baseTitle, type, festival, year, event_date: eventDate, status: 'pending', url });
+                uploadedCount = 1;
+            }
+
+            selectedUploadFile = null;
+            selectedUploadFiles = [];
+            uploadedFileDataUrl = '';
+            e.target.reset();
+            closeModal('upload-modal');
+            updatePendingBadge();
+            if (isAdminAuthenticated) syncAdminUI();
+            showToast(`${uploadedCount}টি ফাইল Pending এ জমা হয়েছে! Admin Approve করলে Public হবে।`);
         }
 
         function syncUploadInputMode() {
