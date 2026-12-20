@@ -892,7 +892,10 @@
 
         function renderFestivalControls() {
             const select = document.getElementById('up-festival');
-            if (select) select.innerHTML = FESTIVALS.map(f => `<option value="${f}">${f}</option>`).join('');
+            if (select) {
+                const uploadFestivals = [...FESTIVALS, 'অন্যান্য'];
+                select.innerHTML = uploadFestivals.map(f => `<option value="${f}">${f}</option>`).join('');
+            }
 
             const progSelect = document.getElementById('prog-festival');
             if (progSelect) progSelect.innerHTML = FESTIVALS.map(f => `<option value="${f}">${f}</option>`).join('');
@@ -1006,6 +1009,21 @@
                         status: 'approved'
                     });
                     insErr = retry.error;
+                }
+                if (insErr && /check constraint|type_check|violates check/i.test(String(insErr.message || ''))) {
+                    const fallback = await sb.from('media_items').insert({
+                        title,
+                        type: 'videos',
+                        festival,
+                        url: publicUrl,
+                        status: 'approved'
+                    });
+                    if (!fallback.error) {
+                        insErr = null;
+                        showToast('DB-তে program constraint নেই; SQL চালিয়ে আপডেট করুন।');
+                    } else {
+                        insErr = fallback.error;
+                    }
                 }
                 if (insErr) {
                     showToast('DB Error: ' + insErr.message, 'error');
