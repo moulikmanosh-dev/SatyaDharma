@@ -376,10 +376,10 @@
                         <i class="fa-brands fa-youtube mr-1"></i>YouTube URL
                     </button>
                 </div>
-
-                <div id="up-yt-box" class="hidden space-y-1.5">
-                    <input id="up-youtube-url" type="url" placeholder="YouTube URL (যেমন: https://youtu.be/...)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                <div id="up-yt-box" class="hidden space-y-2">
+                    <input id="up-youtube-url" oninput="updateYouTubePreview()" type="url" placeholder="YouTube URL (যেমন: https://youtu.be/...)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                     <p id="up-yt-help" class="text-[11px] text-slate-400">শাস্ত্রপাঠের জন্য বৈধ YouTube লিংক দিন; Approve হলে প্লেয়ারে দেখাবে।</p>
+                    <div id="up-yt-preview" class="hidden aspect-video w-full rounded-xl overflow-hidden bg-obsidian border border-gold-400/25"></div>
                 </div>
 
                 <div id="up-file-box" class="p-3.5 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35 space-y-2">
@@ -793,6 +793,7 @@
             if (ytInput) ytInput.value = '';
             const customSub = document.getElementById('up-custom-subtab');
             if (customSub) customSub.value = '';
+            updateYouTubePreview();
             syncUploadSubtabSelect();
             syncUploadInputMode();
             const modal = document.getElementById('upload-modal');
@@ -897,6 +898,7 @@
                 if (fileBox) fileBox.classList.add('hidden');
                 if (ytBox) ytBox.classList.remove('hidden');
                 if (ytHelp) ytHelp.textContent = 'শাস্ত্রপাঠের জন্য বৈধ YouTube লিংক দিন; Approve হলে প্লেয়ারে দেখাবে।';
+                updateYouTubePreview();
                 clearPublicUploadFile();
                 return;
             }
@@ -906,10 +908,12 @@
                     if (fileBox) fileBox.classList.add('hidden');
                     if (ytBox) ytBox.classList.remove('hidden');
                     if (ytHelp) ytHelp.textContent = 'সঙ্গীত/পাঠের জন্য বৈধ YouTube লিংক দিন; Approve হলে দেখাবে।';
+                    updateYouTubePreview();
                     clearPublicUploadFile();
                     return;
                 }
                 if (ytBox) ytBox.classList.add('hidden');
+                if (updateYouTubePreview) updateYouTubePreview();
                 if (fileBox) fileBox.classList.remove('hidden');
                 if (fileInput) fileInput.accept = 'audio/*,video/*,image/*';
                 const info = document.getElementById('up-file-info');
@@ -920,6 +924,7 @@
             }
 
             if (ytBox) ytBox.classList.add('hidden');
+            updateYouTubePreview();
             if (fileBox) fileBox.classList.remove('hidden');
             if (!fileInput) return;
             if (type === 'image') fileInput.accept = 'image/*';
@@ -1076,6 +1081,21 @@
                                 status: 'pending'
                             });
                             insErr = retry.error;
+                        }
+                        if (insErr && /check constraint|type_check/i.test(String(insErr.message || ''))) {
+                            const fallback = await sb.from('media_items').insert({
+                                title: baseTitle,
+                                type: 'videos',
+                                festival,
+                                url: watchUrl,
+                                status: 'pending'
+                            });
+                            if (!fallback.error) {
+                                insErr = null;
+                                showToast('DB-তে নতুন type constraint নেই; videos হিসেবে সেভ হয়েছে।');
+                            } else {
+                                insErr = fallback.error;
+                            }
                         }
                         if (insErr) {
                             showToast(`DB Error: ${insErr.message}`, 'error');
@@ -1552,13 +1572,35 @@
             return '';
         }
 
+        function updateYouTubePreview() {
+            const box = document.getElementById('up-yt-preview');
+            const input = document.getElementById('up-youtube-url');
+            if (!box || !input) return;
+
+            const raw = (input.value || '').trim();
+            if (!raw) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+
+            const ytId = extractYouTubeId(raw);
+            box.classList.remove('hidden');
+            if (!ytId) {
+                box.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-rose-300 px-3 text-center">বৈধ YouTube লিংক নয় / Invalid YouTube URL</div>`;
+                return;
+            }
+
+            box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="YouTube Preview" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+        }
+
         async function approveMedia(id) {
             if (sb && isUuid(id)) {
                 const { error } = await sb.from('media_items').update({ status: 'approved' }).eq('id', id);
                 if (error) { showToast(error.message, 'error'); return; }
                 await loadSupabaseData();
             } else {
-                const item = mediaItems.find(m => m.id === id);
+                const item = mediaItems.find(m => String(m.id) === String(id));
                 if (item) item.status = 'approved';
             }
             renderSlider();
