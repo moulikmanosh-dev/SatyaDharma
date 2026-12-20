@@ -628,17 +628,18 @@
             }
             showToast('ফাইল প্রস্তুত হয়েছে!');
         }
-            const reader = new FileReader();
-            reader.onload = () => {
-                uploadedFileDataUrl = String(reader.result || '');
-                const urlInput = document.getElementById('up-url');
-                if (urlInput) urlInput.value = uploadedFileDataUrl;
-                const titleInput = document.getElementById('up-title');
-                if (titleInput && !titleInput.value.trim()) {
-                    titleInput.value = file.name.replace(/\.[^.]+$/, '');
-                }
-                const info = document.getElementById('up-file-info');
-                if (info) info.textContent = `সিলেক্টেড: ${file.name}`;
+
+        function clearPublicUploadFile() {
+            selectedUploadFile = null;
+            uploadedFileDataUrl = '';
+            const fileInput = document.getElementById('up-file');
+            if (fileInput) fileInput.value = '';
+            const urlInput = document.getElementById('up-url');
+            if (urlInput && urlInput.value.startsWith('data:')) urlInput.value = '';
+            const info = document.getElementById('up-file-info');
+            if (info) info.textContent = 'ছবি (max 2MB) সরাসরি যুক্ত করা যাবে; বড় ভিডিও/অডিওর ক্ষেত্রে লিংক দিন।';
+        }
+
         async function submitPublicUpload(e) {
             e.preventDefault();
             const title = document.getElementById('up-title').value.trim();
@@ -706,6 +707,27 @@
             showToast('Admin Logged In');
         }
 
+        function renderUpcoming() {
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val || '';
+            };
+            setText('upcoming-title', upcomingUtsab.title);
+            setText('upcoming-date', upcomingUtsab.date);
+            setText('upcoming-venue', upcomingUtsab.venue);
+            setText('upcoming-desc', upcomingUtsab.desc);
+            const img = document.getElementById('upcoming-img');
+            if (img && upcomingUtsab.img) img.src = upcomingUtsab.img;
+        }
+
+        function updatePendingBadge() {
+            const badge = document.getElementById('pending-badge');
+            if (!badge) return;
+            const count = mediaItems.filter(m => m.status === 'pending').length;
+            badge.textContent = String(count);
+            badge.classList.toggle('hidden', count === 0);
+        }
+
         function renderAllSections() {
             const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
             const approved = mediaItems.filter(m => m.status === 'approved' && (!q || m.title.toLowerCase().includes(q) || m.festival.toLowerCase().includes(q)));
@@ -771,27 +793,6 @@
             const isPass = input.type === 'password';
             input.type = isPass ? 'text' : 'password';
             icon.className = isPass ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
-        }
-
-        function verifyAdminPin() {
-            const input = document.getElementById('admin-pin-input');
-            const errEl = document.getElementById('admin-login-error');
-            const pin = (input?.value || '').trim();
-            if (pin === getAdminPin()) {
-                isAdminAuthenticated = true;
-                failedAdminAttempts = 0;
-                if (input) input.value = '';
-                if (errEl) errEl.classList.add('hidden');
-                syncAdminUI();
-                showToast('Admin Logged In');
-            } else {
-                failedAdminAttempts++;
-                if (errEl) {
-                    errEl.textContent = `ভুল PIN! চেষ্টা: ${failedAdminAttempts} / Incorrect PIN`;
-                    errEl.classList.remove('hidden');
-                }
-                showToast('ভুল PIN!', 'error');
-            }
         }
 
         function changeAdminPin() {
@@ -949,6 +950,18 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-obsidian/80 border border-gold-400/20">
                             <div>
                                 <p class="text-sm font-semibold text-white">${m.title}</p>
+                                <p class="text-xs text-slate-400">${m.festival} • ${m.type}</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="approveMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">Approve</button>
+                                <button type="button" onclick="rejectMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">Reject</button>
+                            </div>
+                        </div>
+                    `).join('')
+                    : '<p class="text-xs text-slate-400">কোনো Pending ফাইল নেই।</p>';
+            }
+        }
+
         async function approveMedia(id) {
             if (sb) {
                 const { error } = await sb.from('media_items').update({ status: 'approved' }).eq('id', id);
@@ -1131,6 +1144,7 @@
         }
 
         function clearInvitationFile() {
+            selectedInvitationFile = null;
             invitationFileDataUrl = '';
             const invFileInput = document.getElementById('inv-file');
             if (invFileInput) invFileInput.value = '';
@@ -1138,21 +1152,6 @@
             if (imgInput && imgInput.value.startsWith('data:')) imgInput.value = '';
             const invInfo = document.getElementById('inv-file-info');
             if (invInfo) invInfo.textContent = 'ছবি (max 2MB) সরাসরি আপলোড করতে পারেন অথবা নিচে URL দিন।';
-        }
-
-        function saveInvitationLetter(e) {
-            e.preventDefault();
-            const imgVal = (invitationFileDataUrl || document.getElementById('inv-img').value).trim();
-            upcomingUtsab = {
-                title: document.getElementById('inv-title').value.trim(),
-                date: document.getElementById('inv-date').value.trim(),
-                venue: document.getElementById('inv-venue').value.trim(),
-                img: imgVal,
-                desc: document.getElementById('inv-desc').value.trim()
-            };
-            renderUpcoming();
-            closeModal('admin-modal');
-            showToast('নিমন্ত্রণ পত্র আপডেট হয়েছে!');
         }
 
         function openInvitationViewer() {
