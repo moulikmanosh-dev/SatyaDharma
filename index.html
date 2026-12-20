@@ -905,9 +905,14 @@
                 const safeName = `${Date.now()}_${selectedInvitationFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
                 const path = `invitations/${safeName}`;
                 const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, selectedInvitationFile, { upsert: true });
-                if (upErr) { showToast(upErr.message, 'error'); return; }
+                if (upErr) { showToast('Storage RLS: ' + upErr.message, 'error'); return; }
                 const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
                 imgVal = pub.publicUrl;
+            }
+
+            if (imgVal.startsWith('data:')) {
+                showToast('ছবিটি Storage-এ আপলোড হয়নি; HTTPS লিংক দিন বা Storage Policy ঠিক করুন।', 'error');
+                return;
             }
 
             const payload = {
@@ -927,6 +932,7 @@
             }
 
             selectedInvitationFile = null;
+            invitationFileDataUrl = '';
             renderUpcoming();
             closeModal('admin-modal');
             showToast('নিমন্ত্রণ পত্র আপডেট হয়েছে!');
