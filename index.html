@@ -431,7 +431,12 @@
 
             <div id="admin-dashboard" class="hidden space-y-6">
                 <div class="space-y-2">
-                    <h4 class="text-sm font-bold text-gold-300">অপেক্ষমান অনুমোদন / Pending Approvals</h4>
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-gold-300">অপেক্ষমান অনুমোদন / Pending Approvals <span id="admin-pending-count" class="text-xs text-slate-400">(0)</span></h4>
+                        <button type="button" onclick="refreshAdminPending()" class="px-3 py-1 rounded-lg bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-200 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-rotate-right mr-1"></i>Refresh
+                        </button>
+                    </div>
                     <div id="pending-list" class="space-y-2"></div>
                 </div>
 
@@ -1485,7 +1490,9 @@
             document.getElementById('inv-img').value = upcomingUtsab.img;
             document.getElementById('inv-desc').value = upcomingUtsab.desc;
 
-            const pending = mediaItems.filter(m => m.status === 'pending');
+            const pending = mediaItems.filter(m => String(m.status || '').toLowerCase() === 'pending');
+            const pendingCountEl = document.getElementById('admin-pending-count');
+            if (pendingCountEl) pendingCountEl.textContent = `(${pending.length})`;
             const pendingList = document.getElementById('pending-list');
             if (pendingList) {
                 pendingList.innerHTML = pending.length
@@ -1504,6 +1511,13 @@
                     `).join('')
                     : '<p class="text-xs text-slate-400">কোনো Pending ফাইল নেই।</p>';
             }
+        }
+
+        async function refreshAdminPending() {
+            await loadSupabaseData();
+            syncAdminUI();
+            showToast('Pending তালিকা রিফ্রেশ হয়েছে');
+        }
         }
 
         async function approveMedia(id) {
@@ -1577,7 +1591,13 @@
 
         async function loadSupabaseData() {
             if (!sb) return;
-            const { data: media } = await sb.from('media_items').select('*').order('created_at', { ascending: false });
+            const { data: sess } = await sb.auth.getSession();
+            isAdminAuthenticated = Boolean(sess?.session);
+
+            const { data: media, error: mediaErr } = await sb.from('media_items').select('*').order('created_at', { ascending: false });
+            if (mediaErr && isAdminAuthenticated) {
+                showToast('Pending Load Error: ' + mediaErr.message, 'error');
+            }
             if (Array.isArray(media)) mediaItems = media;
 
             const { data: inv } = await sb.from('upcoming_utsab').select('*').eq('id', 1).maybeSingle();
@@ -1594,8 +1614,6 @@
             const { data: logoRow } = await sb.from('site_settings').select('value').eq('key', 'brand_logo').maybeSingle();
             if (logoRow?.value) applyBrandLogo(logoRow.value);
 
-            const { data: sess } = await sb.auth.getSession();
-            isAdminAuthenticated = Boolean(sess?.session);
             renderUpcoming();
             renderSlider();
             renderAllSections();
