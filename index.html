@@ -580,7 +580,6 @@
         let isAdminAuthenticated = false;
         let currentTab = 'home';
         let selectedFestival = FESTIVALS[0];
-        let utsavSubTab = 'all';
         let sangeetSubTabs = [...DEFAULT_SANGEET_SUBTABS];
         let selectedSangeetSubTab = 'সব / All';
         let uploadSourceMode = 'file';
@@ -1799,16 +1798,25 @@
                         const safeUrl = String(m.url || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
                         const ytId = extractYouTubeId(m.url);
                         const itemType = normalizeMediaType(m.type);
+                        const isPdf = itemType === 'program' || /\.pdf(\?|$)/i.test(String(m.url || ''));
+                        const isVideoFile = itemType === 'videos' && !ytId;
                         const previewBtn = ytId
-                            ? `<button type="button" onclick="togglePendingYtPreview('${m.id}', '${ytId}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer"><i class="fa-solid fa-play mr-1"></i>Preview</button>`
+                            ? `<button type="button" onclick="togglePendingPreview('${m.id}', 'yt', '${ytId}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer"><i class="fa-solid fa-play mr-1"></i>Preview</button>`
                             : itemType === 'image'
-                                ? `<button type="button" onclick="openImageZoom('${safeTitle}', '${safeUrl}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer"><i class="fa-regular fa-eye mr-1"></i>Preview</button>`
-                                : `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold inline-flex items-center gap-1"><i class="fa-regular fa-eye"></i>Preview</a>`;
+                                ? `<button type="button" onclick="openImageZoom('${safeTitle}', '${safeUrl}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer"><i class="fa-regular fa-eye mr-1"></i>Zoom</button>`
+                                : `<button type="button" onclick="togglePendingPreview('${m.id}', '${isPdf ? 'pdf' : 'video'}', '${safeUrl}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer"><i class="fa-regular fa-eye mr-1"></i>Preview</button>`;
                         const thumbHtml = itemType === 'image'
                             ? `<img onclick="openImageZoom('${safeTitle}', '${safeUrl}')" src="${safeUrl}" alt="${safeTitle}" class="w-16 h-12 rounded-lg object-cover border border-gold-400/25 cursor-zoom-in shrink-0" onerror="this.style.display='none'">`
                             : ytId
-                                ? `<img onclick="togglePendingYtPreview('${m.id}', '${ytId}')" src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${safeTitle}" class="w-16 h-12 rounded-lg object-cover border border-gold-400/25 cursor-pointer shrink-0" onerror="this.style.display='none'">`
-                                : `<div class="w-16 h-12 rounded-lg bg-surface border border-gold-400/25 flex items-center justify-center text-gold-300 shrink-0"><i class="fa-solid ${itemType === 'program' ? 'fa-file-pdf' : 'fa-film'}"></i></div>`;
+                                ? `<img onclick="togglePendingPreview('${m.id}', 'yt', '${ytId}')" src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${safeTitle}" class="w-16 h-12 rounded-lg object-cover border border-gold-400/25 cursor-pointer shrink-0" onerror="this.style.display='none'">`
+                                : `<div onclick="togglePendingPreview('${m.id}', '${isPdf ? 'pdf' : 'video'}', '${safeUrl}')" class="w-16 h-12 rounded-lg bg-surface border border-gold-400/25 flex items-center justify-center text-gold-300 shrink-0 cursor-pointer"><i class="fa-solid ${isPdf ? 'fa-file-pdf' : 'fa-film'}"></i></div>`;
+                        const inlinePreviewHtml = itemType === 'image'
+                            ? `<div class="rounded-xl overflow-hidden bg-obsidian border border-gold-400/20 p-2 flex items-center justify-center"><img src="${safeUrl}" alt="${safeTitle}" onclick="openImageZoom('${safeTitle}', '${safeUrl}')" class="max-h-64 w-auto object-contain rounded-lg cursor-zoom-in" onerror="this.parentElement.innerHTML='<span class=\\'text-xs text-rose-300\\'>ছবি লোড হয়নি</span>'"></div>`
+                            : ytId
+                                ? `<div class="aspect-video w-full rounded-xl overflow-hidden bg-obsidian border border-gold-400/25"><iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" title="Pending YouTube Preview" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe></div>`
+                                : isVideoFile
+                                    ? `<div class="rounded-xl overflow-hidden bg-obsidian border border-gold-400/25"><video src="${safeUrl}" controls preload="metadata" class="w-full max-h-64 bg-black"></video></div>`
+                                    : `<div class="space-y-1.5"><div class="h-64 w-full rounded-xl overflow-hidden bg-obsidian border border-gold-400/25"><iframe src="${safeUrl}" class="w-full h-full" title="PDF Preview"></iframe></div><a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs text-gold-300 hover:underline"><i class="fa-solid fa-up-right-from-square"></i>নতুন ট্যাবে PDF খুলুন</a></div>`;
 
                         return `
                             <div class="p-3 rounded-xl bg-obsidian/80 border border-gold-400/20 space-y-2.5">
@@ -1826,7 +1834,8 @@
                                         <button type="button" onclick="rejectMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">Reject</button>
                                     </div>
                                 </div>
-                                <div id="pending-yt-preview-${m.id}" class="hidden aspect-video w-full rounded-xl overflow-hidden bg-obsidian border border-gold-400/25"></div>
+                                ${inlinePreviewHtml}
+                                <div id="pending-yt-preview-${m.id}" class="hidden rounded-xl overflow-hidden bg-obsidian border border-gold-400/25"></div>
                             </div>
                         `;
                     }).join('')
@@ -1834,7 +1843,7 @@
             }
         }
 
-        function togglePendingYtPreview(id, ytId) {
+        function togglePendingPreview(id, kind, target) {
             const box = document.getElementById(`pending-yt-preview-${id}`);
             if (!box) return;
             const isHidden = box.classList.contains('hidden');
@@ -1844,7 +1853,16 @@
                 return;
             }
             box.classList.remove('hidden');
-            box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" title="Pending YouTube Preview" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+            if (kind === 'yt') {
+                box.classList.add('aspect-video');
+                box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${target}?rel=0" title="Pending YouTube Preview" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
+            } else if (kind === 'video') {
+                box.classList.remove('aspect-video');
+                box.innerHTML = `<video src="${target}" controls autoplay preload="metadata" class="w-full max-h-72 bg-black"></video>`;
+            } else {
+                box.classList.remove('aspect-video');
+                box.innerHTML = `<div class="h-72 w-full"><iframe src="${target}" class="w-full h-full" title="Pending PDF Preview"></iframe></div>`;
+            }
         }
 
         async function refreshAdminPending() {
