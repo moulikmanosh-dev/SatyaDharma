@@ -49,19 +49,19 @@
             background-color: #07090F;
             color: #F8FAFC;
             background-image:
-                radial-gradient(circle at 15% 10%, rgba(226, 186, 90, 0.11), transparent 40%),
-                radial-gradient(circle at 85% 20%, rgba(16, 185, 129, 0.08), transparent 42%),
-                radial-gradient(circle at 50% 100%, rgba(201, 154, 54, 0.09), transparent 50%);
+                radial-gradient(circle at 12% 8%, rgba(226, 186, 90, 0.14), transparent 42%),
+                radial-gradient(circle at 88% 16%, rgba(16, 185, 129, 0.09), transparent 44%),
+                radial-gradient(circle at 50% 100%, rgba(201, 154, 54, 0.11), transparent 52%);
             min-height: 100vh;
             overflow-x: hidden;
         }
 
         .glass-card {
-            background: rgba(18, 24, 38, 0.72);
+            background: linear-gradient(155deg, rgba(18, 24, 38, 0.88), rgba(9, 13, 22, 0.94));
             backdrop-filter: blur(16px);
             -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(226, 186, 90, 0.2);
-            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            border: 1px solid rgba(226, 186, 90, 0.22);
+            box-shadow: 0 22px 54px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 241, 194, 0.1);
         }
 
         .gold-gradient-text {
@@ -71,22 +71,31 @@
         }
 
         .btn-gold {
-            background: linear-gradient(135deg, #E8C36A 0%, #C99A36 55%, #9D721B 100%);
+            background: linear-gradient(135deg, #F3D78B 0%, #C99A36 55%, #9D721B 100%);
             color: #080A0F;
-            box-shadow: 0 8px 24px rgba(201, 154, 54, 0.28);
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            box-shadow: 0 8px 24px rgba(201, 154, 54, 0.3);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
         }
         .btn-gold:hover {
             transform: translateY(-1px);
-            box-shadow: 0 12px 30px rgba(226, 186, 90, 0.42);
+            filter: brightness(1.05);
+            box-shadow: 0 14px 32px rgba(226, 186, 90, 0.45);
         }
 
         .nav-pill.active {
-            background: linear-gradient(135deg, rgba(226, 186, 90, 0.22), rgba(201, 154, 54, 0.08));
-            border-color: rgba(226, 186, 90, 0.7);
+            background: linear-gradient(135deg, rgba(226, 186, 90, 0.24), rgba(201, 154, 54, 0.08));
+            border-color: rgba(226, 186, 90, 0.72);
             color: #F3D78B;
+            box-shadow: 0 0 20px -6px rgba(226, 186, 90, 0.45);
         }
 
+        .media-card {
+            transition: transform 0.25s ease, border-color 0.25s ease;
+        }
+        .media-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(226, 186, 90, 0.48);
+        }
         .media-card:hover .media-thumb {
             transform: scale(1.05);
         }
@@ -94,9 +103,12 @@
             transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: #07090F; }
-        ::-webkit-scrollbar-thumb { background: rgba(226, 186, 90, 0.3); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb { background: rgba(226, 186, 90, 0.32); border-radius: 999px; }
         ::-webkit-scrollbar-thumb:hover { background: rgba(226, 186, 90, 0.55); }
     </style>
 </head>
@@ -109,10 +121,10 @@
     </div>
 
     <!-- Top Navigation -->
-    <header class="sticky top-0 z-40 border-b border-gold-400/15 bg-obsidian/80 backdrop-blur-xl">
+    <header class="sticky top-0 z-40 border-b border-gold-400/15 bg-obsidian/85 backdrop-blur-xl">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
             <button onclick="switchTab('home')" class="flex items-center gap-3 text-left group cursor-pointer">
-                <div id="brand-logo-box" class="w-11 h-11 rounded-2xl bg-gradient-to-br from-gold-400/25 to-gold-600/10 border border-gold-400/50 flex items-center justify-center shadow-lg shadow-gold-500/10 p-1.5 overflow-hidden">
+                <div id="brand-logo-box" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-gold-400/25 to-gold-600/10 border border-gold-400/50 flex items-center justify-center shadow-lg shadow-gold-500/10 p-1.5 overflow-hidden shrink-0">
                     <svg id="brand-logo-svg" viewBox="0 0 100 100" class="w-full h-full text-gold-400" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Satyadharma Emblem">
                         <circle cx="50" cy="50" r="42" stroke-opacity="0.65" stroke-width="3" />
                         <line x1="50" y1="18" x2="50" y2="82" />
@@ -121,7 +133,6 @@
                         <path d="M74 56 C66 46, 58 48, 50 64 C60 68, 70 65, 74 56 Z" />
                         <path d="M24 74 Q50 82 76 74" />
                     </svg>
-                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি (max 100MB), ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।</p>
                 </div>
                 <div class="leading-tight">
                     <span class="block font-serif text-xl sm:text-2xl font-bold gold-gradient-text tracking-wide">সত্যধর্ম্ম</span>
@@ -133,7 +144,7 @@
             <div class="flex items-center gap-2 sm:gap-2.5">
                 <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-semibold" title="অনলাইনে আছেন / Online">
                     <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                    <span id="online-count">24</span>
+                    <span id="online-count">1</span>
                 </div>
 
                 <button onclick="openUploadModal()" class="btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
@@ -150,17 +161,18 @@
         </div>
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
-            <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl bg-surface/70 border border-gold-400/15 p-1.5 flex-1">
+            <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl bg-surface/80 border border-gold-400/15 p-1.5 flex-1">
                 <button data-tab="home" onclick="switchTab('home')" class="nav-pill active shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">হোম / Home</button>
                 <button data-tab="utsav" onclick="switchTab('utsav')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">উৎসব / Utsav</button>
                 <button data-tab="image" onclick="switchTab('image')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">ছবি / Image</button>
                 <button data-tab="videos" onclick="switchTab('videos')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">ভিডিও / Videos</button>
                 <button data-tab="music" onclick="switchTab('music')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">সংগীত / Music</button>
+                <button data-tab="shastrapath" onclick="switchTab('shastrapath')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">শাস্ত্রপাঠ / Shastrapath</button>
                 <button data-tab="about" onclick="switchTab('about')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">পরিচিতি / About</button>
             </nav>
             <div class="relative w-full md:w-64 shrink-0">
                 <i class="fa-solid fa-magnifying-glass text-gold-400/70 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                <input id="search-input" oninput="renderAllSections()" type="text" placeholder="খুঁজুন / Search..." class="w-full pl-9 pr-4 py-2 rounded-2xl bg-surface/80 border border-gold-400/20 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-400">
+                <input id="search-input" oninput="renderAllSections()" type="text" placeholder="খুঁজুন / Search..." class="w-full pl-9 pr-4 py-2 rounded-2xl bg-surface/85 border border-gold-400/20 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-400">
             </div>
         </div>
     </header>
@@ -170,7 +182,7 @@
 
         <section id="section-home" class="space-y-8">
             <div class="glass-card rounded-3xl p-5 sm:p-8 relative overflow-hidden border-gold-400/35">
-                <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-gold-500/10 blur-3xl pointer-events-none"></div>
+                <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-gold-500/12 blur-3xl pointer-events-none"></div>
                 <div class="grid lg:grid-cols-12 gap-6 items-center relative z-10">
                     <div class="lg:col-span-7 space-y-4">
                         <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/45">
@@ -188,11 +200,11 @@
                         </p>
 
                         <div class="flex flex-wrap gap-3 text-xs sm:text-sm text-gold-200/90">
-                            <span class="px-3 py-1.5 rounded-xl bg-obsidian/70 border border-gold-400/20">
+                            <span class="px-3 py-1.5 rounded-xl bg-obsidian/75 border border-gold-400/20">
                                 <i class="fa-regular fa-calendar text-gold-400 mr-1.5"></i>
                                 <span id="upcoming-date">২৪ ফাল্গুন / March 2027</span>
                             </span>
-                            <span class="px-3 py-1.5 rounded-xl bg-obsidian/70 border border-gold-400/20">
+                            <span class="px-3 py-1.5 rounded-xl bg-obsidian/75 border border-gold-400/20">
                                 <i class="fa-solid fa-location-dot text-gold-400 mr-1.5"></i>
                                 <span id="upcoming-venue">সত্যধর্ম্ম প্রধান আশ্রম প্রাঙ্গণ / Main Ashram</span>
                             </span>
@@ -284,14 +296,22 @@
             <div id="music-list" class="space-y-3"></div>
         </section>
 
+        <section id="section-shastrapath" class="hidden space-y-5">
+            <div class="glass-card rounded-3xl p-6 border-gold-400/30">
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">শাস্ত্রপাঠ / Shastrapath</h2>
+                <p class="text-sm text-slate-400 mt-1">YouTube ভিডিও লিংক থেকে শাস্ত্রপাঠ ও আলোচনা / Sacred Readings</p>
+            </div>
+            <div id="shastrapath-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+        </section>
+
         <section id="section-about" class="hidden">
             <div class="glass-card rounded-3xl p-6 sm:p-10 space-y-4 max-w-4xl">
                 <h2 class="font-serif text-3xl font-bold gold-gradient-text">সত্যধর্ম্ম পরিচিতি / About Satyadharma</h2>
                 <p class="text-slate-300 leading-relaxed">
-                    সত্যধর্ম্ম ডিজিটাল আর্কাইভ একটি উন্মুক্ত ও প্রিমিয়াম সংরক্ষণাগার, যেখানে শিশিরোৎসব, বসন্তোৎসব, মধুৎসব, মিলনোৎসব, শরদুৎসব, জন্মোৎসব এবং মহাত্মা নিবারণ স্মৃতি উৎসবের ছবি, ভিডিও, সংগীত ও নিমন্ত্রণ পত্র সংরক্ষিত থাকে।
+                    সত্যধর্ম্ম ডিজিটাল আর্কাইভ একটি উন্মুক্ত ও প্রিমিয়াম সংরক্ষণাগার, যেখানে শিশিরোৎসব, বসন্তোৎসব, মধুৎসব, মিলনোৎসব, শরদুৎসব, জন্মোৎসব এবং মহাত্মা নিবারণ স্মৃতি উৎসবের ছবি, ভিডিও, সংগীত, শাস্ত্রপাঠ ও নিমন্ত্রণ পত্র সংরক্ষিত থাকে।
                 </p>
                 <p class="text-slate-400 text-sm leading-relaxed">
-                    যেকোনো ভিজিটর ফাইল Upload করতে পারেন, তবে অ্যাডমিন অনুমোদনের পর তা Public হয়। পরবর্তী উৎসবের নিমন্ত্রণ পত্র শুধুমাত্র অ্যাডমিন যুক্ত ও পরিবর্তন করতে পারেন।
+                    যেকোনো ভিজিটর ফাইল বা শাস্ত্রপাঠের YouTube লিংক Upload করতে পারেন, তবে অ্যাডমিন অনুমোদনের পর তা Public হয়।
                 </p>
             </div>
         </section>
@@ -311,6 +331,7 @@
                         <option value="image">ছবি / Image</option>
                         <option value="videos">ভিডিও / Videos</option>
                         <option value="music">সংগীত / Music</option>
+                        <option value="shastrapath">শাস্ত্রপাঠ / Shastrapath</option>
                     </select>
                     <select id="up-festival" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
                 </div>
@@ -319,7 +340,12 @@
                     <input id="up-date" type="text" maxlength="40" placeholder="তারিখ / Date (ঐচ্ছিক)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                 </div>
 
-                <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35 space-y-2">
+                <div id="up-yt-box" class="hidden space-y-1.5">
+                    <input id="up-youtube-url" type="url" placeholder="YouTube URL (যেমন: https://youtu.be/...)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    <p class="text-[11px] text-slate-400">শাস্ত্রপাঠের জন্য বৈধ YouTube লিংক দিন; Approve হলে প্লেয়ারে দেখাবে।</p>
+                </div>
+
+                <div id="up-file-box" class="p-3.5 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35 space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <label class="px-3.5 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer">
                             <i class="fa-solid fa-folder-open mr-1.5"></i>ডিভাইস থেকে ফাইল / Choose Files
@@ -327,7 +353,7 @@
                         </label>
                         <button type="button" onclick="clearPublicUploadFile()" class="text-xs text-slate-400 hover:text-rose-300 cursor-pointer">ক্লিয়ার / Clear</button>
                     </div>
-                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি (max 100MB), ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।</p>
+                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি, ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।</p>
                 </div>
 
                 <div class="space-y-2.5 pt-1">
@@ -452,6 +478,7 @@
         let uploadedFileDataUrl = '';
         let invitationFileDataUrl = '';
         let presenceChannel = null;
+        let realtimeDbChannel = null;
         let presenceKey = '';
         const DEFAULT_LOGO_SVG = `<svg id="brand-logo-svg" viewBox="0 0 100 100" class="w-full h-full text-gold-400" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Satyadharma Emblem">
             <circle cx="50" cy="50" r="42" stroke-opacity="0.65" stroke-width="3" />
@@ -474,6 +501,12 @@
 
         function isUuid(val) {
             return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(val || ''));
+        }
+
+        function extractYouTubeId(url) {
+            if (!url) return '';
+            const match = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+            return match ? match[1] : '';
         }
 
         function showToast(msg, type = 'ok') {
@@ -539,8 +572,8 @@
             selectedUploadFiles = [];
             const fileInput = document.getElementById('up-file');
             if (fileInput) fileInput.value = '';
-            const info = document.getElementById('up-file-info');
-            if (info) info.textContent = 'ছবি (max 100MB), ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।';
+            const ytInput = document.getElementById('up-youtube-url');
+            if (ytInput) ytInput.value = '';
             syncUploadInputMode();
             const modal = document.getElementById('upload-modal');
             if (modal) modal.classList.replace('hidden', 'flex');
@@ -548,7 +581,17 @@
 
         function syncUploadInputMode() {
             const type = document.getElementById('up-type')?.value || 'image';
+            const fileBox = document.getElementById('up-file-box');
+            const ytBox = document.getElementById('up-yt-box');
             const fileInput = document.getElementById('up-file');
+            if (type === 'shastrapath') {
+                if (fileBox) fileBox.classList.add('hidden');
+                if (ytBox) ytBox.classList.remove('hidden');
+                clearPublicUploadFile();
+                return;
+            }
+            if (ytBox) ytBox.classList.add('hidden');
+            if (fileBox) fileBox.classList.remove('hidden');
             if (!fileInput) return;
             if (type === 'image') fileInput.accept = 'image/*';
             else if (type === 'videos') fileInput.accept = 'video/*';
@@ -556,7 +599,7 @@
             const info = document.getElementById('up-file-info');
             if (info && !selectedUploadFiles.length) {
                 info.textContent = type === 'image'
-                    ? 'ছবি (max 100MB) একসাথে একাধিক আপলোড করুন।'
+                    ? 'ছবি (max 1GB) একসাথে একাধিক আপলোড করুন।'
                     : 'ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।';
             }
         }
@@ -565,7 +608,7 @@
             const files = Array.from(event.target.files || []);
             if (!files.length) return;
             const type = document.getElementById('up-type')?.value || 'image';
-            const maxBytes = type === 'image' ? 100 * 1024 * 1024 : 1024 * 1024 * 1024;
+            const maxBytes = 1024 * 1024 * 1024;
             const validFiles = [];
             let skipped = 0;
 
@@ -578,7 +621,7 @@
             }
 
             if (!validFiles.length) {
-                showToast(type === 'image' ? 'সব ছবি ১০০ MB এর বড় / Max 100MB' : 'সব ফাইল ১ GB এর বড় / Max 1GB', 'error');
+                showToast('সব ফাইল ১ GB এর বড় / Max 1GB', 'error');
                 event.target.value = '';
                 return;
             }
@@ -620,7 +663,7 @@
             const fileInput = document.getElementById('up-file');
             if (fileInput) fileInput.value = '';
             const info = document.getElementById('up-file-info');
-            if (info) info.textContent = 'ছবি (max 100MB), ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।';
+            if (info) info.textContent = 'ছবি, ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।';
         }
 
         async function submitPublicUpload(e) {
@@ -634,14 +677,9 @@
             const festival = document.getElementById('up-festival')?.value || FESTIVALS[0];
             const year = (document.getElementById('up-year')?.value || '').trim();
             const eventDate = (document.getElementById('up-date')?.value || '').trim();
-            const filesToUpload = selectedUploadFiles.length ? selectedUploadFiles : (selectedUploadFile ? [selectedUploadFile] : []);
 
             if (!baseTitle) {
                 showToast('শিরোনাম দিন / Title required', 'error');
-                return;
-            }
-            if (!filesToUpload.length) {
-                showToast('ডিভাইস থেকে অন্তত একটি ফাইল নির্বাচন করুন / Choose file(s)', 'error');
                 return;
             }
 
@@ -653,82 +691,138 @@
             let uploadedCount = 0;
 
             try {
-                if (!sb) {
-                    const fallbackUrl = uploadedFileDataUrl || 'https://placehold.co/800x520/121826/E2BA5A?text=Satyadharma+Upload';
-                    for (let i = 0; i < filesToUpload.length; i++) {
-                        const file = filesToUpload[i];
-                        const itemTitle = filesToUpload.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle;
+                if (type === 'shastrapath') {
+                    const ytUrl = (document.getElementById('up-youtube-url')?.value || '').trim();
+                    const ytId = extractYouTubeId(ytUrl);
+                    if (!ytId) {
+                        showToast('বৈধ YouTube লিংক দিন / Valid YouTube URL required', 'error');
+                        return;
+                    }
+                    const watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
+
+                    if (!sb) {
                         mediaItems.unshift({
-                            id: 'local_' + Date.now() + '_' + i,
-                            title: itemTitle,
-                            type,
+                            id: 'local_yt_' + Date.now(),
+                            title: baseTitle,
+                            type: 'shastrapath',
                             festival,
                             year,
                             event_date: eventDate,
-                            url: fallbackUrl,
+                            url: watchUrl,
                             status: 'pending'
                         });
-                        uploadedCount++;
-                    }
-                } else {
-                    for (let i = 0; i < filesToUpload.length; i++) {
-                        const file = filesToUpload[i];
-                        const safeName = `${Date.now()}_${i}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-                        const storagePath = `uploads/${type}/${safeName}`;
-
-                        if (submitBtn) {
-                            submitBtn.textContent = `আপলোড হচ্ছে (${i + 1}/${filesToUpload.length})...`;
-                        }
-
-                        const { error: upErr } = await sb.storage
-                            .from(STORAGE_BUCKET)
-                            .upload(storagePath, file, { upsert: false, contentType: file.type || undefined });
-
-                        if (upErr) {
-                            showToast(`Storage Error: ${upErr.message}`, 'error');
-                            return;
-                        }
-
-                        const { data: pubData } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
-                        const publicUrl = pubData?.publicUrl || '';
-                        if (!publicUrl) {
-                            showToast('পাবলিক URL পাওয়া যায়নি', 'error');
-                            return;
-                        }
-
-                        const itemTitle = filesToUpload.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle;
+                        uploadedCount = 1;
+                    } else {
                         const fullPayload = {
-                            title: itemTitle,
-                            type,
+                            title: baseTitle,
+                            type: 'shastrapath',
                             festival,
                             year: year || null,
                             event_date: eventDate || null,
-                            url: publicUrl,
+                            url: watchUrl,
                             status: 'pending'
                         };
-
                         let { error: insErr } = await sb.from('media_items').insert(fullPayload);
                         if (insErr && /column|schema cache/i.test(String(insErr.message || ''))) {
-                            const legacyPayload = {
-                                title: itemTitle,
-                                type,
+                            const retry = await sb.from('media_items').insert({
+                                title: baseTitle,
+                                type: 'shastrapath',
                                 festival,
-                                url: publicUrl,
+                                url: watchUrl,
                                 status: 'pending'
-                            };
-                            const retry = await sb.from('media_items').insert(legacyPayload);
+                            });
                             insErr = retry.error;
                         }
-
                         if (insErr) {
                             showToast(`DB Error: ${insErr.message}`, 'error');
                             return;
                         }
-
-                        uploadedCount++;
+                        uploadedCount = 1;
+                        await loadSupabaseData();
+                    }
+                } else {
+                    const filesToUpload = selectedUploadFiles.length ? selectedUploadFiles : (selectedUploadFile ? [selectedUploadFile] : []);
+                    if (!filesToUpload.length) {
+                        showToast('ডিভাইস থেকে অন্তত একটি ফাইল নির্বাচন করুন / Choose file(s)', 'error');
+                        return;
                     }
 
-                    await loadSupabaseData();
+                    if (!sb) {
+                        const fallbackUrl = uploadedFileDataUrl || 'https://placehold.co/800x520/121826/E2BA5A?text=Satyadharma+Upload';
+                        for (let i = 0; i < filesToUpload.length; i++) {
+                            const file = filesToUpload[i];
+                            const itemTitle = filesToUpload.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle;
+                            mediaItems.unshift({
+                                id: 'local_' + Date.now() + '_' + i,
+                                title: itemTitle,
+                                type,
+                                festival,
+                                year,
+                                event_date: eventDate,
+                                url: fallbackUrl,
+                                status: 'pending'
+                            });
+                            uploadedCount++;
+                        }
+                    } else {
+                        for (let i = 0; i < filesToUpload.length; i++) {
+                            const file = filesToUpload[i];
+                            const safeName = `${Date.now()}_${i}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+                            const storagePath = `uploads/${type}/${safeName}`;
+
+                            if (submitBtn) {
+                                submitBtn.textContent = `আপলোড হচ্ছে (${i + 1}/${filesToUpload.length})...`;
+                            }
+
+                            const { error: upErr } = await sb.storage
+                                .from(STORAGE_BUCKET)
+                                .upload(storagePath, file, { upsert: false, contentType: file.type || undefined });
+
+                            if (upErr) {
+                                showToast(`Storage Error: ${upErr.message}`, 'error');
+                                return;
+                            }
+
+                            const { data: pubData } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
+                            const publicUrl = pubData?.publicUrl || '';
+                            if (!publicUrl) {
+                                showToast('পাবলিক URL পাওয়া যায়নি', 'error');
+                                return;
+                            }
+
+                            const itemTitle = filesToUpload.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle;
+                            const fullPayload = {
+                                title: itemTitle,
+                                type,
+                                festival,
+                                year: year || null,
+                                event_date: eventDate || null,
+                                url: publicUrl,
+                                status: 'pending'
+                            };
+
+                            let { error: insErr } = await sb.from('media_items').insert(fullPayload);
+                            if (insErr && /column|schema cache/i.test(String(insErr.message || ''))) {
+                                const retry = await sb.from('media_items').insert({
+                                    title: itemTitle,
+                                    type,
+                                    festival,
+                                    url: publicUrl,
+                                    status: 'pending'
+                                });
+                                insErr = retry.error;
+                            }
+
+                            if (insErr) {
+                                showToast(`DB Error: ${insErr.message}`, 'error');
+                                return;
+                            }
+
+                            uploadedCount++;
+                        }
+
+                        await loadSupabaseData();
+                    }
                 }
 
                 if (uploadedCount > 0) {
@@ -737,7 +831,7 @@
                     closeModal('upload-modal');
                     renderAllSections();
                     if (isAdminAuthenticated) syncAdminUI();
-                    showToast(`${uploadedCount}টি ফাইল Pending-এ জমা হয়েছে!`);
+                    showToast(`${uploadedCount}টি আইটেম Pending-এ জমা হয়েছে!`);
                 }
             } catch (err) {
                 showToast(`আপলোড ব্যর্থ: ${err?.message || 'Unknown error'}`, 'error');
@@ -896,6 +990,34 @@
                     `).join('')
                     : '<p class="text-slate-400 text-sm">কোনো সংগীত নেই।</p>';
             }
+
+            const shastraGrid = document.getElementById('shastrapath-grid');
+            if (shastraGrid) {
+                const items = getFilteredMedia('shastrapath');
+                shastraGrid.innerHTML = items.length
+                    ? items.map(item => {
+                        const ytId = extractYouTubeId(item.url);
+                        const embedHtml = ytId
+                            ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+                            : `<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">Invalid YouTube URL</div>`;
+                        return `
+                            <article class="glass-card rounded-2xl overflow-hidden flex flex-col">
+                                <div class="aspect-video bg-obsidian">${embedHtml}</div>
+                                <div class="p-4 flex items-center justify-between gap-3">
+                                    <div>
+                                        <span class="text-[11px] font-semibold text-gold-400">${formatMediaMeta(item)}</span>
+                                        <h3 class="font-bold text-white text-base mt-0.5">${item.title}</h3>
+                                    </div>
+                                    <button onclick="shareMedia('${item.id}')" class="px-3.5 py-2 rounded-xl bg-obsidian hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 text-xs cursor-pointer">
+                                        <i class="fa-solid fa-share-nodes mr-1"></i>Share
+                                    </button>
+                                </div>
+                            </article>
+                        `;
+                    }).join('')
+                    : '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">কোনো অনুমোদিত শাস্ত্রপাঠ নেই।</div>';
+            }
+
             updatePendingBadge();
         }
 
@@ -983,7 +1105,8 @@
                 if (error) { showToast(error.message, 'error'); return; }
                 await loadSupabaseData();
             } else {
-                mediaItems = mediaItems.filter(m => m.id !== id);
+                const item = mediaItems.find(m => m.id === id);
+                if (item) item.status = 'approved';
             }
             renderSlider();
             renderAllSections();
@@ -1069,10 +1192,33 @@
             renderUpcoming();
             renderSlider();
             renderAllSections();
+            if (isAdminAuthenticated) syncAdminUI();
+        }
+
+        function initRealtimeDbSync() {
+            if (!sb || typeof sb.channel !== 'function') return;
+            if (realtimeDbChannel) {
+                try { sb.removeChannel(realtimeDbChannel); } catch (_) {}
+                realtimeDbChannel = null;
+            }
+            try {
+                realtimeDbChannel = sb
+                    .channel('satyadharma-db-sync')
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'media_items' }, async () => {
+                        await loadSupabaseData();
+                    })
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'upcoming_utsab' }, async () => {
+                        await loadSupabaseData();
+                    })
+                    .on('postgres_changes', { event: '*', schema: 'public', table: 'site_settings' }, async () => {
+                        await loadSupabaseData();
+                    })
+                    .subscribe();
+            } catch (_) {}
         }
 
         function getSliderItems() {
-            const approved = mediaItems.filter(m => m.status === 'approved' && m.type !== 'music');
+            const approved = mediaItems.filter(m => m.status === 'approved' && m.type !== 'music' && m.type !== 'shastrapath');
             return approved.length ? approved : mediaItems.filter(m => m.status === 'approved');
         }
 
@@ -1087,11 +1233,13 @@
             if (slideIndex >= items.length) slideIndex = 0;
             if (slideIndex < 0) slideIndex = items.length - 1;
             const item = items[slideIndex];
+            const ytId = extractYouTubeId(item.url);
+            const imgSrc = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : item.url;
             slider.innerHTML = `
-                <img src="${item.url}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/900x500/121826/E2BA5A?text=Satyadharma+Archive'">
+                <img src="${imgSrc}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/900x500/121826/E2BA5A?text=Satyadharma+Archive'">
                 <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent flex items-end p-5 sm:p-8">
                     <div class="space-y-1">
-                        <span class="text-xs font-semibold text-gold-300">${item.festival} • ${item.type}</span>
+                        <span class="text-xs font-semibold text-gold-300">${formatMediaMeta(item)} • ${item.type}</span>
                         <h3 class="text-xl sm:text-3xl font-bold text-white">${item.title}</h3>
                     </div>
                 </div>
@@ -1113,9 +1261,12 @@
         }
 
         function mediaCardHTML(item) {
-            const mediaPreview = item.type === 'videos'
-                ? `<div class="w-full h-full flex flex-col items-center justify-center bg-midnight text-gold-300 gap-2"><i class="fa-solid fa-circle-play text-4xl"></i><span class="text-xs">Video Archive</span></div>`
-                : `<img src="${item.url}" alt="${item.title}" class="media-thumb w-full h-full object-cover" onerror="this.src='https://placehold.co/800x520/121826/E2BA5A?text=Satyadharma'">`;
+            const ytId = extractYouTubeId(item.url);
+            const mediaPreview = item.type === 'shastrapath' && ytId
+                ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+                : item.type === 'videos'
+                    ? `<div class="w-full h-full flex flex-col items-center justify-center bg-midnight text-gold-300 gap-2"><i class="fa-solid fa-circle-play text-4xl"></i><span class="text-xs">Video Archive</span></div>`
+                    : `<img src="${item.url}" alt="${item.title}" class="media-thumb w-full h-full object-cover" onerror="this.src='https://placehold.co/800x520/121826/E2BA5A?text=Satyadharma'">`;
 
             return `
                 <article class="media-card glass-card rounded-2xl overflow-hidden flex flex-col">
@@ -1343,6 +1494,7 @@
         renderUpcoming();
         renderAllSections();
         initRealtimePresence();
+        initRealtimeDbSync();
         loadSupabaseData();
     </script>
 </body>
