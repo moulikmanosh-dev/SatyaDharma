@@ -349,7 +349,6 @@
                     <select id="up-type" onchange="syncUploadInputMode()" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                         <option value="image">ছবি / Image</option>
                         <option value="videos">ভিডিও / Videos</option>
-                        <option value="program">অনুষ্ঠান সূচি (PDF)</option>
                         <option value="shastrapath">শাস্ত্রপাঠ / Shastrapath</option>
                         <option value="sangeetpath">সঙ্গীত/পাঠ</option>
                     </select>
@@ -437,6 +436,24 @@
                     </div>
                     <div id="pending-list" class="space-y-2"></div>
                 </div>
+
+                <form onsubmit="saveAdminProgramPdf(event)" class="space-y-3 border-t border-gold-400/15 pt-4">
+                    <h4 class="text-sm font-bold text-gold-300">অনুষ্ঠান সূচি (PDF) যুক্ত করুন / Add Program PDF (Admin Only)</h4>
+                    <input id="prog-title" type="text" required placeholder="অনুষ্ঠান সূচির শিরোনাম / Program Title" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <select id="prog-festival" class="px-3 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
+                        <input id="prog-year" type="text" maxlength="20" placeholder="সাল / Year" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                        <input id="prog-date" type="text" maxlength="40" placeholder="তারিখ / Date" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35">
+                        <label class="px-3.5 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-file-pdf mr-1.5"></i>PDF ফাইল নির্বাচন / Choose PDF
+                            <input id="prog-file" type="file" accept="application/pdf,.pdf" onchange="handleAdminProgramFileChange(event)" class="hidden">
+                        </label>
+                        <span id="prog-file-info" class="text-[11px] text-slate-400">শুধুমাত্র PDF ফাইল (max 50MB)</span>
+                    </div>
+                    <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">PDF প্রকাশ করুন / Publish Program</button>
+                </form>
 
                 <form onsubmit="saveInvitationLetter(event)" class="space-y-3 border-t border-gold-400/15 pt-4">
                     <h4 class="text-sm font-bold text-gold-300">পরবর্তী উৎসবের নিমন্ত্রণ পত্র আপডেট / Update Invitation Letter</h4>
@@ -559,6 +576,7 @@
         let selectedUploadFile = null;
         let selectedUploadFiles = [];
         let selectedInvitationFile = null;
+        let selectedProgramFile = null;
         let isAdminAuthenticated = false;
         let currentTab = 'home';
         let selectedFestival = FESTIVALS[0];
@@ -876,11 +894,15 @@
             const select = document.getElementById('up-festival');
             if (select) select.innerHTML = FESTIVALS.map(f => `<option value="${f}">${f}</option>`).join('');
 
+            const progSelect = document.getElementById('prog-festival');
+            if (progSelect) progSelect.innerHTML = FESTIVALS.map(f => `<option value="${f}">${f}</option>`).join('');
+
             const pills = document.getElementById('festival-pills');
             if (pills) {
                 pills.innerHTML = FESTIVALS.map(f => {
                     const active = f === selectedFestival;
-                    return `<button onclick="selectFestival('${f}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${active ? 'bg-gold-500/20 border-gold-400 text-gold-200' : 'bg-surface border-gold-400/20 text-slate-300 hover:border-gold-400/50'}">${f}</button>`;
+                    const safeF = String(f).replace(/'/g, "\\'");
+                    return `<button type="button" onclick="selectFestival('${safeF}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${active ? 'bg-gold-500/20 border-gold-400 text-gold-200' : 'bg-surface border-gold-400/20 text-slate-300 hover:border-gold-400/50'}">${f}</button>`;
                 }).join('');
             }
         }
@@ -891,20 +913,118 @@
             renderUtsavGrid();
         }
 
-        function setUtsavSubTab(sub) {
-            utsavSubTab = sub;
-            document.querySelectorAll('.utsav-sub').forEach(btn => {
-                const active = btn.dataset.sub === sub;
-                btn.className = `utsav-sub px-4 py-2 rounded-xl text-xs font-bold cursor-pointer border ${active ? 'bg-gold-500/20 border-gold-400/60 text-gold-200' : 'bg-surface border-gold-400/20 text-slate-300'}`;
-            });
-            renderUtsavGrid();
-        }
-
         function closeModal(id) {
             const modal = document.getElementById(id);
             if (!modal) return;
             modal.classList.add('hidden');
             modal.classList.remove('flex');
+        }
+
+        function handleAdminProgramFileChange(event) {
+            const file = event.target.files?.[0] || null;
+            if (!file) return;
+            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+            if (!isPdf) {
+                showToast('শুধুমাত্র PDF ফাইল নির্বাচন করুন', 'error');
+                event.target.value = '';
+                return;
+            }
+            if (file.size > 50 * 1024 * 1024) {
+                showToast('PDF ৫০ MB এর ছোট হতে হবে', 'error');
+                event.target.value = '';
+                return;
+            }
+            selectedProgramFile = file;
+            const info = document.getElementById('prog-file-info');
+            if (info) info.textContent = `সিলেক্টেড: ${file.name}`;
+        }
+
+        async function saveAdminProgramPdf(e) {
+            e.preventDefault();
+            if (!isAdminAuthenticated) {
+                showToast('শুধুমাত্র Admin অনুষ্ঠান সূচি যুক্ত করতে পারবেন', 'error');
+                return;
+            }
+            const title = (document.getElementById('prog-title')?.value || '').trim();
+            const festival = document.getElementById('prog-festival')?.value || FESTIVALS[0];
+            const year = (document.getElementById('prog-year')?.value || '').trim();
+            const eventDate = (document.getElementById('prog-date')?.value || '').trim();
+            if (!title) {
+                showToast('শিরোনাম দিন', 'error');
+                return;
+            }
+            if (!selectedProgramFile) {
+                showToast('একটি PDF ফাইল নির্বাচন করুন', 'error');
+                return;
+            }
+
+            if (!sb) {
+                const localUrl = URL.createObjectURL(selectedProgramFile);
+                mediaItems.unshift({
+                    id: 'local_prog_' + Date.now(),
+                    title,
+                    type: 'program',
+                    festival,
+                    year,
+                    event_date: eventDate,
+                    url: localUrl,
+                    status: 'approved'
+                });
+            } else {
+                const safeName = `${Date.now()}_${selectedProgramFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+                const storagePath = `programs/${safeName}`;
+                const { error: upErr } = await sb.storage
+                    .from(STORAGE_BUCKET)
+                    .upload(storagePath, selectedProgramFile, { upsert: false, contentType: 'application/pdf' });
+                if (upErr) {
+                    showToast('PDF Upload Error: ' + upErr.message, 'error');
+                    return;
+                }
+                const { data: pubData } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
+                const publicUrl = pubData?.publicUrl || '';
+                if (!publicUrl) {
+                    showToast('PDF URL পাওয়া যায়নি', 'error');
+                    return;
+                }
+
+                const payload = {
+                    title,
+                    type: 'program',
+                    festival,
+                    year: year || null,
+                    event_date: eventDate || null,
+                    url: publicUrl,
+                    status: 'approved'
+                };
+                let { error: insErr } = await sb.from('media_items').insert(payload);
+                if (insErr && /column|schema cache/i.test(String(insErr.message || ''))) {
+                    const retry = await sb.from('media_items').insert({
+                        title,
+                        type: 'program',
+                        festival,
+                        url: publicUrl,
+                        status: 'approved'
+                    });
+                    insErr = retry.error;
+                }
+                if (insErr) {
+                    showToast('DB Error: ' + insErr.message, 'error');
+                    return;
+                }
+                await loadSupabaseData();
+            }
+
+            selectedProgramFile = null;
+            const fileInput = document.getElementById('prog-file');
+            if (fileInput) fileInput.value = '';
+            const info = document.getElementById('prog-file-info');
+            if (info) info.textContent = 'শুধুমাত্র PDF ফাইল (max 50MB)';
+            e.target.reset();
+            selectedFestival = festival;
+            renderFestivalControls();
+            renderAllSections();
+            syncAdminUI();
+            showToast('অনুষ্ঠান সূচি (PDF) প্রকাশ হয়েছে!');
         }
 
         function openUploadModal() {
