@@ -453,6 +453,14 @@
         let invitationFileDataUrl = '';
         let presenceChannel = null;
         let presenceKey = '';
+        const DEFAULT_LOGO_SVG = `<svg id="brand-logo-svg" viewBox="0 0 100 100" class="w-full h-full text-gold-400" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Satyadharma Emblem">
+            <circle cx="50" cy="50" r="42" stroke-opacity="0.65" stroke-width="3" />
+            <line x1="50" y1="18" x2="50" y2="82" />
+            <path d="M50 22 C38 36, 36 52, 50 64 C64 52, 62 36, 50 22 Z" fill="currentColor" fill-opacity="0.16" />
+            <path d="M26 56 C34 46, 42 48, 50 64 C40 68, 30 65, 26 56 Z" />
+            <path d="M74 56 C66 46, 58 48, 50 64 C60 68, 70 65, 74 56 Z" />
+            <path d="M24 74 Q50 82 76 74" />
+        </svg>`;
 
         let upcomingUtsab = {
             title: 'বসন্তোৎসব মহোৎসব — নিমন্ত্রণ পত্র',
@@ -532,9 +540,10 @@
             const fileInput = document.getElementById('up-file');
             if (fileInput) fileInput.value = '';
             const info = document.getElementById('up-file-info');
-            if (info) info.textContent = 'ছবি (max 10MB), ভিডিও বা অডিও ফাইল (max 50MB) একসাথে একাধিক আপলোড করুন।';
+            if (info) info.textContent = 'ছবি (max 100MB), ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।';
             syncUploadInputMode();
-            document.getElementById('upload-modal').classList.replace('hidden', 'flex');
+            const modal = document.getElementById('upload-modal');
+            if (modal) modal.classList.replace('hidden', 'flex');
         }
 
         function syncUploadInputMode() {
@@ -616,17 +625,23 @@
 
         async function submitPublicUpload(e) {
             e.preventDefault();
-            const submitBtn = e.target.querySelector('button[type="submit"]');
-            const baseTitle = document.getElementById('up-title').value.trim();
-            const type = document.getElementById('up-type').value;
-            const festival = document.getElementById('up-festival').value;
+            const form = e.target;
+            const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
+            const originalBtnText = submitBtn ? submitBtn.textContent : 'জমা দিন / Submit for Approval';
+
+            const baseTitle = (document.getElementById('up-title')?.value || '').trim();
+            const type = document.getElementById('up-type')?.value || 'image';
+            const festival = document.getElementById('up-festival')?.value || FESTIVALS[0];
             const year = (document.getElementById('up-year')?.value || '').trim();
             const eventDate = (document.getElementById('up-date')?.value || '').trim();
-
             const filesToUpload = selectedUploadFiles.length ? selectedUploadFiles : (selectedUploadFile ? [selectedUploadFile] : []);
 
-            if (!filesToUpload.length && !uploadedFileDataUrl.trim()) {
-                showToast('আগে ডিভাইস থেকে অন্তত একটি ফাইল নির্বাচন করুন।', 'error');
+            if (!baseTitle) {
+                showToast('শিরোনাম দিন / Title required', 'error');
+                return;
+            }
+            if (!filesToUpload.length) {
+                showToast('ডিভাইস থেকে অন্তত একটি ফাইল নির্বাচন করুন / Choose file(s)', 'error');
                 return;
             }
 
@@ -638,131 +653,100 @@
             let uploadedCount = 0;
 
             try {
-                if (sb && filesToUpload.length) {
+                if (!sb) {
+                    const fallbackUrl = uploadedFileDataUrl || 'https://placehold.co/800x520/121826/E2BA5A?text=Satyadharma+Upload';
                     for (let i = 0; i < filesToUpload.length; i++) {
                         const file = filesToUpload[i];
-                        const cleanName = file.name.replace(/\.[^.]+$/, '');
-                        const itemTitle = filesToUpload.length === 1
-                            ? (baseTitle || cleanName)
-                            : `${baseTitle || cleanName} (${i + 1})`;
-                        const safeName = `${Date.now()}_${i}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-                        const path = `uploads/${type}/${safeName}`;
-
-                        const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false });
-                        if (upErr) {
-                            showToast(`Storage আপলোড ব্যর্থ (${file.name}): ` + upErr.message, 'error');
-                            return;
-                        }
-                        const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-                        const url = pub.publicUrl;
-
-                        const payload = { title: itemTitle, type, festival, url, status: 'pending' };
-                        if (year) payload.year = year;
-                        if (eventDate) payload.event_date = eventDate;
-
-                        let { error: dbErr } = await sb.from('media_items').insert(payload);
-                        if (dbErr && (dbErr.message?.includes('year') || dbErr.message?.includes('event_date'))) {
-                            const metaTag = [year, eventDate].filter(Boolean).join(' • ');
-                            const fallbackFestival = metaTag ? `${festival} (${metaTag})` : festival;
-                            const retry = await sb.from('media_items').insert({
-                                title: itemTitle,
-                                type,
-                                festival: fallbackFestival,
-                                url,
-                                status: 'pending'
-                            });
-                            dbErr = retry.error;
-                        }
-                        if (dbErr) {
-                            showToast('DB সেভ ব্যর্থ: ' + dbErr.message, 'error');
-                            return;
-                        }
+                        const itemTitle = filesToUpload.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle;
+                        mediaItems.unshift({
+                            id: 'local_' + Date.now() + '_' + i,
+                            title: itemTitle,
+                            type,
+                            festival,
+                            year,
+                            event_date: eventDate,
+                            url: fallbackUrl,
+                            status: 'pending'
+                        });
                         uploadedCount++;
                     }
-                    await loadSupabaseData();
                 } else {
-                    const url = uploadedFileDataUrl.trim();
-                    if (!baseTitle || !url) return;
-                    mediaItems.unshift({ id: 'm_' + Date.now(), title: baseTitle, type, festival, year, event_date: eventDate, status: 'pending', url });
-                    uploadedCount = 1;
+                    for (let i = 0; i < filesToUpload.length; i++) {
+                        const file = filesToUpload[i];
+                        const safeName = `${Date.now()}_${i}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+                        const storagePath = `uploads/${type}/${safeName}`;
+
+                        if (submitBtn) {
+                            submitBtn.textContent = `আপলোড হচ্ছে (${i + 1}/${filesToUpload.length})...`;
+                        }
+
+                        const { error: upErr } = await sb.storage
+                            .from(STORAGE_BUCKET)
+                            .upload(storagePath, file, { upsert: false, contentType: file.type || undefined });
+
+                        if (upErr) {
+                            showToast(`Storage Error: ${upErr.message}`, 'error');
+                            return;
+                        }
+
+                        const { data: pubData } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
+                        const publicUrl = pubData?.publicUrl || '';
+                        if (!publicUrl) {
+                            showToast('পাবলিক URL পাওয়া যায়নি', 'error');
+                            return;
+                        }
+
+                        const itemTitle = filesToUpload.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle;
+                        const fullPayload = {
+                            title: itemTitle,
+                            type,
+                            festival,
+                            year: year || null,
+                            event_date: eventDate || null,
+                            url: publicUrl,
+                            status: 'pending'
+                        };
+
+                        let { error: insErr } = await sb.from('media_items').insert(fullPayload);
+                        if (insErr && /column|schema cache/i.test(String(insErr.message || ''))) {
+                            const legacyPayload = {
+                                title: itemTitle,
+                                type,
+                                festival,
+                                url: publicUrl,
+                                status: 'pending'
+                            };
+                            const retry = await sb.from('media_items').insert(legacyPayload);
+                            insErr = retry.error;
+                        }
+
+                        if (insErr) {
+                            showToast(`DB Error: ${insErr.message}`, 'error');
+                            return;
+                        }
+
+                        uploadedCount++;
+                    }
+
+                    await loadSupabaseData();
                 }
 
-                selectedUploadFile = null;
-                selectedUploadFiles = [];
-                uploadedFileDataUrl = '';
-                e.target.reset();
-                closeModal('upload-modal');
-                updatePendingBadge();
-                if (isAdminAuthenticated) syncAdminUI();
-                showToast(`${uploadedCount}টি ফাইল Pending এ জমা হয়েছে! Admin Approve করলে Public হবে।`);
+                if (uploadedCount > 0) {
+                    if (form) form.reset();
+                    clearPublicUploadFile();
+                    closeModal('upload-modal');
+                    renderAllSections();
+                    if (isAdminAuthenticated) syncAdminUI();
+                    showToast(`${uploadedCount}টি ফাইল Pending-এ জমা হয়েছে!`);
+                }
             } catch (err) {
-                showToast('সাবমিট ব্যর্থ: ' + (err?.message || 'Unknown error'), 'error');
+                showToast(`আপলোড ব্যর্থ: ${err?.message || 'Unknown error'}`, 'error');
             } finally {
                 if (submitBtn) {
                     submitBtn.disabled = false;
-                    submitBtn.textContent = 'জমা দিন / Submit for Approval';
+                    submitBtn.textContent = originalBtnText;
                 }
             }
-        }
-
-        async function applyLogoUrl() {
-            const input = document.getElementById('logo-url-input');
-            const url = (input?.value || '').trim();
-            if (!url) {
-                showToast('লোগো URL দিন / Enter logo URL', 'error');
-                return;
-            }
-            if (sb && isAdminAuthenticated) {
-                const { error } = await sb.from('site_settings').upsert({ key: 'brand_logo', value: url }, { onConflict: 'key' });
-                if (error) { showToast(error.message, 'error'); return; }
-            }
-            try { localStorage.setItem(LOGO_STORAGE_KEY, url); } catch (_) {}
-            applyBrandLogo(url);
-            showToast('লোগো আপডেট হয়েছে! / Logo updated!');
-        }
-
-        async function handleLogoFileUpload(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            if (file.size > 2 * 1024 * 1024) {
-                showToast('২ MB এর ছোট ছবি দিন / Max 2MB', 'error');
-                return;
-            }
-            if (sb && isAdminAuthenticated) {
-                const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-                const path = `logos/${safeName}`;
-                const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: true });
-                if (upErr) { showToast(upErr.message, 'error'); return; }
-                const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-                const { error: dbErr } = await sb.from('site_settings').upsert({ key: 'brand_logo', value: pub.publicUrl }, { onConflict: 'key' });
-                if (dbErr) { showToast(dbErr.message, 'error'); return; }
-                applyBrandLogo(pub.publicUrl);
-                showToast('লোগো আপলোড হয়েছে!');
-                event.target.value = '';
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = () => {
-                const dataUrl = String(reader.result || '');
-                if (!dataUrl) return;
-                try { localStorage.setItem(LOGO_STORAGE_KEY, dataUrl); } catch (_) {}
-                applyBrandLogo(dataUrl);
-                showToast('লোগো আপলোড হয়েছে!');
-            };
-            reader.readAsDataURL(file);
-            event.target.value = '';
-        }
-
-        async function resetBrandLogo(silent = false) {
-            if (sb && isAdminAuthenticated) {
-                await sb.from('site_settings').delete().eq('key', 'brand_logo');
-            }
-            try { localStorage.removeItem(LOGO_STORAGE_KEY); } catch (_) {}
-            applyBrandLogo('');
-            if (document.getElementById('logo-url-input')) {
-                document.getElementById('logo-url-input').value = '';
-            }
-            if (!silent) showToast('ডিফল্ট লোগো ফিরিয়ে আনা হয়েছে!');
         }
 
         function loadSavedBrandLogo() {
@@ -770,6 +754,194 @@
                 const saved = localStorage.getItem(LOGO_STORAGE_KEY);
                 if (saved) applyBrandLogo(saved);
             } catch (_) {}
+        }
+
+        function applyLogoUrl() {
+            const url = (document.getElementById('logo-url-input')?.value || '').trim();
+            if (!url) {
+                showToast('লোগো URL দিন', 'error');
+                return;
+            }
+            try { localStorage.setItem(LOGO_STORAGE_KEY, url); } catch (_) {}
+            applyBrandLogo(url);
+            showToast('লোগো আপডেট হয়েছে!');
+        }
+
+        function handleLogoFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('লোগো ২ MB এর ছোট হতে হবে', 'error');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                const dataUrl = String(reader.result || '');
+                try { localStorage.setItem(LOGO_STORAGE_KEY, dataUrl); } catch (_) {}
+                applyBrandLogo(dataUrl);
+                showToast('লোগো সেট হয়েছে!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetBrandLogo() {
+            try { localStorage.removeItem(LOGO_STORAGE_KEY); } catch (_) {}
+            applyBrandLogo('');
+            showToast('ডিফল্ট লোগো রিসেট হয়েছে');
+        }
+
+        function applyBrandLogo(url) {
+            const box = document.getElementById('brand-logo-box');
+            if (!box) return;
+            const cleanUrl = String(url || '').trim();
+            if (!cleanUrl) {
+                box.innerHTML = DEFAULT_LOGO_SVG;
+                return;
+            }
+            box.innerHTML = `<img src="${cleanUrl}" alt="Satyadharma Logo" class="w-full h-full object-contain rounded-xl" onerror="this.parentElement.innerHTML = DEFAULT_LOGO_SVG;">`;
+        }
+
+        function formatMediaMeta(item) {
+            if (!item) return '';
+            const parts = [item.festival];
+            if (item.year) parts.push(item.year);
+            if (item.event_date) parts.push(item.event_date);
+            return parts.filter(Boolean).join(' • ');
+        }
+
+        function updatePendingBadge() {
+            const badge = document.getElementById('pending-badge');
+            if (!badge) return;
+            const count = mediaItems.filter(m => m.status === 'pending').length;
+            badge.textContent = String(count);
+            badge.classList.toggle('hidden', count === 0);
+        }
+
+        function renderUpcoming() {
+            const labelEl = document.getElementById('upcoming-label');
+            const titleEl = document.getElementById('upcoming-title');
+            const descEl = document.getElementById('upcoming-desc');
+            const dateEl = document.getElementById('upcoming-date');
+            const venueEl = document.getElementById('upcoming-venue');
+            const imgEl = document.getElementById('upcoming-img');
+            if (labelEl) labelEl.textContent = 'পরবর্তী উৎসব / Upcoming Utsab';
+            if (titleEl) titleEl.textContent = upcomingUtsab.title || '';
+            if (descEl) descEl.textContent = upcomingUtsab.desc || '';
+            if (dateEl) dateEl.textContent = upcomingUtsab.date || '';
+            if (venueEl) venueEl.textContent = upcomingUtsab.venue || '';
+            if (imgEl && upcomingUtsab.img) imgEl.src = upcomingUtsab.img;
+        }
+
+        function getFilteredMedia(type = null, festival = null) {
+            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            return mediaItems.filter(m => {
+                if (m.status !== 'approved') return false;
+                if (type && m.type !== type) return false;
+                if (festival && m.festival !== festival) return false;
+                if (q) {
+                    const hay = `${m.title || ''} ${m.festival || ''} ${m.year || ''} ${m.event_date || ''} ${m.type || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                return true;
+            });
+        }
+
+        function renderUtsavGrid() {
+            const grid = document.getElementById('utsav-grid');
+            if (!grid) return;
+            const items = getFilteredMedia(utsavSubTab === 'all' ? null : utsavSubTab, selectedFestival);
+            grid.innerHTML = items.length
+                ? items.map(mediaCardHTML).join('')
+                : '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">এই উৎসবে এখনো কোনো অনুমোদিত ফাইল নেই।</div>';
+        }
+
+        function renderAllSections() {
+            const homeGrid = document.getElementById('home-grid');
+            if (homeGrid) {
+                const items = getFilteredMedia();
+                homeGrid.innerHTML = items.length
+                    ? items.map(mediaCardHTML).join('')
+                    : '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">কোনো অনুমোদিত ফাইল পাওয়া যায়নি।</div>';
+            }
+
+            renderUtsavGrid();
+
+            const imgGrid = document.getElementById('image-grid');
+            if (imgGrid) {
+                const imgs = getFilteredMedia('image');
+                imgGrid.innerHTML = imgs.length ? imgs.map(mediaCardHTML).join('') : '<p class="text-slate-400 text-sm">কোনো ছবি নেই।</p>';
+            }
+
+            const vidGrid = document.getElementById('videos-grid');
+            if (vidGrid) {
+                const vids = getFilteredMedia('videos');
+                vidGrid.innerHTML = vids.length ? vids.map(mediaCardHTML).join('') : '<p class="text-slate-400 text-sm">কোনো ভিডিও নেই।</p>';
+            }
+
+            const musicList = document.getElementById('music-list');
+            if (musicList) {
+                const tracks = getFilteredMedia('music');
+                musicList.innerHTML = tracks.length
+                    ? tracks.map(t => `
+                        <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                            <div>
+                                <p class="font-bold text-white">${t.title}</p>
+                                <p class="text-xs text-gold-400">${formatMediaMeta(t)}</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <audio controls src="${t.url}" class="h-9 max-w-[220px]"></audio>
+                                <button onclick="downloadMedia('${t.id}')" class="btn-gold px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">Download</button>
+                            </div>
+                        </div>
+                    `).join('')
+                    : '<p class="text-slate-400 text-sm">কোনো সংগীত নেই।</p>';
+            }
+            updatePendingBadge();
+        }
+
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            if (!modal) return;
+            modal.classList.replace('hidden', 'flex');
+            syncAdminUI();
+        }
+
+        function togglePinVisibility() {
+            const inp = document.getElementById('admin-pin-input');
+            const icon = document.getElementById('pin-eye-icon');
+            if (!inp) return;
+            const isPwd = inp.type === 'password';
+            inp.type = isPwd ? 'text' : 'password';
+            if (icon) icon.className = isPwd ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+        }
+
+        async function verifyAdminPin() {
+            const email = (document.getElementById('admin-email-input')?.value || '').trim();
+            const password = document.getElementById('admin-pin-input')?.value || '';
+            const errEl = document.getElementById('admin-login-error');
+            if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+
+            if (!sb) {
+                isAdminAuthenticated = true;
+                syncAdminUI();
+                return;
+            }
+            const { error } = await sb.auth.signInWithPassword({ email, password });
+            if (error) {
+                if (errEl) { errEl.textContent = error.message; errEl.classList.remove('hidden'); }
+                showToast('লগইন ব্যর্থ: ' + error.message, 'error');
+                return;
+            }
+            isAdminAuthenticated = true;
+            syncAdminUI();
+            showToast('অ্যাডমিন লগইন সফল!');
+        }
+
+        async function logoutAdmin() {
+            if (sb) await sb.auth.signOut();
+            isAdminAuthenticated = false;
+            syncAdminUI();
+            showToast('লগআউট সম্পন্ন');
         }
 
         function syncAdminUI() {
@@ -1089,19 +1261,35 @@
 
             try {
                 presenceKey = `visitor_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-                presenceChannel = sb.channel('satyadharma-online-users', {
-                    config: { presence: { key: presenceKey } }
-                });
+                const peers = new Map([[presenceKey, Date.now()]]);
 
-                const syncCount = () => {
-                    const state = presenceChannel.presenceState();
-                    setOnlineCount(countPresenceUsers(state));
+                const pruneAndRender = () => {
+                    const now = Date.now();
+                    for (const [k, ts] of peers.entries()) {
+                        if (now - ts > 35000) peers.delete(k);
+                    }
+                    const presenceState = presenceChannel?.presenceState?.();
+                    const presenceTotal = countPresenceUsers(presenceState);
+                    setOnlineCount(Math.max(presenceTotal, peers.size, 1));
                 };
 
+                presenceChannel = sb.channel('satyadharma-online-users', {
+                    config: {
+                        presence: { key: presenceKey },
+                        broadcast: { self: false }
+                    }
+                });
+
                 presenceChannel
-                    .on('presence', { event: 'sync' }, syncCount)
-                    .on('presence', { event: 'join' }, syncCount)
-                    .on('presence', { event: 'leave' }, syncCount)
+                    .on('presence', { event: 'sync' }, pruneAndRender)
+                    .on('presence', { event: 'join' }, pruneAndRender)
+                    .on('presence', { event: 'leave' }, pruneAndRender)
+                    .on('broadcast', { event: 'heartbeat' }, ({ payload }) => {
+                        if (payload?.key) {
+                            peers.set(String(payload.key), Date.now());
+                            pruneAndRender();
+                        }
+                    })
                     .subscribe(async (status) => {
                         if (status === 'SUBSCRIBED') {
                             try {
@@ -1109,12 +1297,34 @@
                                     online_at: new Date().toISOString(),
                                     page: currentTab
                                 });
-                                syncCount();
-                            } catch (_) {
-                                setOnlineCount(1);
-                            }
+                            } catch (_) {}
+                            try {
+                                await presenceChannel.send({
+                                    type: 'broadcast',
+                                    event: 'heartbeat',
+                                    payload: { key: presenceKey }
+                                });
+                            } catch (_) {}
+                            pruneAndRender();
+                        } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+                            setOnlineCount(Math.max(peers.size, 1));
                         }
                     });
+
+                clearInterval(window._presenceHeartbeat);
+                window._presenceHeartbeat = setInterval(async () => {
+                    peers.set(presenceKey, Date.now());
+                    pruneAndRender();
+                    if (presenceChannel) {
+                        try {
+                            await presenceChannel.send({
+                                type: 'broadcast',
+                                event: 'heartbeat',
+                                payload: { key: presenceKey }
+                            });
+                        } catch (_) {}
+                    }
+                }, 12000);
             } catch (_) {
                 setOnlineCount(1);
             }
