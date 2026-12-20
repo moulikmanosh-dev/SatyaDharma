@@ -137,11 +137,10 @@
 
             <!-- Right Controls (moved to top tab row) -->
             <div class="flex items-center gap-2 sm:gap-2.5">
-                <!-- Online Counter -->
-                <div class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-medium">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <!-- Online Counter (dot + count only) -->
+                <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-xs font-semibold" title="অনলাইনে আছেন / Online">
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span id="online-count">24</span>
-                    <span class="hidden sm:inline">অনলাইন / Online</span>
                 </div>
 
                 <!-- Upload Button -->
@@ -159,9 +158,9 @@
             </div>
         </div>
 
-        <!-- Tabs Bar (moved below top row where controls previously were) -->
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3">
-            <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl bg-surface/70 border border-gold-400/15 p-1.5">
+        <!-- Tabs Bar + Search (moved up) -->
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
+            <nav class="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl bg-surface/70 border border-gold-400/15 p-1.5 flex-1">
                 <button data-tab="home" onclick="switchTab('home')" class="nav-pill active shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">হোম / Home</button>
                 <button data-tab="utsav" onclick="switchTab('utsav')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">উৎসব / Utsav</button>
                 <button data-tab="image" onclick="switchTab('image')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">ছবি / Image</button>
@@ -169,6 +168,10 @@
                 <button data-tab="music" onclick="switchTab('music')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">সংগীত / Music</button>
                 <button data-tab="about" onclick="switchTab('about')" class="nav-pill shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">পরিচিতি / About</button>
             </nav>
+            <div class="relative w-full md:w-64 shrink-0">
+                <i class="fa-solid fa-magnifying-glass text-gold-400/70 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input id="search-input" oninput="renderAllSections()" type="text" placeholder="খুঁজুন / Search..." class="w-full pl-9 pr-4 py-2 rounded-2xl bg-surface/80 border border-gold-400/20 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-400">
+            </div>
         </div>
     </header>
 
@@ -259,7 +262,6 @@
             <div class="space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <h2 class="text-xl sm:text-2xl font-bold text-white">সকল সংরক্ষণাগার / All Approved Archive</h2>
-                    <input id="search-input" oninput="renderAllSections()" type="text" placeholder="খুঁজুন / Search..." class="px-4 py-2 rounded-xl bg-surface border border-gold-400/25 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-400 w-full sm:w-64">
                 </div>
                 <div id="home-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
@@ -398,6 +400,19 @@
                         <button type="button" onclick="resetBrandLogo()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">ডিফল্ট লোগো / Reset</button>
                     </div>
                 </div>
+
+                <!-- Admin PIN Change (Admin Only) -->
+                <div class="space-y-3 border-t border-gold-400/15 pt-4">
+                    <h4 class="text-sm font-bold text-gold-300">অ্যাডমিন PIN পরিবর্তন / Change Admin PIN</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        <input id="current-pin-input" type="password" placeholder="বর্তমান PIN / Current PIN" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                        <input id="new-pin-input" type="password" placeholder="নতুন PIN (কমপক্ষে ৪ অক্ষর) / New PIN" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button type="button" onclick="changeAdminPin()" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">PIN আপডেট করুন / Update PIN</button>
+                        <button type="button" onclick="resetAdminPin()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">ডিফল্ট PIN (1234) / Reset</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -439,8 +454,8 @@
             'জন্মোৎসব',
             'মহাত্মা নিবারণ স্মৃতি উৎসব'
         ];
-
-        const ADMIN_PIN = '1234';
+        const DEFAULT_ADMIN_PIN = '1234';
+        const PIN_STORAGE_KEY = 'satyadharma_admin_pin_v1';
         const LOGO_STORAGE_KEY = 'satyadharma_custom_logo_v1';
         let isAdminAuthenticated = false;
         let currentTab = 'home';
@@ -516,61 +531,47 @@
             renderUtsavGrid();
         }
 
-        function renderUpcoming() {
-            document.getElementById('upcoming-title').textContent = upcomingUtsab.title;
-            document.getElementById('upcoming-desc').textContent = upcomingUtsab.desc;
-            document.getElementById('upcoming-date').textContent = upcomingUtsab.date;
-            document.getElementById('upcoming-venue').textContent = upcomingUtsab.venue;
-            document.getElementById('upcoming-img').src = upcomingUtsab.img;
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
         }
 
-        function renderSlider() {
-            const approved = mediaItems.filter(m => m.status === 'approved');
-            const container = document.getElementById('recent-slider');
-            if (!approved.length) return;
-            slideIndex = slideIndex % approved.length;
-            const item = approved[slideIndex];
-            container.innerHTML = `
-                <img src="${item.url}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/900x420/121826/E2BA5A?text=Satyadharma'">
-                <div class="absolute inset-0 bg-gradient-to-t from-obsidian via-obsidian/30 to-transparent flex flex-col justify-end p-5 sm:p-8">
-                    <span class="text-xs text-gold-300 font-semibold">${item.festival} • ${item.type.toUpperCase()}</span>
-                    <h3 class="font-serif text-2xl sm:text-3xl font-bold text-white mt-1">${item.title}</h3>
-                </div>
-            `;
+        function openUploadModal() {
+            document.getElementById('upload-modal').classList.replace('hidden', 'flex');
         }
 
-        function nextSlide() { slideIndex++; renderSlider(); }
-        function prevSlide() {
-            const len = mediaItems.filter(m => m.status === 'approved').length || 1;
-            slideIndex = (slideIndex - 1 + len) % len;
-            renderSlider();
+        function submitPublicUpload(e) {
+            e.preventDefault();
+            const title = document.getElementById('up-title').value.trim();
+            const type = document.getElementById('up-type').value;
+            const festival = document.getElementById('up-festival').value;
+            const url = document.getElementById('up-url').value.trim();
+            if (!title || !url) return;
+
+            mediaItems.unshift({
+                id: 'm_' + Date.now(),
+                title,
+                type,
+                festival,
+                status: 'pending',
+                url
+            });
+
+            e.target.reset();
+            closeModal('upload-modal');
+            updatePendingBadge();
+            if (isAdminAuthenticated) syncAdminUI();
+            showToast('Pending এ জমা হয়েছে! Admin Approve করলে Public হবে।');
         }
 
-        function mediaCardHTML(item) {
-            const secs = item.type === 'image' ? 5 : 10;
-            const typeLabel = item.type === 'image' ? 'ছবি / Image' : item.type === 'videos' ? 'ভিডিও / Videos' : 'সংগীত / Music';
-            return `
-                <article class="media-card glass-card rounded-2xl overflow-hidden flex flex-col">
-                    <div class="relative aspect-[16/10] overflow-hidden bg-obsidian">
-                        <img src="${item.url}" alt="${item.title}" class="media-thumb w-full h-full object-cover" onerror="this.src='https://placehold.co/600x380/121826/E2BA5A?text=Satyadharma'">
-                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-obsidian/80 border border-gold-400/35 text-[11px] text-gold-300">${typeLabel}</span>
-                    </div>
-                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                        <div>
-                            <p class="text-[11px] text-gold-400/90">${item.festival}</p>
-                            <h3 class="text-base font-bold text-white mt-0.5">${item.title}</h3>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="startAdDownload('${item.id}')" class="flex-1 py-2.5 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/40 text-gold-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i class="fa-solid fa-download"></i> ডাউনলোড / Download (${secs}s Ad)
-                            </button>
-                            <button onclick="shareMedia('${item.id}')" class="px-3.5 py-2.5 rounded-xl bg-obsidian/80 hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 text-xs cursor-pointer" title="শেয়ার / Share">
-                                <i class="fa-solid fa-share-nodes"></i>
-                            </button>
-                        </div>
-                    </div>
-                </article>
-            `;
+        function updatePendingBadge() {
+            const badge = document.getElementById('pending-badge');
+            if (!badge) return;
+            const count = mediaItems.filter(m => m.status === 'pending').length;
+            badge.textContent = String(count);
+            badge.classList.toggle('hidden', count === 0);
         }
 
         function renderAllSections() {
@@ -596,48 +597,29 @@
             `).join('');
 
             renderUtsavGrid();
-            renderSlider();
             updatePendingBadge();
         }
 
         function renderUtsavGrid() {
-            const items = mediaItems.filter(m =>
+            const grid = document.getElementById('utsav-grid');
+            if (!grid) return;
+            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+            const filtered = mediaItems.filter(m =>
                 m.status === 'approved' &&
                 m.festival === selectedFestival &&
-                (utsavSubTab === 'all' || m.type === utsavSubTab)
+                (utsavSubTab === 'all' || m.type === utsavSubTab) &&
+                (!q || m.title.toLowerCase().includes(q))
             );
-            document.getElementById('utsav-grid').innerHTML = items.map(mediaCardHTML).join('') || '<div class="glass-card rounded-2xl p-6 text-slate-400 text-sm col-span-full">এই উৎসবে এখনো কোনো অনুমোদিত ফাইল নেই।</div>';
+            grid.innerHTML = filtered.map(mediaCardHTML).join('') || '<p class="text-slate-400 text-sm">এই উৎসবে এখনো কোনো অনুমোদিত ফাইল নেই।</p>';
         }
 
-        function openUploadModal() {
-            document.getElementById('upload-modal').classList.replace('hidden', 'flex');
-        }
-
-        function closeModal(id) {
-            document.getElementById(id).classList.replace('flex', 'hidden');
-        }
-
-        function submitPublicUpload(e) {
-            e.preventDefault();
-            mediaItems.unshift({
-                id: 'm_' + Date.now(),
-                title: document.getElementById('up-title').value.trim(),
-                type: document.getElementById('up-type').value,
-                festival: document.getElementById('up-festival').value,
-                url: document.getElementById('up-url').value.trim(),
-                status: 'pending'
-            });
-            e.target.reset();
-            closeModal('upload-modal');
-            updatePendingBadge();
-            showToast('Pending এ জমা হয়েছে! Admin Approve করলে Public হবে।');
-        }
-
-        function updatePendingBadge() {
-            const count = mediaItems.filter(m => m.status === 'pending').length;
-            const badge = document.getElementById('pending-badge');
-            badge.textContent = count;
-            badge.classList.toggle('hidden', count === 0);
+        function getAdminPin() {
+            try {
+                const saved = localStorage.getItem(PIN_STORAGE_KEY);
+                return saved && saved.trim() ? saved.trim() : DEFAULT_ADMIN_PIN;
+            } catch (_) {
+                return DEFAULT_ADMIN_PIN;
+            }
         }
 
         function openAdminModal() {
@@ -647,7 +629,7 @@
 
         function verifyAdminPin() {
             const pin = document.getElementById('admin-pin-input').value.trim();
-            if (pin === ADMIN_PIN) {
+            if (pin === getAdminPin()) {
                 isAdminAuthenticated = true;
                 document.getElementById('admin-pin-input').value = '';
                 syncAdminUI();
@@ -655,6 +637,42 @@
             } else {
                 showToast('ভুল PIN!', 'error');
             }
+        }
+
+        function changeAdminPin() {
+            const currentInput = document.getElementById('current-pin-input');
+            const newInput = document.getElementById('new-pin-input');
+            const currentPin = (currentInput?.value || '').trim();
+            const newPin = (newInput?.value || '').trim();
+
+            if (currentPin !== getAdminPin()) {
+                showToast('বর্তমান PIN সঠিক নয় / Incorrect current PIN', 'error');
+                return;
+            }
+            if (newPin.length < 4) {
+                showToast('নতুন PIN অন্তত ৪ অক্ষরের হতে হবে / Min 4 chars', 'error');
+                return;
+            }
+
+            try {
+                localStorage.setItem(PIN_STORAGE_KEY, newPin);
+            } catch (_) {
+                showToast('PIN সংরক্ষণ করা যায়নি / Storage error', 'error');
+                return;
+            }
+
+            currentInput.value = '';
+            newInput.value = '';
+            showToast('নতুন Admin PIN সেট হয়েছে! / PIN updated!');
+        }
+
+        function resetAdminPin() {
+            try {
+                localStorage.removeItem(PIN_STORAGE_KEY);
+            } catch (_) {}
+            if (document.getElementById('current-pin-input')) document.getElementById('current-pin-input').value = '';
+            if (document.getElementById('new-pin-input')) document.getElementById('new-pin-input').value = '';
+            showToast('ডিফল্ট PIN (1234) ফিরিয়ে আনা হয়েছে!');
         }
 
         window.logoutAdmin = function () {
@@ -777,6 +795,7 @@
         function approveMedia(id) {
             const item = mediaItems.find(m => m.id === id);
             if (item) item.status = 'approved';
+            updatePendingBadge();
             syncAdminUI();
             renderAllSections();
             showToast('Public করা হয়েছে!');
@@ -784,6 +803,7 @@
 
         function rejectMedia(id) {
             mediaItems = mediaItems.filter(m => m.id !== id);
+            updatePendingBadge();
             syncAdminUI();
             renderAllSections();
             showToast('বাতিল করা হয়েছে।');
