@@ -1794,20 +1794,57 @@
             const pendingList = document.getElementById('pending-list');
             if (pendingList) {
                 pendingList.innerHTML = pending.length
-                    ? pending.map(m => `
-                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-obsidian/80 border border-gold-400/20">
-                            <div>
-                                <p class="text-sm font-semibold text-white">${m.title}</p>
-                                <p class="text-xs text-slate-400">${formatMediaMeta(m)} • ${m.type}</p>
+                    ? pending.map(m => {
+                        const safeTitle = String(m.title || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                        const safeUrl = String(m.url || '').replace(/'/g, "\\'").replace(/"/g, '&quot;');
+                        const ytId = extractYouTubeId(m.url);
+                        const itemType = normalizeMediaType(m.type);
+                        const previewBtn = ytId
+                            ? `<button type="button" onclick="togglePendingYtPreview('${m.id}', '${ytId}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer"><i class="fa-solid fa-play mr-1"></i>Preview</button>`
+                            : itemType === 'image'
+                                ? `<button type="button" onclick="openImageZoom('${safeTitle}', '${safeUrl}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer"><i class="fa-regular fa-eye mr-1"></i>Preview</button>`
+                                : `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold inline-flex items-center gap-1"><i class="fa-regular fa-eye"></i>Preview</a>`;
+                        const thumbHtml = itemType === 'image'
+                            ? `<img onclick="openImageZoom('${safeTitle}', '${safeUrl}')" src="${safeUrl}" alt="${safeTitle}" class="w-16 h-12 rounded-lg object-cover border border-gold-400/25 cursor-zoom-in shrink-0" onerror="this.style.display='none'">`
+                            : ytId
+                                ? `<img onclick="togglePendingYtPreview('${m.id}', '${ytId}')" src="https://img.youtube.com/vi/${ytId}/hqdefault.jpg" alt="${safeTitle}" class="w-16 h-12 rounded-lg object-cover border border-gold-400/25 cursor-pointer shrink-0" onerror="this.style.display='none'">`
+                                : `<div class="w-16 h-12 rounded-lg bg-surface border border-gold-400/25 flex items-center justify-center text-gold-300 shrink-0"><i class="fa-solid ${itemType === 'program' ? 'fa-file-pdf' : 'fa-film'}"></i></div>`;
+
+                        return `
+                            <div class="p-3 rounded-xl bg-obsidian/80 border border-gold-400/20 space-y-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        ${thumbHtml}
+                                        <div class="min-w-0">
+                                            <p class="text-sm font-semibold text-white truncate">${m.title}</p>
+                                            <p class="text-xs text-slate-400 truncate">${formatMediaMeta(m)} • ${m.type}</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 shrink-0">
+                                        ${previewBtn}
+                                        <button type="button" onclick="approveMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">Approve</button>
+                                        <button type="button" onclick="rejectMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">Reject</button>
+                                    </div>
+                                </div>
+                                <div id="pending-yt-preview-${m.id}" class="hidden aspect-video w-full rounded-xl overflow-hidden bg-obsidian border border-gold-400/25"></div>
                             </div>
-                            <div class="flex items-center gap-2">
-                                <button type="button" onclick="approveMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">Approve</button>
-                                <button type="button" onclick="rejectMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">Reject</button>
-                            </div>
-                        </div>
-                    `).join('')
+                        `;
+                    }).join('')
                     : '<p class="text-xs text-slate-400">কোনো Pending ফাইল নেই।</p>';
             }
+        }
+
+        function togglePendingYtPreview(id, ytId) {
+            const box = document.getElementById(`pending-yt-preview-${id}`);
+            if (!box) return;
+            const isHidden = box.classList.contains('hidden');
+            if (!isHidden) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            box.classList.remove('hidden');
+            box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" title="Pending YouTube Preview" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
         }
 
         async function refreshAdminPending() {
