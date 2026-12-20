@@ -325,8 +325,9 @@
                     </div>
                     <p id="up-file-info" class="text-[11px] text-slate-400">ছবি (max 2MB) সরাসরি যুক্ত করা যাবে; বড় ভিডিও/অডিওর ক্ষেত্রে লিংক দিন।</p>
                 </div>
+                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি (max 2MB), ভিডিও বা অডিও ফাইল (max 50MB) সরাসরি আপলোড করুন।</p>
+                </div>
 
-                <input id="up-url" required type="text" placeholder="মিডিয়া লিংক / Direct URL (https://...)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                 <p class="text-xs text-amber-300/90">নোট: আপলোডকৃত ফাইল Pending থাকবে; Admin Approve করলে Public হবে।</p>
                 <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm font-bold cursor-pointer">জমা দিন / Submit for Approval</button>
             </form>
@@ -537,6 +538,12 @@
             if (type === 'image') fileInput.accept = 'image/*';
             else if (type === 'videos') fileInput.accept = 'video/*';
             else fileInput.accept = 'audio/*';
+            const info = document.getElementById('up-file-info');
+            if (info && !selectedUploadFile) {
+                info.textContent = type === 'image'
+                    ? 'ছবি (max 2MB) সরাসরি আপলোড করুন।'
+                    : 'ভিডিও বা অডিও ফাইল (max 50MB) সরাসরি আপলোড করুন।';
+            }
         }
 
         function handlePublicFileChange(event) {
@@ -560,8 +567,6 @@
                 const reader = new FileReader();
                 reader.onload = () => {
                     uploadedFileDataUrl = String(reader.result || '');
-                    const urlInput = document.getElementById('up-url');
-                    if (urlInput) urlInput.value = uploadedFileDataUrl;
                 };
                 reader.readAsDataURL(file);
             }
@@ -573,10 +578,8 @@
             uploadedFileDataUrl = '';
             const fileInput = document.getElementById('up-file');
             if (fileInput) fileInput.value = '';
-            const urlInput = document.getElementById('up-url');
-            if (urlInput && urlInput.value.startsWith('data:')) urlInput.value = '';
             const info = document.getElementById('up-file-info');
-            if (info) info.textContent = 'ছবি (max 2MB) সরাসরি যুক্ত করা যাবে; বড় ভিডিও/অডিওর ক্ষেত্রে লিংক দিন।';
+            if (info) info.textContent = 'ছবি (max 2MB), ভিডিও বা অডিও ফাইল (max 50MB) সরাসরি আপলোড করুন।';
         }
 
         async function submitPublicUpload(e) {
@@ -584,7 +587,12 @@
             const title = document.getElementById('up-title').value.trim();
             const type = document.getElementById('up-type').value;
             const festival = document.getElementById('up-festival').value;
-            let url = (uploadedFileDataUrl || document.getElementById('up-url').value).trim();
+            let url = uploadedFileDataUrl.trim();
+
+            if (!selectedUploadFile && !url) {
+                showToast('আগে ডিভাইস থেকে একটি ফাইল নির্বাচন করুন।', 'error');
+                return;
+            }
 
             if (sb && selectedUploadFile) {
                 const safeName = `${Date.now()}_${selectedUploadFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
