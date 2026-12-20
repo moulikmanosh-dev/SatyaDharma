@@ -330,14 +330,27 @@
             <form onsubmit="submitPublicUpload(event)" class="space-y-3">
                 <input id="up-title" required type="text" placeholder="শিরোনাম / Title" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                 <div class="grid grid-cols-2 gap-3">
-                    <select id="up-type" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    <select id="up-type" onchange="syncUploadInputMode()" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                         <option value="image">ছবি / Image</option>
                         <option value="videos">ভিডিও / Videos</option>
                         <option value="music">সংগীত / Music</option>
                     </select>
                     <select id="up-festival" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
                 </div>
-                <input id="up-url" required type="url" placeholder="মিডিয়া লিংক / Direct URL (https://...)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+
+                <!-- Device File Picker + URL -->
+                <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <label class="px-3.5 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer">
+                            <i class="fa-solid fa-folder-open mr-1.5"></i>ডিভাইস থেকে ফাইল / Choose File
+                            <input id="up-file" type="file" accept="image/*" onchange="handlePublicFileChange(event)" class="hidden">
+                        </label>
+                        <button type="button" onclick="clearPublicUploadFile()" class="text-xs text-slate-400 hover:text-rose-300 cursor-pointer">ক্লিয়ার / Clear</button>
+                    </div>
+                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি (max 2MB) সরাসরি যুক্ত করা যাবে; বড় ভিডিও/অডিওর ক্ষেত্রে লিংক দিন।</p>
+                </div>
+
+                <input id="up-url" required type="text" placeholder="মিডিয়া লিংক / Direct URL (https://...)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                 <p class="text-xs text-amber-300/90">নোট: আপলোডকৃত ফাইল Pending থাকবে; Admin Approve করলে Public হবে।</p>
                 <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm font-bold cursor-pointer">জমা দিন / Submit for Approval</button>
             </form>
@@ -357,11 +370,17 @@
 
             <!-- PIN Gate -->
             <div id="admin-login" class="space-y-3 py-4">
-                <p class="text-sm text-slate-300">অ্যাডমিন PIN দিন / Enter Admin PIN (Demo PIN: <span class="text-gold-300 font-mono">1234</span>)</p>
+                <p class="text-sm text-slate-300">অ্যাডমিন PIN দিয়ে লগইন করুন / Admin Login (Demo PIN: <span class="text-gold-300 font-mono">1234</span>)</p>
                 <div class="flex gap-2">
-                    <input id="admin-pin-input" type="password" placeholder="PIN লিখুন / Enter PIN" class="flex-1 px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/30 text-sm text-white">
-                    <button onclick="verifyAdminPin()" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">খুলুন / Unlock</button>
+                    <div class="relative flex-1">
+                        <input id="admin-pin-input" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyAdminPin();}" type="password" placeholder="PIN লিখুন / Enter PIN" class="w-full px-4 py-2.5 pr-10 rounded-xl bg-obsidian border border-gold-400/30 text-sm text-white">
+                        <button type="button" onclick="togglePinVisibility()" class="text-slate-400 hover:text-gold-300 text-xs absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer" title="Show/Hide PIN">
+                            <i id="pin-eye-icon" class="fa-regular fa-eye"></i>
+                        </button>
+                    </div>
+                    <button type="button" onclick="verifyAdminPin()" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">লগইন / Login</button>
                 </div>
+                <p id="admin-login-error" class="hidden text-xs text-rose-400"></p>
             </div>
 
             <!-- Unlocked Panel -->
@@ -380,7 +399,17 @@
                         <input id="inv-date" type="text" required placeholder="তারিখ / Date" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                         <input id="inv-venue" type="text" required placeholder="স্থান / Venue" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                     </div>
-                    <input id="inv-img" type="url" required placeholder="নিমন্ত্রণ পত্রের ছবি URL / Invitation Image URL" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    <div class="p-3 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35 space-y-2">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <label class="px-3.5 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer">
+                                <i class="fa-solid fa-file-image mr-1.5"></i>ডিভাইস থেকে ছবি / Choose Invitation Image
+                                <input id="inv-file" type="file" accept="image/*" onchange="handleInvitationFileUpload(event)" class="hidden">
+                            </label>
+                            <button type="button" onclick="clearInvitationFile()" class="text-xs text-slate-400 hover:text-rose-300 cursor-pointer">ক্লিয়ার / Clear</button>
+                        </div>
+                        <p id="inv-file-info" class="text-[11px] text-slate-400">ছবি (max 2MB) সরাসরি আপলোড করতে পারেন অথবা নিচে URL দিন।</p>
+                    </div>
+                    <input id="inv-img" type="text" required placeholder="নিমন্ত্রণ পত্রের ছবি URL / Invitation Image URL" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                     <textarea id="inv-desc" rows="2" placeholder="সংক্ষিপ্ত বার্তা / Description" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></textarea>
                     <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">সংরক্ষণ করুন / Save Invitation Letter</button>
                 </form>
@@ -464,6 +493,9 @@
         let slideIndex = 0;
         let adTimer = null;
         let pendingDownloadTarget = null;
+        let uploadedFileDataUrl = '';
+        let invitationFileDataUrl = '';
+        let failedAdminAttempts = 0;
 
         let upcomingUtsab = {
             title: 'বসন্তোৎসব মহোৎসব — নিমন্ত্রণ পত্র',
@@ -539,7 +571,59 @@
         }
 
         function openUploadModal() {
+            uploadedFileDataUrl = '';
+            const fileInput = document.getElementById('up-file');
+            if (fileInput) fileInput.value = '';
+            const info = document.getElementById('up-file-info');
+            if (info) info.textContent = 'ছবি (max 2MB) সরাসরি যুক্ত করা যাবে; বড় ভিডিও/অডিওর ক্ষেত্রে লিংক দিন।';
+            syncUploadInputMode();
             document.getElementById('upload-modal').classList.replace('hidden', 'flex');
+        }
+
+        function syncUploadInputMode() {
+            const type = document.getElementById('up-type')?.value || 'image';
+            const fileInput = document.getElementById('up-file');
+            if (!fileInput) return;
+            if (type === 'image') fileInput.accept = 'image/*';
+            else if (type === 'videos') fileInput.accept = 'video/*';
+            else fileInput.accept = 'audio/*';
+        }
+
+        function handlePublicFileChange(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const type = document.getElementById('up-type')?.value || 'image';
+            const maxBytes = type === 'image' ? 2 * 1024 * 1024 : 5 * 1024 * 1024;
+            if (file.size > maxBytes) {
+                showToast(type === 'image' ? 'ছবি ২ MB এর ছোট হতে হবে / Max 2MB' : 'ফাইল ৫ MB এর ছোট হতে হবে / Max 5MB', 'error');
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                uploadedFileDataUrl = String(reader.result || '');
+                const urlInput = document.getElementById('up-url');
+                if (urlInput) urlInput.value = uploadedFileDataUrl;
+                const titleInput = document.getElementById('up-title');
+                if (titleInput && !titleInput.value.trim()) {
+                    titleInput.value = file.name.replace(/\.[^.]+$/, '');
+                }
+                const info = document.getElementById('up-file-info');
+                if (info) info.textContent = `সিলেক্টেড: ${file.name}`;
+                showToast('ফাইল প্রস্তুত হয়েছে!');
+            };
+            reader.onerror = () => showToast('ফাইল পড়া যায়নি / Read error', 'error');
+            reader.readAsDataURL(file);
+        }
+
+        function clearPublicUploadFile() {
+            uploadedFileDataUrl = '';
+            const fileInput = document.getElementById('up-file');
+            if (fileInput) fileInput.value = '';
+            const urlInput = document.getElementById('up-url');
+            if (urlInput && urlInput.value.startsWith('data:')) urlInput.value = '';
+            const info = document.getElementById('up-file-info');
+            if (info) info.textContent = 'ছবি (max 2MB) সরাসরি যুক্ত করা যাবে; বড় ভিডিও/অডিওর ক্ষেত্রে লিংক দিন।';
         }
 
         function submitPublicUpload(e) {
@@ -547,7 +631,7 @@
             const title = document.getElementById('up-title').value.trim();
             const type = document.getElementById('up-type').value;
             const festival = document.getElementById('up-festival').value;
-            const url = document.getElementById('up-url').value.trim();
+            const url = (uploadedFileDataUrl || document.getElementById('up-url').value).trim();
             if (!title || !url) return;
 
             mediaItems.unshift({
@@ -559,6 +643,7 @@
                 url
             });
 
+            uploadedFileDataUrl = '';
             e.target.reset();
             closeModal('upload-modal');
             updatePendingBadge();
@@ -623,18 +708,41 @@
         }
 
         function openAdminModal() {
+            const errEl = document.getElementById('admin-login-error');
+            if (errEl) {
+                errEl.classList.add('hidden');
+                errEl.textContent = '';
+            }
             document.getElementById('admin-modal').classList.replace('hidden', 'flex');
             syncAdminUI();
         }
 
+        function togglePinVisibility() {
+            const input = document.getElementById('admin-pin-input');
+            const icon = document.getElementById('pin-eye-icon');
+            if (!input || !icon) return;
+            const isPass = input.type === 'password';
+            input.type = isPass ? 'text' : 'password';
+            icon.className = isPass ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
+        }
+
         function verifyAdminPin() {
-            const pin = document.getElementById('admin-pin-input').value.trim();
+            const input = document.getElementById('admin-pin-input');
+            const errEl = document.getElementById('admin-login-error');
+            const pin = (input?.value || '').trim();
             if (pin === getAdminPin()) {
                 isAdminAuthenticated = true;
-                document.getElementById('admin-pin-input').value = '';
+                failedAdminAttempts = 0;
+                if (input) input.value = '';
+                if (errEl) errEl.classList.add('hidden');
                 syncAdminUI();
-                showToast('Admin Unlocked');
+                showToast('Admin Logged In');
             } else {
+                failedAdminAttempts++;
+                if (errEl) {
+                    errEl.textContent = `ভুল PIN! চেষ্টা: ${failedAdminAttempts} / Incorrect PIN`;
+                    errEl.classList.remove('hidden');
+                }
                 showToast('ভুল PIN!', 'error');
             }
         }
@@ -776,46 +884,171 @@
             document.getElementById('inv-venue').value = upcomingUtsab.venue;
             document.getElementById('inv-img').value = upcomingUtsab.img;
             document.getElementById('inv-desc').value = upcomingUtsab.desc;
+            invitationFileDataUrl = upcomingUtsab.img.startsWith('data:') ? upcomingUtsab.img : '';
+            const invFileInput = document.getElementById('inv-file');
+            if (invFileInput) invFileInput.value = '';
+            const invInfo = document.getElementById('inv-file-info');
+            if (invInfo) {
+                invInfo.textContent = invitationFileDataUrl
+                    ? 'বর্তমানে আপলোডকৃত নিমন্ত্রণ পত্রের ছবি সেট আছে।'
+                    : 'ছবি (max 2MB) সরাসরি আপলোড করতে পারেন অথবা নিচে URL দিন।';
+            }
 
             const pending = mediaItems.filter(m => m.status === 'pending');
-            document.getElementById('pending-list').innerHTML = pending.length ? pending.map(p => `
-                <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-obsidian border border-gold-400/20">
-                    <div>
-                        <p class="text-sm font-semibold text-white">${p.title}</p>
-                        <p class="text-xs text-slate-400">${p.festival} • ${p.type}</p>
-                    </div>
-                    <div class="flex gap-2">
-                        <button onclick="approveMedia('${p.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-bold cursor-pointer">অনুমোদন / Approve</button>
-                        <button onclick="rejectMedia('${p.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 text-xs font-bold cursor-pointer">বাতিল / Reject</button>
-                    </div>
-                </div>
-            `).join('') : '<p class="text-xs text-slate-400">কোনো Pending ফাইল নেই / No pending files.</p>';
+            const pendingList = document.getElementById('pending-list');
+            if (pendingList) {
+                pendingList.innerHTML = pending.length
+                    ? pending.map(m => `
+                        <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-obsidian/80 border border-gold-400/20">
+                            <div>
+                                <p class="text-sm font-semibold text-white">${m.title}</p>
+                                <p class="text-xs text-slate-400">${m.festival} • ${m.type}</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="approveMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-semibold cursor-pointer">Approve</button>
+                                <button type="button" onclick="rejectMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-semibold cursor-pointer">Reject</button>
+                            </div>
+                        </div>
+                    `).join('')
+                    : '<p class="text-xs text-slate-400">কোনো Pending ফাইল নেই / No pending files.</p>';
+            }
         }
 
         function approveMedia(id) {
             const item = mediaItems.find(m => m.id === id);
-            if (item) item.status = 'approved';
-            updatePendingBadge();
-            syncAdminUI();
+            if (!item) return;
+            item.status = 'approved';
+            renderSlider();
             renderAllSections();
-            showToast('Public করা হয়েছে!');
+            syncAdminUI();
+            showToast('Approved & Public!');
         }
 
         function rejectMedia(id) {
             mediaItems = mediaItems.filter(m => m.id !== id);
-            updatePendingBadge();
-            syncAdminUI();
             renderAllSections();
-            showToast('বাতিল করা হয়েছে।');
+            syncAdminUI();
+            showToast('Rejected & Removed');
+        }
+
+        function renderUpcoming() {
+            document.getElementById('upcoming-title').textContent = upcomingUtsab.title;
+            document.getElementById('upcoming-date').textContent = upcomingUtsab.date;
+            document.getElementById('upcoming-venue').textContent = upcomingUtsab.venue;
+            document.getElementById('upcoming-desc').textContent = upcomingUtsab.desc;
+            document.getElementById('upcoming-img').src = upcomingUtsab.img;
+        }
+
+        function getSliderItems() {
+            const approved = mediaItems.filter(m => m.status === 'approved' && m.type !== 'music');
+            return approved.length ? approved : mediaItems.filter(m => m.status === 'approved');
+        }
+
+        function renderSlider() {
+            const slider = document.getElementById('recent-slider');
+            if (!slider) return;
+            const items = getSliderItems();
+            if (!items.length) {
+                slider.innerHTML = '<div class="h-full flex items-center justify-center text-slate-400 text-sm">কোনো স্লাইড নেই / No slides</div>';
+                return;
+            }
+            if (slideIndex >= items.length) slideIndex = 0;
+            if (slideIndex < 0) slideIndex = items.length - 1;
+            const item = items[slideIndex];
+            slider.innerHTML = `
+                <img src="${item.url}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/900x500/121826/E2BA5A?text=Satyadharma+Archive'">
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent flex items-end p-5 sm:p-8">
+                    <div class="space-y-1">
+                        <span class="text-xs font-semibold text-gold-300">${item.festival} • ${item.type}</span>
+                        <h3 class="text-xl sm:text-3xl font-bold text-white">${item.title}</h3>
+                    </div>
+                </div>
+            `;
+        }
+
+        function prevSlide() {
+            const items = getSliderItems();
+            if (!items.length) return;
+            slideIndex = (slideIndex - 1 + items.length) % items.length;
+            renderSlider();
+        }
+
+        function nextSlide() {
+            const items = getSliderItems();
+            if (!items.length) return;
+            slideIndex = (slideIndex + 1) % items.length;
+            renderSlider();
+        }
+
+        function mediaCardHTML(item) {
+            const adLabel = item.type === 'image' ? '5s Ad' : '10s Ad';
+            const mediaPreview = item.type === 'videos'
+                ? `<div class="w-full h-full flex flex-col items-center justify-center bg-midnight text-gold-300 gap-2"><i class="fa-solid fa-circle-play text-4xl"></i><span class="text-xs">Video Archive</span></div>`
+                : `<img src="${item.url}" alt="${item.title}" class="media-thumb w-full h-full object-cover" onerror="this.src='https://placehold.co/800x520/121826/E2BA5A?text=Satyadharma'">`;
+
+            return `
+                <article class="media-card glass-card rounded-2xl overflow-hidden flex flex-col">
+                    <div class="relative aspect-[16/10] overflow-hidden bg-obsidian">
+                        ${mediaPreview}
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div>
+                            <span class="text-[11px] font-semibold text-gold-400">${item.festival}</span>
+                            <h3 class="font-bold text-white text-base mt-0.5">${item.title}</h3>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="startAdDownload('${item.id}')" class="flex-1 btn-gold py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+                                <i class="fa-solid fa-download"></i>
+                                <span>Download (${adLabel})</span>
+                            </button>
+                            <button onclick="shareMedia('${item.id}')" class="px-3 py-2 rounded-xl bg-obsidian hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 text-xs cursor-pointer" title="শেয়ার / Share">
+                                <i class="fa-solid fa-share-nodes"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }
+
+        function handleInvitationFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('ছবি ২ MB এর ছোট হতে হবে / Max 2MB', 'error');
+                event.target.value = '';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = () => {
+                invitationFileDataUrl = String(reader.result || '');
+                const imgInput = document.getElementById('inv-img');
+                if (imgInput) imgInput.value = invitationFileDataUrl;
+                const invInfo = document.getElementById('inv-file-info');
+                if (invInfo) invInfo.textContent = `সিলেক্টেড: ${file.name}`;
+                showToast('নিমন্ত্রণ পত্রের ছবি প্রস্তুত হয়েছে!');
+            };
+            reader.onerror = () => showToast('ছবি পড়া যায়নি / Read error', 'error');
+            reader.readAsDataURL(file);
+        }
+
+        function clearInvitationFile() {
+            invitationFileDataUrl = '';
+            const invFileInput = document.getElementById('inv-file');
+            if (invFileInput) invFileInput.value = '';
+            const imgInput = document.getElementById('inv-img');
+            if (imgInput && imgInput.value.startsWith('data:')) imgInput.value = '';
+            const invInfo = document.getElementById('inv-file-info');
+            if (invInfo) invInfo.textContent = 'ছবি (max 2MB) সরাসরি আপলোড করতে পারেন অথবা নিচে URL দিন।';
         }
 
         function saveInvitationLetter(e) {
             e.preventDefault();
+            const imgVal = (invitationFileDataUrl || document.getElementById('inv-img').value).trim();
             upcomingUtsab = {
                 title: document.getElementById('inv-title').value.trim(),
                 date: document.getElementById('inv-date').value.trim(),
                 venue: document.getElementById('inv-venue').value.trim(),
-                img: document.getElementById('inv-img').value.trim(),
+                img: imgVal,
                 desc: document.getElementById('inv-desc').value.trim()
             };
             renderUpcoming();
