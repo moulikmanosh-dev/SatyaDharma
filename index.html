@@ -486,6 +486,33 @@
         </div>
     </div>
 
+    <!-- EDIT MEDIA MODAL -->
+    <div id="edit-media-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+        <div class="glass-card rounded-3xl max-w-lg w-full p-6 space-y-4 border-gold-400/40">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-gold-300"><i class="fa-solid fa-pen-to-square mr-2"></i>ফাইল এডিট করুন / Edit Media</h3>
+                <button onclick="closeModal('edit-media-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form onsubmit="saveMediaEdit(event)" class="space-y-3">
+                <input id="edit-media-id" type="hidden">
+                <input id="edit-media-title" required type="text" placeholder="শিরোনাম / Title" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                <div class="grid grid-cols-2 gap-3">
+                    <select id="edit-media-festival" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
+                    <input id="edit-media-subtab" type="text" placeholder="সাব-ট্যাব (ঐচ্ছিক)" class="px-3.5 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <input id="edit-media-year" type="text" maxlength="20" placeholder="সাল / Year" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    <input id="edit-media-date" type="text" maxlength="40" placeholder="তারিখ / Date" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                </div>
+                <input id="edit-media-url" type="url" placeholder="Media / YouTube URL" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                <div class="flex items-center justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('edit-media-modal')" class="px-4 py-2.5 rounded-xl bg-surface border border-gold-400/20 text-slate-300 text-xs font-semibold cursor-pointer">বাতিল</button>
+                    <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">সেভ করুন / Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
         const FESTIVALS = [
             'শিশিরোৎসব',
@@ -501,6 +528,7 @@
         const STORAGE_BUCKET = 'satyadharma-media';
         const LOGO_STORAGE_KEY = 'satyadharma_brand_logo';
         const SANGEET_SUBTABS_KEY = 'satyadharma_sangeetpath_subtabs';
+        const OWNED_MEDIA_KEY = 'satyadharma_owned_media_ids';
         const DEFAULT_SANGEET_SUBTABS = ['সব / All', 'ভজন', 'কীর্তন', 'পাঠ'];
         const sb = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('PASTE_'))
             ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
@@ -545,10 +573,151 @@
             return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(val || ''));
         }
 
-        function extractYouTubeId(url) {
+        function getOwnedMediaIds() {
+            try {
+                const raw = localStorage.getItem(OWNED_MEDIA_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr.map(String) : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function markOwnedMedia(id) {
+            if (!id) return;
+            try {
+                const ids = new Set(getOwnedMediaIds());
+                ids.add(String(id));
+                localStorage.setItem(OWNED_MEDIA_KEY, JSON.stringify(Array.from(ids)));
+            } catch (_) {}
+        }
+
+        function unmarkOwnedMedia(id) {
+            try {
+                const next = getOwnedMediaIds().filter(x => x !== String(id));
+                localStorage.setItem(OWNED_MEDIA_KEY, JSON.stringify(next));
+            } catch (_) {}
+        }
+
+        function canManageMedia(item) {
+            if (!item) return false;
+            if (isAdminAuthenticated) return true;
+            return getOwnedMediaIds().includes(String(item.id));
+        }
+
+        function getStoragePathFromPublicUrl(url) {
             if (!url) return '';
-            const match = String(url).match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-            return match ? match[1] : '';
+            const marker = `/object/public/${STORAGE_BUCKET}/`;
+            const idx = String(url).indexOf(marker);
+            if (idx === -1) return '';
+            return decodeURIComponent(String(url).slice(idx + marker.length).split('?')[0]);
+        }
+
+        function openEditMediaModal(id) {
+            const item = mediaItems.find(m => String(m.id) === String(id));
+            if (!item) return;
+            if (!canManageMedia(item)) {
+                showToast('শুধুমাত্র Admin বা নিজের আপলোড করা ফাইল এডিট করা যাবে', 'error');
+                return;
+            }
+            document.getElementById('edit-media-id').value = item.id;
+            document.getElementById('edit-media-title').value = item.title || '';
+            const festSel = document.getElementById('edit-media-festival');
+            if (festSel) {
+                festSel.innerHTML = FESTIVALS.map(f => `<option value="${f}" ${f === item.festival ? 'selected' : ''}>${f}</option>`).join('');
+            }
+            document.getElementById('edit-media-subtab').value = item.subtab || '';
+            document.getElementById('edit-media-year').value = item.year || '';
+            document.getElementById('edit-media-date').value = item.event_date || '';
+            document.getElementById('edit-media-url').value = item.url || '';
+            const modal = document.getElementById('edit-media-modal');
+            if (modal) modal.classList.replace('hidden', 'flex');
+        }
+
+        async function saveMediaEdit(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-media-id').value;
+            const item = mediaItems.find(m => String(m.id) === String(id));
+            if (!item || !canManageMedia(item)) {
+                showToast('অনুমতি নেই', 'error');
+                return;
+            }
+
+            const title = (document.getElementById('edit-media-title').value || '').trim();
+            const festival = document.getElementById('edit-media-festival').value || FESTIVALS[0];
+            const subtab = (document.getElementById('edit-media-subtab').value || '').trim();
+            const year = (document.getElementById('edit-media-year').value || '').trim();
+            const eventDate = (document.getElementById('edit-media-date').value || '').trim();
+            const url = (document.getElementById('edit-media-url').value || '').trim();
+
+            if (!title || !url) {
+                showToast('শিরোনাম ও URL আবশ্যক', 'error');
+                return;
+            }
+
+            if (subtab && !sangeetSubTabs.includes(subtab)) {
+                sangeetSubTabs.push(subtab);
+                saveSangeetSubTabs();
+                renderSangeetSubTabs();
+                syncUploadSubtabSelect();
+            }
+
+            if (sb && isUuid(id)) {
+                const payload = { title, festival, url, year: year || null, event_date: eventDate || null };
+                let { error } = await sb.from('media_items').update(payload).eq('id', id);
+                if (error && /column|schema cache/i.test(String(error.message || ''))) {
+                    const retry = await sb.from('media_items').update({ title, festival, url }).eq('id', id);
+                    error = retry.error;
+                }
+                if (error) {
+                    showToast('Update Error: ' + error.message, 'error');
+                    return;
+                }
+                await loadSupabaseData();
+            } else {
+                item.title = title;
+                item.festival = festival;
+                item.subtab = subtab || null;
+                item.year = year;
+                item.event_date = eventDate;
+                item.url = url;
+            }
+
+            closeModal('edit-media-modal');
+            renderSlider();
+            renderAllSections();
+            if (isAdminAuthenticated) syncAdminUI();
+            showToast('ফাইল আপডেট হয়েছে!');
+        }
+
+        async function deleteMediaItem(id) {
+            const item = mediaItems.find(m => String(m.id) === String(id));
+            if (!item) return;
+            if (!canManageMedia(item)) {
+                showToast('শুধুমাত্র Admin বা নিজের আপলোড করা ফাইল ডিলিট করা যাবে', 'error');
+                return;
+            }
+
+            if (sb && isUuid(id)) {
+                const storagePath = getStoragePathFromPublicUrl(item.url);
+                if (storagePath) {
+                    try { await sb.storage.from(STORAGE_BUCKET).remove([storagePath]); } catch (_) {}
+                }
+                const { error } = await sb.from('media_items').delete().eq('id', id);
+                if (error) {
+                    showToast('Delete Error: ' + error.message, 'error');
+                    return;
+                }
+                await loadSupabaseData();
+            } else {
+                mediaItems = mediaItems.filter(m => String(m.id) !== String(id));
+            }
+
+            unmarkOwnedMedia(id);
+            renderSlider();
+            renderAllSections();
+            if (isAdminAuthenticated) syncAdminUI();
+            showToast('ফাইল ডিলিট হয়েছে!');
         }
 
         function showToast(msg, type = 'ok') {
@@ -909,6 +1078,8 @@
                         }
                         uploadedCount = 1;
                         await loadSupabaseData();
+                        const created = mediaItems.find(m => m.url === watchUrl && m.title === baseTitle);
+                        if (created) markOwnedMedia(created.id);
                     }
                 } else {
                     const filesToUpload = selectedUploadFiles.length ? selectedUploadFiles : (selectedUploadFile ? [selectedUploadFile] : []);
@@ -993,6 +1164,11 @@
                         }
 
                         await loadSupabaseData();
+                        for (const file of filesToUpload) {
+                            const prefix = file.name.replace(/\.[^.]+$/, '');
+                            const match = mediaItems.find(m => m.title && m.title.startsWith(baseTitle) && m.type === type) || mediaItems.find(m => m.title && m.title.includes(prefix));
+                            if (match) markOwnedMedia(match.id);
+                        }
                     }
                 }
 
@@ -1148,18 +1324,25 @@
             if (musicList) {
                 const tracks = getFilteredMedia('music');
                 musicList.innerHTML = tracks.length
-                    ? tracks.map(t => `
+                    ? tracks.map(t => {
+                        const manageable = canManageMedia(t);
+                        return `
                         <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <p class="font-bold text-white">${t.title}</p>
                                 <p class="text-xs text-gold-400">${formatMediaMeta(t)}</p>
                             </div>
-                            <div class="flex items-center gap-2">
+                            <div class="flex flex-wrap items-center gap-2">
                                 <audio controls src="${t.url}" class="h-9 max-w-[220px]"></audio>
                                 <button onclick="downloadMedia('${t.id}')" class="btn-gold px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">Download</button>
+                                ${manageable ? `
+                                    <button onclick="openEditMediaModal('${t.id}')" class="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-200 text-xs font-semibold cursor-pointer" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                    <button onclick="deleteMediaItem('${t.id}')" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs font-semibold cursor-pointer" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                ` : ''}
                             </div>
                         </div>
-                    `).join('')
+                    `;
+                    }).join('')
                     : '<p class="text-slate-400 text-sm">কোনো সংগীত নেই।</p>';
             }
 
@@ -1169,6 +1352,7 @@
                 shastraGrid.innerHTML = items.length
                     ? items.map(item => {
                         const ytId = extractYouTubeId(item.url);
+                        const manageable = canManageMedia(item);
                         const embedHtml = ytId
                             ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
                             : `<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">Invalid YouTube URL</div>`;
@@ -1180,9 +1364,15 @@
                                         <span class="text-[11px] font-semibold text-gold-400">${formatMediaMeta(item)}</span>
                                         <h3 class="font-bold text-white text-base mt-0.5">${item.title}</h3>
                                     </div>
-                                    <button onclick="shareMedia('${item.id}')" class="px-3.5 py-2 rounded-xl bg-obsidian hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 text-xs cursor-pointer">
-                                        <i class="fa-solid fa-share-nodes mr-1"></i>Share
-                                    </button>
+                                    <div class="flex items-center gap-2">
+                                        ${manageable ? `
+                                            <button onclick="openEditMediaModal('${item.id}')" class="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-200 text-xs cursor-pointer" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                            <button onclick="deleteMediaItem('${item.id}')" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs cursor-pointer" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                        ` : ''}
+                                        <button onclick="shareMedia('${item.id}')" class="px-3.5 py-2 rounded-xl bg-obsidian hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 text-xs cursor-pointer">
+                                            <i class="fa-solid fa-share-nodes mr-1"></i>Share
+                                        </button>
+                                    </div>
                                 </div>
                             </article>
                         `;
@@ -1199,6 +1389,7 @@
                 sangeetGrid.innerHTML = items.length
                     ? items.map(item => {
                         const ytId = extractYouTubeId(item.url);
+                        const manageable = canManageMedia(item);
                         const isAudio = /\.(mp3|wav|ogg|m4a|aac)(\?|$)/i.test(item.url || '');
                         const isVideo = /\.(mp4|webm|mov)(\?|$)/i.test(item.url || '');
                         const mediaHtml = ytId
@@ -1218,6 +1409,10 @@
                                     </div>
                                     <div class="flex items-center gap-2">
                                         ${!ytId ? `<button onclick="downloadMedia('${item.id}')" class="btn-gold px-3 py-2 rounded-xl text-xs font-bold cursor-pointer"><i class="fa-solid fa-download"></i></button>` : ''}
+                                        ${manageable ? `
+                                            <button onclick="openEditMediaModal('${item.id}')" class="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-200 text-xs cursor-pointer" title="Edit"><i class="fa-solid fa-pen"></i></button>
+                                            <button onclick="deleteMediaItem('${item.id}')" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs cursor-pointer" title="Delete"><i class="fa-solid fa-trash"></i></button>
+                                        ` : ''}
                                         <button onclick="shareMedia('${item.id}')" class="px-3 py-2 rounded-xl bg-obsidian hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 text-xs cursor-pointer">
                                             <i class="fa-solid fa-share-nodes"></i>
                                         </button>
@@ -1302,6 +1497,7 @@
                             </div>
                             <div class="flex items-center gap-2">
                                 <button type="button" onclick="approveMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">Approve</button>
+                                <button type="button" onclick="openEditMediaModal('${m.id}')" class="px-3 py-1.5 rounded-lg bg-sky-500/20 border border-sky-400/40 text-sky-200 text-xs font-bold cursor-pointer">Edit</button>
                                 <button type="button" onclick="rejectMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">Reject</button>
                             </div>
                         </div>
@@ -1473,6 +1669,7 @@
 
         function mediaCardHTML(item) {
             const ytId = extractYouTubeId(item.url);
+            const manageable = canManageMedia(item);
             const mediaPreview = item.type === 'shastrapath' && ytId
                 ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
                 : item.type === 'videos'
@@ -1494,6 +1691,14 @@
                                 <i class="fa-solid fa-download"></i>
                                 <span>Download</span>
                             </button>
+                            ${manageable ? `
+                                <button onclick="openEditMediaModal('${item.id}')" class="px-3 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/40 text-sky-200 text-xs cursor-pointer" title="এডিট / Edit">
+                                    <i class="fa-solid fa-pen"></i>
+                                </button>
+                                <button onclick="deleteMediaItem('${item.id}')" class="px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/40 text-rose-200 text-xs cursor-pointer" title="ডিলিট / Delete">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            ` : ''}
                             <button onclick="shareMedia('${item.id}')" class="px-3 py-2 rounded-xl bg-obsidian hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 text-xs cursor-pointer" title="শেয়ার / Share">
                                 <i class="fa-solid fa-share-nodes"></i>
                             </button>
