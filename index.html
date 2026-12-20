@@ -327,7 +327,7 @@
                         </label>
                         <button type="button" onclick="clearPublicUploadFile()" class="text-xs text-slate-400 hover:text-rose-300 cursor-pointer">ক্লিয়ার / Clear</button>
                     </div>
-                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি (max 10MB), ভিডিও বা অডিও ফাইল (max 50MB) একসাথে একাধিক আপলোড করুন।</p>
+                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি (max 100MB), ভিডিও বা অডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।</p>
                 </div>
 
                 <div class="space-y-2.5 pt-1">
@@ -686,122 +686,6 @@
             updatePendingBadge();
             if (isAdminAuthenticated) syncAdminUI();
             showToast(`${uploadedCount}টি ফাইল Pending এ জমা হয়েছে! Admin Approve করলে Public হবে।`);
-        }
-
-        function syncUploadInputMode() {
-            const type = document.getElementById('up-type')?.value || 'image';
-            const fileInput = document.getElementById('up-file');
-            if (!fileInput) return;
-            if (type === 'image') fileInput.accept = 'image/*';
-            else if (type === 'videos') fileInput.accept = 'video/*';
-            else fileInput.accept = 'audio/*';
-            const info = document.getElementById('up-file-info');
-            if (info && !selectedUploadFile) {
-                info.textContent = type === 'image'
-                    ? 'ছবি (max 2MB) সরাসরি আপলোড করুন।'
-                    : 'ভিডিও বা অডিও ফাইল (max 50MB) সরাসরি আপলোড করুন।';
-            }
-        }
-
-        function handlePublicFileChange(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            const type = document.getElementById('up-type')?.value || 'image';
-            const maxBytes = type === 'image' ? 2 * 1024 * 1024 : 50 * 1024 * 1024;
-            if (file.size > maxBytes) {
-                showToast('ফাইলের আকার সীমা ছাড়িয়েছে / File too large', 'error');
-                event.target.value = '';
-                return;
-            }
-            selectedUploadFile = file;
-            const titleInput = document.getElementById('up-title');
-            if (titleInput && !titleInput.value.trim()) {
-                titleInput.value = file.name.replace(/\.[^.]+$/, '');
-            }
-            const info = document.getElementById('up-file-info');
-            if (info) info.textContent = `সিলেক্টেড: ${file.name}`;
-            if (!sb) {
-                const reader = new FileReader();
-                reader.onload = () => {
-                    uploadedFileDataUrl = String(reader.result || '');
-                };
-                reader.readAsDataURL(file);
-            }
-            showToast('ফাইল প্রস্তুত হয়েছে!');
-        }
-
-        function clearPublicUploadFile() {
-            selectedUploadFile = null;
-            uploadedFileDataUrl = '';
-            const fileInput = document.getElementById('up-file');
-            if (fileInput) fileInput.value = '';
-            const info = document.getElementById('up-file-info');
-            if (info) info.textContent = 'ছবি (max 2MB), ভিডিও বা অডিও ফাইল (max 50MB) সরাসরি আপলোড করুন।';
-        }
-
-        async function submitPublicUpload(e) {
-            e.preventDefault();
-            const title = document.getElementById('up-title').value.trim();
-            const type = document.getElementById('up-type').value;
-            const festival = document.getElementById('up-festival').value;
-            const year = (document.getElementById('up-year')?.value || '').trim();
-            const eventDate = (document.getElementById('up-date')?.value || '').trim();
-            let url = uploadedFileDataUrl.trim();
-
-            if (!selectedUploadFile && !url) {
-                showToast('আগে ডিভাইস থেকে একটি ফাইল নির্বাচন করুন।', 'error');
-                return;
-            }
-
-            if (sb && selectedUploadFile) {
-                const safeName = `${Date.now()}_${selectedUploadFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-                const path = `uploads/${type}/${safeName}`;
-                const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, selectedUploadFile, { upsert: false });
-                if (upErr) {
-                    showToast('Storage আপলোড ব্যর্থ (API Key/Bucket চেক করুন): ' + upErr.message, 'error');
-                    return;
-                }
-                const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-                url = pub.publicUrl;
-            }
-
-            if (!title || !url) return;
-
-            const payload = { title, type, festival, url, status: 'pending' };
-            if (year) payload.year = year;
-            if (eventDate) payload.event_date = eventDate;
-
-            if (sb) {
-                let { error: dbErr } = await sb.from('media_items').insert(payload);
-                // Fallback if DB table does not yet have year / event_date columns
-                if (dbErr && (dbErr.message?.includes('year') || dbErr.message?.includes('event_date'))) {
-                    const metaTag = [year, eventDate].filter(Boolean).join(' • ');
-                    const fallbackFestival = metaTag ? `${festival} (${metaTag})` : festival;
-                    const retry = await sb.from('media_items').insert({
-                        title,
-                        type,
-                        festival: fallbackFestival,
-                        url,
-                        status: 'pending'
-                    });
-                    dbErr = retry.error;
-                }
-                if (dbErr) {
-                    showToast('DB সেভ ব্যর্থ: ' + dbErr.message, 'error');
-                    return;
-                }
-                await loadSupabaseData();
-            } else {
-                mediaItems.unshift({ id: 'm_' + Date.now(), title, type, festival, year, event_date: eventDate, status: 'pending', url });
-            }
-
-            selectedUploadFile = null;
-            uploadedFileDataUrl = '';
-            e.target.reset();
-            closeModal('upload-modal');
-            updatePendingBadge();
-            if (isAdminAuthenticated) syncAdminUI();
-            showToast('Pending এ জমা হয়েছে! Admin Approve করলে Public হবে।');
         }
 
         async function verifyAdminPin() {
