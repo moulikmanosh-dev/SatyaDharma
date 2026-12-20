@@ -314,6 +314,10 @@
                     </select>
                     <select id="up-festival" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
                 </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <input id="up-year" type="text" maxlength="20" placeholder="সাল / Year (যেমন: ২০২৫ বা 2025)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    <input id="up-date" type="text" maxlength="40" placeholder="তারিখ / Date (ঐচ্ছিক)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                </div>
 
                 <div class="p-3.5 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35 space-y-2">
                     <div class="flex flex-wrap items-center justify-between gap-2">
@@ -587,6 +591,8 @@
             const title = document.getElementById('up-title').value.trim();
             const type = document.getElementById('up-type').value;
             const festival = document.getElementById('up-festival').value;
+            const year = (document.getElementById('up-year')?.value || '').trim();
+            const eventDate = (document.getElementById('up-date')?.value || '').trim();
             let url = uploadedFileDataUrl.trim();
 
             if (!selectedUploadFile && !url) {
@@ -608,15 +614,32 @@
 
             if (!title || !url) return;
 
+            const payload = { title, type, festival, url, status: 'pending' };
+            if (year) payload.year = year;
+            if (eventDate) payload.event_date = eventDate;
+
             if (sb) {
-                const { error: dbErr } = await sb.from('media_items').insert({ title, type, festival, url, status: 'pending' });
+                let { error: dbErr } = await sb.from('media_items').insert(payload);
+                // Fallback if DB table does not yet have year / event_date columns
+                if (dbErr && (dbErr.message?.includes('year') || dbErr.message?.includes('event_date'))) {
+                    const metaTag = [year, eventDate].filter(Boolean).join(' • ');
+                    const fallbackFestival = metaTag ? `${festival} (${metaTag})` : festival;
+                    const retry = await sb.from('media_items').insert({
+                        title,
+                        type,
+                        festival: fallbackFestival,
+                        url,
+                        status: 'pending'
+                    });
+                    dbErr = retry.error;
+                }
                 if (dbErr) {
                     showToast('DB সেভ ব্যর্থ: ' + dbErr.message, 'error');
                     return;
                 }
                 await loadSupabaseData();
             } else {
-                mediaItems.unshift({ id: 'm_' + Date.now(), title, type, festival, status: 'pending', url });
+                mediaItems.unshift({ id: 'm_' + Date.now(), title, type, festival, year, event_date: eventDate, status: 'pending', url });
             }
 
             selectedUploadFile = null;
@@ -676,9 +699,26 @@
             badge.classList.toggle('hidden', count === 0);
         }
 
+        function formatMediaMeta(item) {
+            const parts = [item.festival];
+            const yr = item.year || '';
+            const dt = item.event_date || item.date || '';
+            if (yr && dt) parts.push(`${yr} • ${dt}`);
+            else if (yr) parts.push(yr);
+            else if (dt) parts.push(dt);
+            return parts.join(' • ');
+        }
+
         function renderAllSections() {
             const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-            const approved = mediaItems.filter(m => m.status === 'approved' && (!q || m.title.toLowerCase().includes(q) || m.festival.toLowerCase().includes(q)));
+            const approved = mediaItems.filter(m =>
+                m.status === 'approved' &&
+                (!q ||
+                    m.title.toLowerCase().includes(q) ||
+                    m.festival.toLowerCase().includes(q) ||
+                    String(m.year || '').toLowerCase().includes(q) ||
+                    String(m.event_date || '').toLowerCase().includes(q))
+            );
 
             document.getElementById('home-grid').innerHTML = approved.map(mediaCardHTML).join('') || '<p class="text-slate-400 text-sm">কোনো ফাইল পাওয়া যায়নি / No files found.</p>';
             document.getElementById('image-grid').innerHTML = approved.filter(m => m.type === 'image').map(mediaCardHTML).join('');
@@ -688,7 +728,7 @@
             document.getElementById('music-list').innerHTML = musicItems.map(m => `
                 <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <p class="text-xs text-gold-400">${m.festival}</p>
+                        <p class="text-xs text-gold-400">${formatMediaMeta(m)}</p>
                         <h4 class="font-bold text-white">${m.title}</h4>
                     </div>
                     <div class="flex items-center gap-2">
@@ -850,7 +890,7 @@
                         <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-obsidian/80 border border-gold-400/20">
                             <div>
                                 <p class="text-sm font-semibold text-white">${m.title}</p>
-                                <p class="text-xs text-slate-400">${m.festival} • ${m.type}</p>
+                                <p class="text-xs text-slate-400">${formatMediaMeta(m)} • ${m.type}</p>
                             </div>
                             <div class="flex items-center gap-2">
                                 <button type="button" onclick="approveMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">Approve</button>
@@ -1009,7 +1049,7 @@
                     </div>
                     <div class="p-4 flex-1 flex flex-col justify-between gap-3">
                         <div>
-                            <span class="text-[11px] font-semibold text-gold-400">${item.festival}</span>
+                            <span class="text-[11px] font-semibold text-gold-400">${formatMediaMeta(item)}</span>
                             <h3 class="font-bold text-white text-base mt-0.5">${item.title}</h3>
                         </div>
                         <div class="flex items-center gap-2">
