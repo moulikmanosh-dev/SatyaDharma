@@ -463,6 +463,8 @@
         let pendingDownloadTarget = null;
         let uploadedFileDataUrl = '';
         let invitationFileDataUrl = '';
+        let presenceChannel = null;
+        let presenceKey = '';
 
         let upcomingUtsab = {
             title: 'বসন্তোৎসব মহোৎসব — নিমন্ত্রণ পত্র',
@@ -1161,12 +1163,69 @@
             }
         }
 
-        setInterval(() => {
+        function setOnlineCount(count) {
             const el = document.getElementById('online-count');
-            const cur = parseInt(el.textContent, 10) || 24;
-            const delta = Math.floor(Math.random() * 3) - 1;
-            el.textContent = Math.max(12, cur + delta);
-        }, 5000);
+            if (!el) return;
+            el.textContent = String(Math.max(1, count));
+        }
+
+        function countPresenceUsers(state) {
+            if (!state || typeof state !== 'object') return 1;
+            const total = Object.values(state).reduce((sum, metas) => {
+                return sum + (Array.isArray(metas) ? metas.length : 0);
+            }, 0);
+            return Math.max(1, total);
+        }
+
+        function initRealtimePresence() {
+            const el = document.getElementById('online-count');
+            if (el) el.textContent = '1';
+
+            if (!sb || typeof sb.channel !== 'function') return;
+
+            if (presenceChannel) {
+                try { sb.removeChannel(presenceChannel); } catch (_) {}
+                presenceChannel = null;
+            }
+
+            try {
+                presenceKey = `visitor_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+                presenceChannel = sb.channel('satyadharma-online-users', {
+                    config: { presence: { key: presenceKey } }
+                });
+
+                const syncCount = () => {
+                    const state = presenceChannel.presenceState();
+                    setOnlineCount(countPresenceUsers(state));
+                };
+
+                presenceChannel
+                    .on('presence', { event: 'sync' }, syncCount)
+                    .on('presence', { event: 'join' }, syncCount)
+                    .on('presence', { event: 'leave' }, syncCount)
+                    .subscribe(async (status) => {
+                        if (status === 'SUBSCRIBED') {
+                            try {
+                                await presenceChannel.track({
+                                    online_at: new Date().toISOString(),
+                                    page: currentTab
+                                });
+                                syncCount();
+                            } catch (_) {
+                                setOnlineCount(1);
+                            }
+                        }
+                    });
+            } catch (_) {
+                setOnlineCount(1);
+            }
+        }
+
+        window.addEventListener('beforeunload', () => {
+            if (sb && presenceChannel) {
+                try { presenceChannel.untrack(); } catch (_) {}
+            }
+        });
 
         setInterval(nextSlide, 6000);
 
@@ -1174,6 +1233,7 @@
         renderFestivalControls();
         renderUpcoming();
         renderAllSections();
+        initRealtimePresence();
         loadSupabaseData();
     </script>
 </body>
