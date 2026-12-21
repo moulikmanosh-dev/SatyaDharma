@@ -203,15 +203,15 @@
                             <span class="px-3 py-1.5 rounded-xl bg-obsidian/75 border border-gold-400/20"><i class="fa-regular fa-calendar text-gold-400 mr-1.5"></i><span id="upcoming-date">২৬, ২৭ ও ২৮শে ডিসেম্বর, ২০২৬</span></span>
                             <span class="px-3 py-1.5 rounded-xl bg-obsidian/75 border border-gold-400/20"><i class="fa-solid fa-location-dot text-gold-400 mr-1.5"></i><span id="upcoming-venue">সত্যধর্ম্ম প্রধান আশ্রম প্রাঙ্গণ</span></span>
                         </div>
-                        <div class="flex flex-wrap gap-3 pt-2">
-                            <button onclick="openInvitationViewer()" class="px-5 py-3 rounded-xl bg-obsidian/80 border border-gold-400/50 text-gold-200 text-sm font-semibold cursor-pointer">দেখুন / View</button>
-                            <button onclick="downloadInvitationLetter()" class="btn-gold px-6 py-3 rounded-xl text-sm font-bold cursor-pointer">ডাউনলোড / Download</button>
-                            <button onclick="shareInvitationLetter()" class="px-5 py-3 rounded-xl bg-obsidian/80 border border-gold-400/40 text-gold-200 text-sm font-semibold cursor-pointer">শেয়ার / Share</button>
-                        </div>
                     </div>
-                    <div class="lg:col-span-5">
+                    <div class="lg:col-span-5 space-y-3">
                         <div onclick="openInvitationViewer()" class="relative rounded-2xl overflow-hidden border border-gold-400/35 aspect-[4/3] cursor-zoom-in bg-midnight">
                             <img id="upcoming-img" src="https://placehold.co/800x600/121826/E2BA5A?text=Satyadharma+Invitation+Letter" alt="Invitation" class="w-full h-full object-contain p-2">
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button onclick="openInvitationViewer()" class="flex-1 py-2 px-3 rounded-xl bg-obsidian/80 border border-gold-400/45 text-gold-200 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5"><i class="fa-regular fa-eye"></i><span>View</span></button>
+                            <button onclick="downloadInvitationLetter()" class="flex-1 btn-gold py-2 px-3 rounded-xl text-xs font-bold cursor-pointer flex items-center justify-center gap-1.5"><i class="fa-solid fa-download"></i><span>Download</span></button>
+                            <button onclick="shareInvitationLetter()" class="flex-1 py-2 px-3 rounded-xl bg-obsidian/80 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5"><i class="fa-solid fa-share-nodes"></i><span>Share</span></button>
                         </div>
                     </div>
                 </div>
@@ -1192,6 +1192,10 @@
             }
         }
         function openInvitationViewer() {
+            if (isPdfUrl(upcomingUtsab.img)) {
+                openPdfViewer(upcomingUtsab.title, upcomingUtsab.img);
+                return;
+            }
             const imgEl = document.getElementById('inv-viewer-img');
             if (imgEl) imgEl.src = upcomingUtsab.img || '';
             const modal = document.getElementById('inv-viewer-modal');
