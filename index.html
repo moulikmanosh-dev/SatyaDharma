@@ -4,11 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#07090F">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="সত্যধর্ম্ম">
-<link rel="manifest" href="/manifest.json">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="সত্যধর্ম্ম">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="https://placehold.co/192x192/07090F/E2BA5A?text=SD">
     <title>সত্যধর্ম্ম / SATYADHARMA — Digital Archive</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
@@ -817,14 +818,62 @@
             renderSlider(); renderAllSections(); if (isAdminAuthenticated) syncAdminUI();
         }
         function isRunningAsInstalledApp() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
-        async function handlePwaInstallClick() {
-            if (isRunningAsInstalledApp()) { showToast('অ্যাপটি ইতিমধ্যেই ইনস্টল করা আছে!'); return; }
-            if (deferredPwaPrompt) { deferredPwaPrompt.prompt(); const c = await deferredPwaPrompt.userChoice; showToast(c?.outcome === 'accepted' ? 'অ্যাপ ইনস্টল শুরু হয়েছে!' : 'ইনস্টল বাতিল করা হয়েছে'); deferredPwaPrompt = null; return; }
-            document.getElementById('pwa-guide-modal').classList.replace('hidden', 'flex');
+        function syncPwaInstallButtonState() {
+            const btn = document.getElementById('pwa-install-btn');
+            if (!btn) return;
+            if (isRunningAsInstalledApp()) {
+                btn.classList.add('opacity-60');
+                btn.title = 'অ্যাপটি ইনস্টল করা আছে';
+                return;
+            }
+            btn.classList.remove('opacity-60');
+            btn.title = deferredPwaPrompt ? 'এখানে ক্লিক করে সরাসরি অ্যাপ ইনস্টল করুন' : 'ব্রাউজার মেনু থেকে Install app দিন';
         }
-        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPwaPrompt = e; });
-        if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
-        renderAllMenuUI(); loadSupabaseData();
+        async function handlePwaInstallClick() {
+            if (isRunningAsInstalledApp()) {
+                showToast('অ্যাপটি ইতিমধ্যেই ইনস্টল করা আছে!');
+                return;
+            }
+            if (deferredPwaPrompt) {
+                try {
+                    deferredPwaPrompt.prompt();
+                    const choice = await deferredPwaPrompt.userChoice;
+                    showToast(choice?.outcome === 'accepted' ? 'সত্যধর্ম্ম অ্যাপ ইনস্টল শুরু হয়েছে!' : 'ইনস্টল বাতিল করা হয়েছে');
+                } catch (_) {
+                    document.getElementById('pwa-guide-modal')?.classList.replace('hidden', 'flex');
+                } finally {
+                    deferredPwaPrompt = null;
+                    syncPwaInstallButtonState();
+                }
+                return;
+            }
+            // Browser hasn't fired beforeinstallprompt yet (common on iOS Safari, incognito, or before SW/manifest settles)
+            const guide = document.getElementById('pwa-guide-modal');
+            if (guide) {
+                guide.classList.replace('hidden', 'flex');
+            } else {
+                showToast('ব্রাউজার মেনু (⋮) থেকে "Install app" চাপুন (iOS-এ Share → Add to Home Screen)', 'error');
+            }
+        }
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPwaPrompt = e;
+            syncPwaInstallButtonState();
+        });
+        window.addEventListener('appinstalled', () => {
+            deferredPwaPrompt = null;
+            syncPwaInstallButtonState();
+            showToast('সত্যধর্ম্ম অ্যাপ সফলভাবে ইনস্টল হয়েছে!');
+        });
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' })
+                    .then((reg) => reg.update().catch(() => {}))
+                    .catch(() => {});
+                syncPwaInstallButtonState();
+            });
+        }
+        renderAllMenuUI(); syncPwaInstallButtonState(); loadSupabaseData();
     </script>
 </body>
 </html>
