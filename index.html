@@ -700,6 +700,8 @@
         let mediaViewCounts = {};
         let selectedInvitationFile = null;
         let selectedProgramFile = null;
+        let selectedUploadFile = null;
+        let selectedUploadFiles = [];
         let isAdminAuthenticated = false;
         let currentTab = 'home';
         let selectedFestival = FESTIVALS[0];
@@ -760,6 +762,70 @@
                 status: 'approved'
             }
         ];
+
+        // --- CORE HELPERS (Restored) ---
+        function normalizeMediaType(type) {
+            const t = String(type || '').trim().toLowerCase();
+            if (t === 'video' || t === 'videos') return 'videos';
+            if (t === 'img' || t === 'image' || t === 'images' || t === 'photo') return 'image';
+            if (t === 'utsav' || t === 'program' || t === 'pdf') return 'program';
+            if (t === 'sangeet' || t === 'sangeetpath' || t === 'music') return 'sangeetpath';
+            if (t === 'shastra' || t === 'shastrapath') return 'shastrapath';
+            return t || 'image';
+        }
+
+        function normalizeMediaStatus(status) {
+            const s = String(status || '').trim().toLowerCase();
+            return s === 'approved' ? 'approved' : 'pending';
+        }
+
+        function isUuid(str) {
+            return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || '').trim());
+        }
+
+        function getOwnedMediaIds() {
+            try {
+                const raw = localStorage.getItem(OWNED_MEDIA_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                return Array.isArray(arr) ? arr.map(String) : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function markOwnedMedia(id) {
+            if (!id) return;
+            const ids = getOwnedMediaIds();
+            const key = String(id);
+            if (!ids.includes(key)) {
+                ids.push(key);
+                try { localStorage.setItem(OWNED_MEDIA_KEY, JSON.stringify(ids)); } catch (_) {}
+            }
+        }
+
+        function unmarkOwnedMedia(id) {
+            const key = String(id || '');
+            const ids = getOwnedMediaIds().filter(x => x !== key);
+            try { localStorage.setItem(OWNED_MEDIA_KEY, JSON.stringify(ids)); } catch (_) {}
+        }
+
+        function canManageMedia(item) {
+            if (!item) return false;
+            if (isAdminAuthenticated) return true;
+            return getOwnedMediaIds().includes(String(item.id));
+        }
+
+        function getStoragePathFromPublicUrl(url) {
+            try {
+                const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+                const str = String(url || '');
+                const idx = str.indexOf(marker);
+                if (idx === -1) return '';
+                return decodeURIComponent(str.slice(idx + marker.length).split('?')[0]);
+            } catch (_) {
+                return '';
+            }
+        }
 
         // --- NOTIFICATIONS ---
         function loadNotifications() {
@@ -884,18 +950,6 @@
             renderNotifications();
         }
 
-        async function requestBrowserNotificationPermission() {
-            if (!('Notification' in window)) {
-                showToast('এই ব্রাউজারে Notification সাপোর্ট করে না', 'error');
-                return;
-            }
-            try {
-                const res = await Notification.requestPermission();
-                if (res === 'granted') showToast('ব্রাউজার নোটিফিকেশন চালু হয়েছে!');
-                else showToast('নোটিফিকেশন অনুমতি দেওয়া হয়নি', 'error');
-            } catch (_) {}
-        }
-
         // --- DYNAMIC MENUS & DRAWER ---
         function loadMenuConfig() {
             try {
@@ -924,7 +978,6 @@
         }
 
         function renderAllMenuUI() {
-            // 1. Top Nav Pills
             const nav = document.getElementById('top-nav-pills');
             if (nav) {
                 nav.innerHTML = menuConfig.map(m => `
@@ -934,7 +987,6 @@
                 `).join('');
             }
 
-            // 2. Drawer Menu List
             const drawer = document.getElementById('drawer-menu-list');
             if (drawer) {
                 drawer.innerHTML = menuConfig.map(m => {
@@ -960,7 +1012,6 @@
                 }).join('');
             }
 
-            // 3. Upload & Filter & Edit Selects
             const uploadableMenus = menuConfig.filter(m => m.id !== 'home' && m.id !== 'about');
             const upType = document.getElementById('up-type');
             if (upType) {
@@ -1669,7 +1720,9 @@
                     if (!ytId) { showToast('বৈধ YouTube লিংক দিন', 'error'); return; }
                     const watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
                     if (!sb) {
-                        mediaItems.unshift({ id: 'local_yt_' + Date.now(), title: baseTitle, type, subtab: subtab || null, festival, year, event_date: eventDate, url: watchUrl, status: 'pending' });
+                        const localId = 'local_yt_' + Date.now();
+                        markOwnedMedia(localId);
+                        mediaItems.unshift({ id: localId, title: baseTitle, type, subtab: subtab || null, festival, year, event_date: eventDate, url: watchUrl, status: 'pending' });
                     } else {
                         const { error: insErr } = await sb.from('media_items').insert({ title: baseTitle, type, festival, year: year || null, event_date: eventDate || null, url: watchUrl, status: 'pending' });
                         if (insErr) { showToast(`DB Error: ${insErr.message}`, 'error'); return; }
@@ -1681,8 +1734,10 @@
                     if (!sb) {
                         const fallbackUrl = uploadedFileDataUrl || 'https://placehold.co/800x520/121826/E2BA5A?text=Satyadharma+Upload';
                         filesToUpload.forEach((file, i) => {
+                            const localId = 'local_' + Date.now() + '_' + i;
+                            markOwnedMedia(localId);
                             const itemTitle = filesToUpload.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle;
-                            mediaItems.unshift({ id: 'local_' + Date.now() + '_' + i, title: itemTitle, type, subtab: subtab || null, festival, year, event_date: eventDate, url: fallbackUrl, status: 'pending' });
+                            mediaItems.unshift({ id: localId, title: itemTitle, type, subtab: subtab || null, festival, year, event_date: eventDate, url: fallbackUrl, status: 'pending' });
                         });
                     } else {
                         for (let i = 0; i < filesToUpload.length; i++) {
