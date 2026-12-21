@@ -931,7 +931,7 @@
                     url = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
                 }
 
-                const status = isAdminAuthenticated ? 'approved' : 'pending';
+                const status = 'pending';
                 const { error: dbErr } = await sb.from('media_items').insert({
                     title,
                     type,
@@ -948,7 +948,7 @@
                 document.getElementById('up-file-info').textContent = 'ছবি, PDF বা ভিডিও ফাইল নির্বাচন করুন।';
                 document.getElementById('up-title').value = '';
                 closeModal('upload-modal');
-                showToast(status === 'approved' ? 'ফাইল আপলোড ও অনুমোদিত হয়েছে!' : 'ফাইল জমা হয়েছে! অ্যাডমিন অনুমোদনের অপেক্ষায় আছে।');
+                showToast('ফাইল জমা হয়েছে! অ্যাডমিন অনুমোদনের অপেক্ষায় আছে।');
                 await loadSupabaseData();
                 if (isAdminAuthenticated) renderAdminDashboard();
             } catch (err) {
