@@ -731,200 +731,55 @@
         function handlePublicFileChange(e) { selectedUploadFiles = Array.from(e.target.files || []); document.getElementById('up-file-info').textContent = `${selectedUploadFiles.length}টি ফাইল সিলেক্টেড`; }
         async function submitPublicUpload(e) {
             e.preventDefault();
-            const title = document.getElementById('up-title').value.trim();
-            const type = document.getElementById('up-type').value;
-            const festival = document.getElementById('up-festival').value;
-            const year = document.getElementById('up-year').value.trim() || null;
-            const event_date = document.getElementById('up-date').value.trim() || null;
+            const title = (document.getElementById('up-title')?.value || '').trim();
+            const rawType = document.getElementById('up-type')?.value || 'image';
+            const type = rawType === 'utsav' ? 'program' : rawType;
+            const festival = document.getElementById('up-festival')?.value || FESTIVALS[0];
+            const year = (document.getElementById('up-year')?.value || '').trim() || null;
+            const event_date = (document.getElementById('up-date')?.value || '').trim() || null;
+            if (!title) { showToast('শিরোনাম দিন', 'error'); return; }
             if (!sb) { showToast('Supabase সংযুক্ত নয়', 'error'); return; }
-            let url = '';
-            if (type === 'shastrapath' || uploadSourceMode === 'youtube') {
-                url = document.getElementById('up-youtube-url').value.trim();
-            } else if (selectedUploadFiles[0]) {
-                const file = selectedUploadFiles[0];
-                const path = `uploads/${type}/${Date.now()}_${file.name}`;
-                const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file);
-                if (error) { showToast(error.message, 'error'); return; }
-                url = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
-            }
-            const { error } = await sb.from('media_items').insert({ title, type, festival, url, year, event_date, status: 'pending' });
-            if (error) { showToast(error.message, 'error'); return; }
-            closeModal('upload-modal'); showToast('Pending-এ জমা হয়েছে!'); await loadSupabaseData();
-        }
-        function openAdminModal() { document.getElementById('admin-modal').classList.replace('hidden', 'flex'); syncAdminUI(); }
-        async function verifyAdminPin() {
-            const email = document.getElementById('admin-email-input').value.trim();
-            const password = document.getElementById('admin-pin-input').value;
-            const { error } = await sb.auth.signInWithPassword({ email, password });
-            if (error) { document.getElementById('admin-login-error').textContent = error.message; document.getElementById('admin-login-error').classList.remove('hidden'); return; }
-            isAdminAuthenticated = true; syncAdminUI(); await loadSupabaseData();
-        }
-        async function logoutAdmin() { await sb.auth.signOut(); isAdminAuthenticated = false; syncAdminUI(); }
-        function syncAdminUI() {
-            document.getElementById('admin-login').classList.toggle('hidden', isAdminAuthenticated);
-            document.getElementById('admin-dashboard').classList.toggle('hidden', !isAdminAuthenticated);
-            document.getElementById('logout-btn').classList.toggle('hidden', !isAdminAuthenticated);
-            if (!isAdminAuthenticated) return;
-            const pending = mediaItems.filter(m => m.status === 'pending');
-            const badge = document.getElementById('pending-badge');
-            if (badge) { badge.textContent = pending.length; badge.classList.toggle('hidden', pending.length === 0); }
-            document.getElementById('admin-pending-count').textContent = `(${pending.length})`;
-            document.getElementById('pending-list').innerHTML = pending.map(p => `<div class="p-3 rounded-xl bg-obsidian flex justify-between items-center gap-2"><span class="text-xs font-bold truncate">${p.title}</span><div class="flex gap-2 shrink-0"><button onclick="approveMedia('${p.id}')" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-200 text-xs cursor-pointer">Approve</button><button onclick="rejectMedia('${p.id}')" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-200 text-xs cursor-pointer">Reject</button></div></div>`).join('') || '<p class="text-xs text-slate-400">কোনো pending ফাইল নেই।</p>';
 
-            const logoUrlInput = document.getElementById('adm-logo-url');
-            if (logoUrlInput) logoUrlInput.value = brandLogoUrl || '';
+            const submitBtn = e.target.querySelector('button[type="submit"]');
+            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'আপলোড হচ্ছে...'; }
 
-            document.getElementById('adm-up-title').value = upcomingUtsab.title || '';
-            document.getElementById('adm-up-date').value = upcomingUtsab.date || '';
-            document.getElementById('adm-up-venue').value = upcomingUtsab.venue || '';
-            document.getElementById('adm-up-desc').value = upcomingUtsab.desc || '';
-            document.getElementById('adm-up-img').value = upcomingUtsab.img || '';
-
-            const approved = mediaItems.filter(m => m.status === 'approved');
-            document.getElementById('admin-approved-list').innerHTML = approved.map(a => `<div class="p-2.5 rounded-xl bg-obsidian flex justify-between items-center gap-2 text-xs"><span class="truncate">${a.title} <span class="text-gold-400">(${a.type})</span></span><div class="flex gap-2 shrink-0"><button onclick="openEditMedia('${a.id}')" class="text-gold-300 cursor-pointer">Edit</button><button onclick="rejectMedia('${a.id}')" class="text-rose-400 cursor-pointer">Delete</button></div></div>`).join('') || '<p class="text-xs text-slate-400">কোনো approved ফাইল নেই।</p>';
-
-            document.getElementById('adsense-enabled-input').checked = adsenseConfig.enabled;
-            document.getElementById('adsense-client-input').value = adsenseConfig.clientId;
-            document.getElementById('adsense-slot-input').value = adsenseConfig.slotId;
-            renderAdminYearManager();
-            renderAdminMenuManager();
-        }
-        async function renderAdminYearManager() {
-            const box = document.getElementById('admin-year-list');
-            if (!box) return;
-            box.innerHTML = adminCustomYears.map(y => `<span class="px-2.5 py-1 rounded-lg bg-obsidian border border-gold-400/25 text-xs text-gold-200 inline-flex items-center gap-1.5">${y}<button type="button" onclick="adminRemoveYear('${y}')" class="text-rose-400 cursor-pointer">×</button></span>`).join('') || '<span class="text-xs text-slate-400">কোনো অতিরিক্ত সাল যোগ করা হয়নি।</span>';
-        }
-        async function adminAddYear() {
-            const input = document.getElementById('admin-new-year-input');
-            const yr = (input?.value || '').trim();
-            if (!yr) return;
-            if (!adminCustomYears.includes(yr)) {
-                adminCustomYears.unshift(yr);
-                localStorage.setItem('satyadharma_custom_years', JSON.stringify(adminCustomYears));
-                if (sb && isAdminAuthenticated) {
-                    await sb.from('site_settings').upsert({ key: 'custom_years', value: JSON.stringify(adminCustomYears) });
-                }
-            }
-            input.value = '';
-            renderAllMenuUI();
-            renderAdminYearManager();
-            showToast(`${yr} সাল ফিল্টারে যোগ হয়েছে!`);
-        }
-        async function adminRemoveYear(yr) {
-            adminCustomYears = adminCustomYears.filter(y => y !== yr);
-            localStorage.setItem('satyadharma_custom_years', JSON.stringify(adminCustomYears));
-            if (sb && isAdminAuthenticated) {
-                await sb.from('site_settings').upsert({ key: 'custom_years', value: JSON.stringify(adminCustomYears) });
-            }
-            renderAllMenuUI();
-            renderAdminYearManager();
-        }
-        async function saveUpcomingUtsab(e) {
-            e.preventDefault();
-            const payload = {
-                id: 1,
-                title: document.getElementById('adm-up-title').value.trim(),
-                date: document.getElementById('adm-up-date').value.trim(),
-                venue: document.getElementById('adm-up-venue').value.trim(),
-                description: document.getElementById('adm-up-desc').value.trim(),
-                image_url: document.getElementById('adm-up-img').value.trim()
-            };
-            const { error } = await sb.from('upcoming_utsab').upsert(payload);
-            if (error) { showToast(error.message, 'error'); return; }
-            showToast('পরবর্তী উৎসব আপডেট হয়েছে!');
-            await loadSupabaseData();
-        }
-        function openEditMedia(id) {
-            const item = mediaItems.find(m => String(m.id) === String(id));
-            if (!item) return;
-            document.getElementById('edit-media-id').value = item.id;
-            document.getElementById('edit-media-title').value = item.title || '';
-            document.getElementById('edit-media-type').innerHTML = menuConfig.filter(m => m.id !== 'home' && m.id !== 'about').map(m => `<option value="${m.id}" ${m.id === item.type ? 'selected' : ''}>${m.label}</option>`).join('');
-            document.getElementById('edit-media-festival').innerHTML = FESTIVALS.map(f => `<option value="${f}" ${f === item.festival ? 'selected' : ''}>${f}</option>`).join('');
-            document.getElementById('edit-media-subtab').value = item.subtab || '';
-            document.getElementById('edit-media-url').value = item.url || '';
-            document.getElementById('edit-media-modal').classList.replace('hidden', 'flex');
-        }
-        async function saveMediaEdit(e) {
-            e.preventDefault();
-            const id = document.getElementById('edit-media-id').value;
-            const payload = {
-                title: document.getElementById('edit-media-title').value.trim(),
-                type: document.getElementById('edit-media-type').value,
-                festival: document.getElementById('edit-media-festival').value,
-                url: document.getElementById('edit-media-url').value.trim()
-            };
-            const { error } = await sb.from('media_items').update(payload).eq('id', id);
-            if (error) { showToast(error.message, 'error'); return; }
-            closeModal('edit-media-modal');
-            showToast('ফাইল আপডেট হয়েছে!');
-            await loadSupabaseData();
-        }
-        function renderAdminMenuManager() {
-            document.getElementById('admin-menu-manager-list').innerHTML = menuConfig.map(m => `<div class="p-2.5 rounded-xl bg-obsidian flex justify-between items-center text-xs"><span>${m.label}</span>${!m.builtin ? `<button onclick="adminDeleteMenu('${m.id}')" class="text-rose-400 cursor-pointer">মুছুন</button>` : ''}</div>`).join('');
-        }
-        function adminAddMenu() {
-            const label = document.getElementById('admin-new-menu-label').value.trim();
-            if (!label) return;
-            menuConfig.push({ id: 'custom_' + Date.now(), label, icon: 'fa-folder', builtin: false, submenus: [] });
-            document.getElementById('admin-new-menu-label').value = '';
-            renderAllMenuUI(); renderAdminMenuManager();
-        }
-        function adminDeleteMenu(id) { menuConfig = menuConfig.filter(m => m.id !== id); renderAllMenuUI(); renderAdminMenuManager(); }
-        async function approveMedia(id) { await sb.from('media_items').update({ status: 'approved' }).eq('id', id); await loadSupabaseData(); syncAdminUI(); }
-        async function rejectMedia(id) { await sb.from('media_items').delete().eq('id', id); await loadSupabaseData(); syncAdminUI(); }
-        async function saveAdSenseSettings(e) {
-            e.preventDefault();
-            adsenseConfig = { enabled: document.getElementById('adsense-enabled-input').checked, clientId: document.getElementById('adsense-client-input').value.trim(), slotId: document.getElementById('adsense-slot-input').value.trim() };
-            renderAdSenseSlot(); showToast('AdSense সংরক্ষিত!');
-        }
-        function renderAdSenseSlot() {
-            const sec = document.getElementById('adsense-slot-section'), box = document.getElementById('adsense-slot-box');
-            if (!adsenseConfig.enabled || !adsenseConfig.clientId || !adsenseConfig.slotId) { sec.classList.add('hidden'); return; }
-            box.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%;" data-ad-client="${adsenseConfig.clientId}" data-ad-slot="${adsenseConfig.slotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
-            sec.classList.remove('hidden');
-            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
-        }
-        function openInvitationViewer() {
-            if (isPdfUrl(upcomingUtsab.img)) {
-                openPdfViewer(upcomingUtsab.title || 'নিমন্ত্রণ পত্র', upcomingUtsab.img);
-                return;
-            }
-            document.getElementById('inv-viewer-img').src = upcomingUtsab.img;
-            document.getElementById('inv-viewer-modal').classList.replace('hidden', 'flex');
-        }
-        function downloadInvitationLetter() { downloadMediaFile(upcomingUtsab.img, isPdfUrl(upcomingUtsab.img) ? 'invitation-letter.pdf' : 'invitation-letter.jpg'); }
-        function shareInvitationLetter() { navigator.share?.({ title: upcomingUtsab.title, url: upcomingUtsab.img }); }
-
-        function openPdfViewer(title, url, id) {
-            if (id) mediaViewCounts[id] = (mediaViewCounts[id] || 0) + 1;
-            const viewerUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url)}`;
-            document.getElementById('pdf-viewer-title').textContent = title || 'PDF Preview';
-            document.getElementById('pdf-viewer-open-tab').href = url;
-            const frame = document.getElementById('pdf-viewer-frame');
-            frame.src = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? viewerUrl : url;
-            document.getElementById('pdf-viewer-download-btn').onclick = () => downloadMediaFile(url, title || 'document.pdf');
-            document.getElementById('pdf-viewer-modal').classList.replace('hidden', 'flex');
-            renderAllSections();
-        }
-
-        async function downloadMediaFile(url, filename = 'download') {
-            if (!url) return;
             try {
-                const res = await fetch(url);
-                if (!res.ok) throw new Error('fetch failed');
-                const blob = await res.blob();
-                const blobUrl = URL.createObjectURL(blob);
-                const a = document.createElement('a');
-                a.href = blobUrl;
-                a.download = filename;
-                document.body.appendChild(a);
-                a.click();
-                a.remove();
-                setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
-                showToast('ডাউনলোড শুরু হয়েছে');
-            } catch (_) {
-                window.open(url, '_blank', 'noopener,noreferrer');
+                let url = '';
+                if (type === 'shastrapath' || uploadSourceMode === 'youtube') {
+                    url = (document.getElementById('up-youtube-url')?.value || '').trim();
+                    if (!url) { showToast('YouTube URL দিন', 'error'); return; }
+                } else {
+                    const file = selectedUploadFiles[0];
+                    if (!file) { showToast('ডিভাইস থেকে ফাইল নির্বাচন করুন', 'error'); return; }
+                    const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+                    const path = `uploads/${type}/${Date.now()}_${cleanName}`;
+                    const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false });
+                    if (upErr) { showToast(`Storage Error: ${upErr.message}`, 'error'); return; }
+                    url = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+                }
+
+                const { error } = await sb.from('media_items').insert({
+                    title,
+                    type,
+                    festival,
+                    url,
+                    year,
+                    event_date,
+                    status: 'pending'
+                });
+                if (error) { showToast(`DB Error: ${error.message}`, 'error'); return; }
+
+                selectedUploadFiles = [];
+                document.getElementById('up-file').value = '';
+                document.getElementById('up-file-info').textContent = 'ছবি, PDF বা ভিডিও ফাইল নির্বাচন করুন।';
+                e.target.reset();
+                closeModal('upload-modal');
+                showToast('Pending-এ জমা হয়েছে!');
+                await loadSupabaseData();
+            } catch (err) {
+                showToast(`Upload Error: ${err?.message || 'ব্যর্থ হয়েছে'}`, 'error');
+            } finally {
+                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'জমা দিন / Submit'; }
             }
         }
 
