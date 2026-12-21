@@ -10,10 +10,23 @@
     <meta name="apple-mobile-web-app-title" content="সত্যধর্ম্ম">
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="https://placehold.co/192x192/07090F/E2BA5A?text=SD">
+<meta name="theme-color" content="#07090F">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="সত্যধর্ম্ম">
+    <link rel="manifest" href="/manifest.json">
+    <link rel="apple-touch-icon" href="https://placehold.co/192x192/07090F/E2BA5A?text=SD">
+
+    
     <title>সত্যধর্ম্ম / SATYADHARMA — Digital Archive</title>
 
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.tailwindcss.com">if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js').catch(() => {});
+            });
+        }</script>
 
     <!-- Fonts: Inter + Hind Siliguri + Cormorant Garamond -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
