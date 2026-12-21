@@ -140,10 +140,6 @@
     <header class="sticky top-0 z-40 border-b border-gold-400/15 bg-obsidian/85 backdrop-blur-xl">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
             <div class="flex items-center gap-2 min-w-0">
-                <!-- Menu Drawer Toggle Button -->
-                <button type="button" onclick="toggleMenuDrawer()" class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-300 flex items-center justify-center shrink-0 cursor-pointer transition" title="মেনু / Menu">
-                    <i class="fa-solid fa-bars text-sm sm:text-base"></i>
-                </button>
                 <button onclick="switchTab('home')" class="flex items-center gap-2 sm:gap-3 text-left group cursor-pointer min-w-0">
                     <div id="brand-logo-box" class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-gold-400/25 to-gold-600/10 border border-gold-400/50 flex items-center justify-center shadow-lg shadow-gold-500/10 p-1.5 overflow-hidden shrink-0 transition group-hover:border-gold-300">
                         <svg id="brand-logo-svg" viewBox="0 0 100 100" class="w-full h-full text-gold-400" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Satyadharma Emblem">
@@ -167,19 +163,24 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span id="online-count">1</span>
                 </div>
+                <div class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs font-semibold" title="মোট ভিজিটর / Total Visitors">
+                    <i class="fa-solid fa-eye text-[10px]"></i>
+                    <span id="visitor-count">1</span>
+                </div>
 
                 <!-- Notification Bell Button -->
                 <div class="relative">
                     <button type="button" onclick="toggleNotifPanel()" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-300 flex items-center justify-center cursor-pointer transition" title="নোটিফিকেশন / Notifications">
-                        <i class="fa-regular fa-bell text-sm sm:text-base"></i>
+                        <i id="notif-bell-icon" class="fa-regular fa-bell text-sm sm:text-base"></i>
                         <span id="notif-badge" class="hidden -top-1 -right-1 absolute min-w-[16px] h-[16px] px-1 rounded-full bg-emerald-500 text-obsidian text-[9px] font-bold flex items-center justify-center">0</span>
                     </button>
                     <!-- Notification Dropdown -->
                     <div id="notif-panel" class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl glass-card border-gold-400/40 p-3.5 space-y-2.5 z-50 animate-fade-up">
                         <div class="flex items-center justify-between border-b border-gold-400/15 pb-2">
                             <span class="text-xs font-bold text-gold-300"><i class="fa-regular fa-bell mr-1.5"></i>নোটিফিকেশন</span>
-                            <button type="button" onclick="requestBrowserNotificationPermission()" class="text-[10px] px-2 py-1 rounded-lg bg-gold-500/15 border border-gold-400/35 text-gold-200 hover:bg-gold-500/25 cursor-pointer">
-                                Alert চালু করুন
+                            <button id="notif-alert-toggle-btn" type="button" onclick="toggleNotificationAlert()" class="text-[10px] px-2 py-1 rounded-lg bg-gold-500/15 border border-gold-400/35 text-gold-200 hover:bg-gold-500/25 cursor-pointer flex items-center gap-1">
+                                <i class="fa-solid fa-bell-slash"></i>
+                                <span>Alert বন্ধ</span>
                             </button>
                         </div>
                         <div id="notif-list" class="max-h-60 overflow-y-auto space-y-2 text-xs">
@@ -196,40 +197,47 @@
                     <span class="hidden sm:inline">Upload</span>
                 </button>
 
-                <button onclick="openAdminModal()" class="relative px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 text-[11px] sm:text-sm font-semibold flex items-center gap-1.5 transition cursor-pointer">
-                    <i class="fa-solid fa-shield-halved"></i>
-                    <span class="hidden sm:inline">Admin</span>
+                <!-- Right-side Menu Drawer Toggle (in place of Admin button) -->
+                <button type="button" onclick="toggleMenuDrawer()" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 flex items-center justify-center shrink-0 cursor-pointer transition" title="মেনু ও অ্যাডমিন / Menu & Admin">
+                    <i class="fa-solid fa-bars text-sm sm:text-base"></i>
                     <span id="pending-badge" class="hidden -top-1.5 -right-1.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
                 </button>
             </div>
         </div>
 
-        <!-- Quick Nav + Search & Filter Bar -->
+        <!-- Quick Nav + Search & Collapsible Filter Icon -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 space-y-2">
             <nav id="top-nav-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl bg-surface/80 border border-gold-400/15 p-1.5"></nav>
 
-            <!-- Search & Filter Controls -->
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
-                <div class="relative sm:col-span-5">
+            <!-- Search Bar + Filter Icon Toggle -->
+            <div class="flex items-center gap-2 relative">
+                <div class="relative flex-1">
                     <i class="fa-solid fa-magnifying-glass text-gold-400/70 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                     <input id="search-input" name="archive_search_query" type="search" autocomplete="new-password" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" oninput="renderAllSections()" placeholder="খুঁজুন (শিরোনাম, অনুষ্ঠান সূচি, উৎসব)..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-surface/85 border border-gold-400/20 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-400 transition">
                 </div>
-                <select id="filter-category" onchange="renderAllSections()" class="sm:col-span-3 px-3 py-2 rounded-xl bg-surface/85 border border-gold-400/20 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
+                <button type="button" onclick="toggleFilterPanel()" class="w-10 h-9 sm:h-10 rounded-xl bg-surface/85 hover:bg-gold-500/15 border border-gold-400/30 text-gold-300 flex items-center justify-center shrink-0 cursor-pointer transition" title="ফিল্টার / Filter">
+                    <i class="fa-solid fa-sliders text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Collapsible Filter Panel -->
+            <div id="filter-panel" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-2xl glass-card border-gold-400/30 animate-fade-up">
+                <select id="filter-category" onchange="renderAllSections()" class="px-3 py-2 rounded-xl bg-obsidian/90 border border-gold-400/20 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
                     <option value="">সব মেনু / All Categories</option>
                 </select>
-                <select id="filter-festival" onchange="renderAllSections()" class="sm:col-span-2 px-3 py-2 rounded-xl bg-surface/85 border border-gold-400/20 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
+                <select id="filter-festival" onchange="renderAllSections()" class="px-3 py-2 rounded-xl bg-obsidian/90 border border-gold-400/20 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
                     <option value="">সব উৎসব</option>
                 </select>
-                <select id="filter-year" onchange="renderAllSections()" class="sm:col-span-2 px-3 py-2 rounded-xl bg-surface/85 border border-gold-400/20 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
+                <select id="filter-year" onchange="renderAllSections()" class="px-3 py-2 rounded-xl bg-obsidian/90 border border-gold-400/20 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
                     <option value="">সব সাল</option>
                 </select>
             </div>
         </div>
     </header>
 
-    <!-- Collapsible Side Menu Drawer -->
+    <!-- Collapsible Right-Side Menu Drawer -->
     <div id="menu-drawer-backdrop" onclick="toggleMenuDrawer(false)" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm"></div>
-    <aside id="menu-drawer" class="fixed top-0 left-0 bottom-0 z-[55] w-72 sm:w-80 -translate-x-full transition-transform duration-300 glass-card border-r border-gold-400/30 p-5 flex flex-col gap-4 overflow-y-auto">
+    <aside id="menu-drawer" class="fixed top-0 right-0 bottom-0 z-[55] w-72 sm:w-80 translate-x-full transition-transform duration-300 glass-card border-l border-gold-400/30 p-5 flex flex-col gap-4 overflow-y-auto">
         <div class="flex items-center justify-between border-b border-gold-400/20 pb-3">
             <div>
                 <h2 class="font-serif text-xl font-bold gold-gradient-text">সত্যধর্ম্ম মেনু</h2>
@@ -240,12 +248,12 @@
             </button>
         </div>
         <div id="drawer-menu-list" class="space-y-2 flex-1"></div>
-        <div class="pt-3 border-t border-gold-400/15 space-y-2">
+        <div class="pt-3 border-t border-gold-400/15 space-y-2 mt-auto">
             <button type="button" onclick="toggleMenuDrawer(false); openUploadModal();" class="btn-gold w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-cloud-arrow-up"></i>
                 <span>ফাইল আপলোড / Upload</span>
             </button>
-            <button type="button" onclick="toggleMenuDrawer(false); openAdminModal();" class="w-full py-2.5 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+            <button type="button" onclick="toggleMenuDrawer(false); openAdminModal();" class="relative w-full py-2.5 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
                 <i class="fa-solid fa-shield-halved"></i>
                 <span>অ্যাডমিন প্যানেল / Admin</span>
             </button>
@@ -379,7 +387,7 @@
                         <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">সঙ্গীত/পাঠ</h2>
                         <p class="text-sm text-slate-400 mt-1">সাব-ট্যাব নির্বাচন করে সঙ্গীত ও পাঠ শুনুন বা দেখুন</p>
                     </div>
-                    <div class="flex items-center gap-2">
+                    <div id="sangeet-add-subtab-box" class="hidden items-center gap-2">
                         <input id="new-sangeet-subtab-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addSangeetSubTab();}" type="text" placeholder="নতুন সাব-ট্যাব নাম..." class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/30 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-400">
                         <button type="button" onclick="addSangeetSubTab()" class="btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
                             <i class="fa-solid fa-plus"></i>
@@ -589,7 +597,10 @@
     <div id="image-zoom-modal" onclick="if(event.target===this) closeModal('image-zoom-modal')" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/95 backdrop-blur-md p-3 sm:p-6">
         <div class="relative w-full max-w-5xl max-h-[92vh] flex flex-col items-center gap-3 animate-fade-up">
             <div class="w-full flex items-center justify-between gap-2 px-1">
-                <p id="zoom-img-title" class="text-sm sm:text-base font-bold text-gold-300 truncate"></p>
+                <div class="min-w-0">
+                    <p id="zoom-img-title" class="text-sm sm:text-base font-bold text-gold-300 truncate"></p>
+                    <p class="text-[11px] text-slate-300 flex items-center gap-1"><i class="fa-regular fa-eye text-gold-400"></i><span id="zoom-img-views">0</span> বার দেখা হয়েছে</p>
+                </div>
                 <div class="flex items-center gap-2 shrink-0">
                     <button type="button" onclick="downloadZoomedImage()" class="btn-gold px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
                         <i class="fa-solid fa-download"></i>
@@ -660,6 +671,9 @@
         const SANGEET_SUBTABS_KEY = 'satyadharma_sangeetpath_subtabs';
         const CUSTOM_MENUS_KEY = 'satyadharma_custom_menus_v1';
         const NOTIFS_KEY = 'satyadharma_notifications_v1';
+        const NOTIF_ENABLED_KEY = 'satyadharma_notif_enabled_v1';
+        const VISITOR_COUNT_KEY = 'satyadharma_total_visitors_v1';
+        const MEDIA_VIEWS_KEY = 'satyadharma_media_views_v1';
         const OWNED_MEDIA_KEY = 'satyadharma_owned_media_ids';
         const DEFAULT_SANGEET_SUBTABS = ['সব / All', 'ভজন', 'কীর্তন', 'পাঠ'];
 
@@ -681,9 +695,9 @@
         let selectedCustomSubTab = 'সব / All';
         let notifications = [];
         let unreadNotifCount = 0;
-
-        let selectedUploadFile = null;
-        let selectedUploadFiles = [];
+        let notifAlertEnabled = true;
+        let totalVisitors = 1;
+        let mediaViewCounts = {};
         let selectedInvitationFile = null;
         let selectedProgramFile = null;
         let isAdminAuthenticated = false;
@@ -753,10 +767,43 @@
                 const raw = localStorage.getItem(NOTIFS_KEY);
                 const parsed = raw ? JSON.parse(raw) : [];
                 notifications = Array.isArray(parsed) ? parsed : [];
+                const savedAlert = localStorage.getItem(NOTIF_ENABLED_KEY);
+                notifAlertEnabled = savedAlert === null ? true : savedAlert === 'true';
             } catch (_) {
                 notifications = [];
+                notifAlertEnabled = true;
             }
+            updateNotifAlertUI();
             renderNotifications();
+        }
+
+        function updateNotifAlertUI() {
+            const bellIcon = document.getElementById('notif-bell-icon');
+            const toggleBtn = document.getElementById('notif-alert-toggle-btn');
+            if (bellIcon) {
+                bellIcon.className = notifAlertEnabled
+                    ? 'fa-solid fa-bell text-sm sm:text-base text-emerald-300'
+                    : 'fa-solid fa-bell-slash text-sm sm:text-base text-slate-400';
+            }
+            if (toggleBtn) {
+                if (notifAlertEnabled) {
+                    toggleBtn.className = 'text-[10px] px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 hover:bg-emerald-500/30 cursor-pointer flex items-center gap-1';
+                    toggleBtn.innerHTML = '<i class="fa-solid fa-bell"></i><span>Alert চালু</span>';
+                } else {
+                    toggleBtn.className = 'text-[10px] px-2 py-1 rounded-lg bg-slate-700/60 border border-slate-500/40 text-slate-300 hover:bg-slate-700 cursor-pointer flex items-center gap-1';
+                    toggleBtn.innerHTML = '<i class="fa-solid fa-bell-slash"></i><span>Alert বন্ধ</span>';
+                }
+            }
+        }
+
+        async function toggleNotificationAlert() {
+            notifAlertEnabled = !notifAlertEnabled;
+            try { localStorage.setItem(NOTIF_ENABLED_KEY, String(notifAlertEnabled)); } catch (_) {}
+            if (notifAlertEnabled && 'Notification' in window && Notification.permission === 'default') {
+                try { await Notification.requestPermission(); } catch (_) {}
+            }
+            updateNotifAlertUI();
+            showToast(notifAlertEnabled ? 'নোটিফিকেশন Alert চালু করা হয়েছে' : 'নোটিফিকেশন Alert বন্ধ করা হয়েছে');
         }
 
         function saveNotifications() {
@@ -777,6 +824,7 @@
             unreadNotifCount++;
             saveNotifications();
             renderNotifications();
+            if (!notifAlertEnabled) return;
             showToast(`${note.title}: ${note.body}`);
 
             if ('Notification' in window && Notification.permission === 'granted') {
@@ -929,17 +977,23 @@
                 const prev = filterCat.value;
                 filterCat.innerHTML = `<option value="">সব মেনু / All Categories</option>` +
                     uploadableMenus.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
-                if (prev) filterCat.value = prev;
+                if (uploadableMenus.some(m => m.id === prev)) filterCat.value = prev;
             }
+        }
+
+        function toggleFilterPanel() {
+            const panel = document.getElementById('filter-panel');
+            if (!panel) return;
+            panel.classList.toggle('hidden');
         }
 
         function toggleMenuDrawer(forceState) {
             const drawer = document.getElementById('menu-drawer');
             const backdrop = document.getElementById('menu-drawer-backdrop');
             if (!drawer || !backdrop) return;
-            const isOpen = !drawer.classList.contains('-translate-x-full');
+            const isOpen = !drawer.classList.contains('translate-x-full');
             const next = typeof forceState === 'boolean' ? forceState : !isOpen;
-            drawer.classList.toggle('-translate-x-full', !next);
+            drawer.classList.toggle('translate-x-full', !next);
             backdrop.classList.toggle('hidden', !next);
         }
 
@@ -1037,77 +1091,89 @@
                 }
             }
             renderAllMenuUI();
-            renderAdminMenuManager();
-            showToast('সাব-মেনু বাদ দেওয়া হয়েছে');
+            if (isAdminAuthenticated) renderAdminMenuManager();
+            showToast(`"${subName}" সাব-মেনু বাদ দেওয়া হয়েছে`);
         }
 
-        function isUuid(val) {
-            return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(val || ''));
-        }
-
-        function normalizeMediaStatus(status) {
-            const s = String(status || '').trim().toLowerCase();
-            if (s === 'approved' || s === 'approve' || s === 'published' || s === 'public') return 'approved';
-            if (s === 'pending') return 'pending';
-            return s;
-        }
-
-        function normalizeMediaType(type) {
-            const t = String(type || '').trim().toLowerCase();
-            if (t === 'photo' || t === 'photos' || t === 'images' || t === 'img') return 'image';
-            if (t === 'video' || t === 'yt' || t === 'youtube') return 'videos';
-            if (t === 'audio' || t === 'kirtan' || t === 'song') return 'music';
-            if (t === 'pdf' || t === 'utsav' || t === 'programs') return 'program';
-            return t;
-        }
-
-        function getOwnedMediaIds() {
+        // --- VISITOR & IMAGE VIEW COUNTERS ---
+        function loadViewAndVisitorState() {
             try {
-                const raw = localStorage.getItem(OWNED_MEDIA_KEY);
-                const arr = raw ? JSON.parse(raw) : [];
-                return Array.isArray(arr) ? arr.map(String) : [];
-            } catch (_) { return []; }
+                const rawViews = localStorage.getItem(MEDIA_VIEWS_KEY);
+                mediaViewCounts = rawViews ? JSON.parse(rawViews) : {};
+                const rawVisitors = parseInt(localStorage.getItem(VISITOR_COUNT_KEY) || '0', 10);
+                totalVisitors = Number.isFinite(rawVisitors) && rawVisitors > 0 ? rawVisitors : 1;
+            } catch (_) {
+                mediaViewCounts = {};
+                totalVisitors = 1;
+            }
+            renderVisitorCount();
         }
 
-        function markOwnedMedia(id) {
-            if (!id) return;
-            try {
-                const ids = new Set(getOwnedMediaIds());
-                ids.add(String(id));
-                localStorage.setItem(OWNED_MEDIA_KEY, JSON.stringify(Array.from(ids)));
-            } catch (_) {}
+        function renderVisitorCount() {
+            const el = document.getElementById('visitor-count');
+            if (el) el.textContent = String(totalVisitors);
         }
 
-        function unmarkOwnedMedia(id) {
-            try {
-                const next = getOwnedMediaIds().filter(x => x !== String(id));
-                localStorage.setItem(OWNED_MEDIA_KEY, JSON.stringify(next));
-            } catch (_) {}
+        async function recordUniqueVisit() {
+            const sessionKey = 'satyadharma_visit_recorded';
+            if (sessionStorage.getItem(sessionKey) === '1') {
+                renderVisitorCount();
+                return;
+            }
+            sessionStorage.setItem(sessionKey, '1');
+            totalVisitors += 1;
+            try { localStorage.setItem(VISITOR_COUNT_KEY, String(totalVisitors)); } catch (_) {}
+            renderVisitorCount();
+
+            if (sb) {
+                try {
+                    const { data } = await sb.from('site_settings').select('value').eq('key', 'total_visitors').maybeSingle();
+                    const remoteCount = parseInt(data?.value || '0', 10) || 0;
+                    const nextCount = Math.max(remoteCount + 1, totalVisitors);
+                    totalVisitors = nextCount;
+                    try { localStorage.setItem(VISITOR_COUNT_KEY, String(totalVisitors)); } catch (_) {}
+                    renderVisitorCount();
+                    await sb.from('site_settings').upsert({ key: 'total_visitors', value: String(nextCount) }, { onConflict: 'key' });
+                } catch (_) {}
+            }
         }
 
-        function canManageMedia(item) {
-            if (!item) return false;
-            if (isAdminAuthenticated) return true;
-            return getOwnedMediaIds().includes(String(item.id));
+        function getMediaViewCount(id) {
+            return parseInt(mediaViewCounts[String(id)] || '0', 10) || 0;
         }
 
-        function getStoragePathFromPublicUrl(url) {
-            if (!url) return '';
-            const marker = `/object/public/${STORAGE_BUCKET}/`;
-            const idx = String(url).indexOf(marker);
-            if (idx === -1) return '';
-            return decodeURIComponent(String(url).slice(idx + marker.length).split('?')[0]);
+        async function incrementMediaView(id) {
+            const key = String(id || '');
+            if (!key) return 0;
+            const next = getMediaViewCount(key) + 1;
+            mediaViewCounts[key] = next;
+            try { localStorage.setItem(MEDIA_VIEWS_KEY, JSON.stringify(mediaViewCounts)); } catch (_) {}
+            if (sb) {
+                try {
+                    await sb.from('site_settings').upsert({ key: 'media_views', value: JSON.stringify(mediaViewCounts) }, { onConflict: 'key' });
+                } catch (_) {}
+            }
+            renderAllSections();
+            return next;
         }
 
-        function openImageZoom(title, url) {
+        function openImageZoom(title, url, id = '') {
             if (!url) return;
             const modal = document.getElementById('image-zoom-modal');
             const img = document.getElementById('zoom-img-el');
             const titleEl = document.getElementById('zoom-img-title');
+            const viewsEl = document.getElementById('zoom-img-views');
             if (!modal || !img) return;
             img.src = url;
             img.dataset.title = title || 'satyadharma-image';
             if (titleEl) titleEl.textContent = title || 'ছবি / Image';
+            if (id) {
+                incrementMediaView(id).then(count => {
+                    if (viewsEl) viewsEl.textContent = String(count);
+                });
+            } else if (viewsEl) {
+                viewsEl.textContent = '1';
+            }
             modal.classList.remove('hidden');
             modal.classList.add('flex');
         }
@@ -1433,6 +1499,10 @@
         }
 
         function addSangeetSubTab(customName = '') {
+            if (!isAdminAuthenticated) {
+                showToast('শুধুমাত্র অ্যাডমিন নতুন সাব-ট্যাব যোগ করতে পারবেন', 'error');
+                return;
+            }
             const input = document.getElementById('new-sangeet-subtab-input');
             const name = String(customName || input?.value || '').trim();
             if (!name) { showToast('সাব-ট্যাবের নাম দিন', 'error'); return; }
@@ -1456,6 +1526,11 @@
         }
 
         function renderSangeetSubTabs() {
+            const addBox = document.getElementById('sangeet-add-subtab-box');
+            if (addBox) {
+                addBox.classList.toggle('hidden', !isAdminAuthenticated);
+                addBox.classList.toggle('flex', isAdminAuthenticated);
+            }
             const wrap = document.getElementById('sangeetpath-subtabs');
             if (!wrap) return;
             wrap.innerHTML = sangeetSubTabs.map(t => {
@@ -1836,7 +1911,7 @@
                     ? items.map(item => {
                         const ytId = extractYouTubeId(item.url);
                         const embedHtml = ytId
-                            ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${item.title}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`
+                            ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${item.title}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
                             : `<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">Invalid YouTube URL</div>`;
                         return `
                             <article class="glass-card rounded-2xl overflow-hidden flex flex-col">
@@ -1861,7 +1936,7 @@
                     ? items.map(item => {
                         const ytId = extractYouTubeId(item.url);
                         const previewHtml = ytId
-                            ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" title="${item.title}" allowfullscreen></iframe>`
+                            ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" title="${item.title}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
                             : `<img src="${item.url}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x520/121826/E2BA5A?text=Sangeet+Path'">`;
                         return `
                             <article class="media-card glass-card rounded-2xl overflow-hidden flex flex-col">
@@ -1927,6 +2002,7 @@
             document.getElementById('admin-login').classList.toggle('hidden', isAdminAuthenticated);
             document.getElementById('admin-dashboard').classList.toggle('hidden', !isAdminAuthenticated);
             document.getElementById('logout-btn').classList.toggle('hidden', !isAdminAuthenticated);
+            renderSangeetSubTabs();
             if (!isAdminAuthenticated) return;
 
             renderAdminMenuManager();
@@ -1988,7 +2064,7 @@
                 box.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-rose-300">বৈধ YouTube লিংক নয়</div>`;
                 return;
             }
-            box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" allowfullscreen></iframe>`;
+            box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
         }
 
         async function approveMedia(id) {
@@ -2084,6 +2160,21 @@
                 if (Array.isArray(settings)) {
                     const logoRow = settings.find(s => s.key === 'brand_logo');
                     if (logoRow?.value) applyBrandLogo(logoRow.value);
+                    const visitorRow = settings.find(s => s.key === 'total_visitors');
+                    if (visitorRow?.value) {
+                        const remoteVisitors = parseInt(visitorRow.value, 10) || 1;
+                        totalVisitors = Math.max(totalVisitors, remoteVisitors);
+                        renderVisitorCount();
+                    }
+                    const viewsRow = settings.find(s => s.key === 'media_views');
+                    if (viewsRow?.value) {
+                        try {
+                            const parsedViews = JSON.parse(viewsRow.value);
+                            if (parsedViews && typeof parsedViews === 'object') {
+                                mediaViewCounts = { ...parsedViews, ...mediaViewCounts };
+                            }
+                        } catch (_) {}
+                    }
                     const menuRow = settings.find(s => s.key === 'menu_config');
                     if (menuRow?.value) {
                         try {
@@ -2152,19 +2243,23 @@
             const safeUrl = String(item.url || '').replace(/'/g, "\\'");
             const isPdf = normalizeMediaType(item.type) === 'program' || /\.pdf(\?|$)/i.test(String(item.url || ''));
             const mediaPreview = ytId
-                ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" title="${item.title}" allowfullscreen></iframe>`
+                ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" title="${item.title}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
                 : isPdf
                     ? `<div class="w-full h-full flex flex-col items-center justify-center bg-midnight text-gold-300 gap-2"><i class="fa-solid fa-file-pdf text-4xl"></i><span class="text-xs">PDF Document</span></div>`
                     : normalizeMediaType(item.type) === 'videos'
                         ? `<div class="w-full h-full flex flex-col items-center justify-center bg-midnight text-gold-300 gap-2"><i class="fa-solid fa-circle-play text-4xl"></i><span class="text-xs">Video Archive</span></div>`
-                        : `<img onclick="openImageZoom('${safeTitle}', '${safeUrl}')" src="${item.url}" alt="${item.title}" class="media-thumb w-full h-full object-cover cursor-zoom-in" onerror="this.src='https://placehold.co/800x520/121826/E2BA5A?text=Satyadharma'">`;
+                        : `<img onclick="openImageZoom('${safeTitle}', '${safeUrl}', '${String(item.id).replace(/'/g, "\\'")}')" src="${item.url}" alt="${item.title}" class="media-thumb w-full h-full object-cover cursor-zoom-in" onerror="this.src='https://placehold.co/800x520/121826/E2BA5A?text=Satyadharma'">`;
+            const viewCount = getMediaViewCount(item.id);
 
             return `
                 <article class="media-card glass-card rounded-2xl overflow-hidden flex flex-col">
                     <div class="relative aspect-[16/10] overflow-hidden bg-obsidian">${mediaPreview}</div>
                     <div class="p-4 flex-1 flex flex-col justify-between gap-3">
                         <div>
-                            <span class="text-[11px] font-semibold text-gold-400">${formatMediaMeta(item)}</span>
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[11px] font-semibold text-gold-400 truncate">${formatMediaMeta(item)}</span>
+                                <span class="text-[11px] text-slate-400 shrink-0 flex items-center gap-1" title="দেখা হয়েছে / Views"><i class="fa-regular fa-eye text-gold-400/80"></i>${viewCount}</span>
+                            </div>
                             <h3 class="font-bold text-white text-base mt-0.5">${item.title}</h3>
                         </div>
                         <div class="flex items-center gap-2">
@@ -2266,6 +2361,7 @@
 
         try {
             loadSavedBrandLogo();
+            loadViewAndVisitorState();
             loadNotifications();
             loadSangeetSubTabs();
             loadMenuConfig();
@@ -2274,7 +2370,7 @@
             renderAllSections();
             initRealtimePresence();
             initRealtimeDbSync();
-            loadSupabaseData();
+            loadSupabaseData().then(() => recordUniqueVisit());
         } catch (err) {
             console.error(err);
         }
