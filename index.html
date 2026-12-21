@@ -136,6 +136,9 @@
                                 <i class="fa-solid fa-bell-slash"></i><span>Alert বন্ধ</span>
                             </button>
                         </div>
+                        <button type="button" onclick="requestSystemNotificationPermission()" class="w-full py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-[11px] font-bold text-emerald-200 hover:bg-emerald-500/25 cursor-pointer">
+                            ফোন/ব্রাউজার নোটিফিকেশন চালু করুন
+                        </button>
                         <div id="notif-list" class="max-h-60 overflow-y-auto space-y-2 text-xs">
                             <p class="text-slate-400 text-center py-3">এখনো কোনো নতুন নোটিফিকেশন নেই।</p>
                         </div>
@@ -673,6 +676,8 @@
         let notifAlertEnabled = true;
         let notifications = [];
         let unreadNotifCount = 0;
+        let knownApprovedIds = new Set();
+        let realtimeInitialized = false;
         let mediaViewCounts = JSON.parse(localStorage.getItem('satyadharma_view_counts') || '{}') || {};
         let adsenseConfig = { enabled: false, clientId: '', slotId: '' };
         let adminCustomYears = JSON.parse(localStorage.getItem('satyadharma_custom_years') || '[]');
@@ -702,6 +707,71 @@
             if (!imgEl || imgEl.dataset.fallbackApplied) return;
             imgEl.dataset.fallbackApplied = '1';
             imgEl.src = `https://placehold.co/800x600/121826/E2BA5A?text=${encodeURIComponent(label)}`;
+        }
+
+        async function requestSystemNotificationPermission() {
+            if (!('Notification' in window)) {
+                showToast('এই ব্রাউজারে সিস্টেম নোটিফিকেশন সমর্থিত নয়', 'error');
+                return;
+            }
+            const perm = await Notification.requestPermission();
+            if (perm === 'granted') {
+                notifAlertEnabled = true;
+                updateNotifAlertUI();
+                showToast('ফোন/ব্রাউজার নোটিফিকেশন চালু হয়েছে!');
+                triggerSystemNotification('সত্যধর্ম্ম নোটিফিকেশন চালু', 'নতুন উৎসব বা ফাইল যুক্ত হলে এখানে নোটিফিকেশন পাবেন।');
+            } else {
+                showToast('নোটিফিকেশন অনুমতি দেওয়া হয়নি', 'error');
+            }
+        }
+
+        async function triggerSystemNotification(title, body) {
+            const cleanTitle = normalizeBanglaSpelling(title || 'সত্যধর্ম্ম');
+            const cleanBody = normalizeBanglaSpelling(body || 'নতুন আপডেট এসেছে');
+            notifications.unshift({ title: cleanTitle, body: cleanBody, time: new Date().toLocaleTimeString('bn-BD') });
+            notifications = notifications.slice(0, 25);
+            unreadNotifCount += 1;
+            renderNotifications();
+
+            if (!notifAlertEnabled || !('Notification' in window) || Notification.permission !== 'granted') return;
+            try {
+                if ('serviceWorker' in navigator) {
+                    const reg = await navigator.serviceWorker.ready;
+                    if (reg && typeof reg.showNotification === 'function') {
+                        await reg.showNotification(cleanTitle, {
+                            body: cleanBody,
+                            icon: 'https://placehold.co/192x192/07090F/E2BA5A?text=SD',
+                            badge: 'https://placehold.co/96x96/07090F/E2BA5A?text=SD',
+                            tag: 'satyadharma-update',
+                            renotify: true
+                        });
+                        return;
+                    }
+                }
+                new Notification(cleanTitle, { body: cleanBody });
+            } catch (_) {}
+        }
+
+        function initRealtimeNotifications() {
+            if (!sb || realtimeInitialized) return;
+            realtimeInitialized = true;
+            sb.channel('satyadharma-updates')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'media_items' }, async (payload) => {
+                    const row = payload.new || {};
+                    if (row.status === 'approved' && (payload.eventType === 'INSERT' || payload.eventType === 'UPDATE')) {
+                        if (!knownApprovedIds.has(String(row.id))) {
+                            knownApprovedIds.add(String(row.id));
+                            await triggerSystemNotification('নতুন সংযোজন — সত্যধর্ম্ম', `${row.title || 'নতুন ফাইল'} (${row.festival || 'আর্কাইভ'})`);
+                        }
+                    }
+                    await loadSupabaseData();
+                })
+                .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'upcoming_utsab' }, async (payload) => {
+                    const u = payload.new || {};
+                    await triggerSystemNotification('পরবর্তী উৎসব আপডেট', u.title || 'নতুন নিমন্ত্রণপত্র প্রকাশিত হয়েছে');
+                    await loadSupabaseData();
+                })
+                .subscribe();
         }
 
         function initRealtimePresence() {
@@ -1299,7 +1369,8 @@
         function toggleNotificationAlert() { notifAlertEnabled = !notifAlertEnabled; updateNotifAlertUI(); }
         function updateNotifAlertUI() {
             const i = document.getElementById('notif-bell-icon'), b = document.getElementById('notif-alert-toggle-btn');
-            if (i) i.className = notifAlertEnabled ? 'fa-solid fa-bell text-emerald-300' : 'fa-solid fa-bell-slash text-slate-400';
+            const permGranted = ('Notification' in window) && Notification.permission === 'granted';
+            if (i) i.className = (notifAlertEnabled && permGranted) ? 'fa-solid fa-bell text-emerald-300' : 'fa-solid fa-bell-slash text-slate-400';
             if (b) b.innerHTML = notifAlertEnabled ? '<i class="fa-solid fa-bell"></i><span>Alert চালু</span>' : '<i class="fa-solid fa-bell-slash"></i><span>Alert বন্ধ</span>';
         }
         function renderNotifications() {
@@ -1736,7 +1807,10 @@
             }
             applyBrandLogo();
             const { data: rows } = await sb.from('media_items').select('*').order('created_at', { ascending: false });
-            if (Array.isArray(rows)) mediaItems = rows;
+            if (Array.isArray(rows)) {
+                mediaItems = rows;
+                knownApprovedIds = new Set(rows.filter(r => r.status === 'approved').map(r => String(r.id)));
+            }
             const { data: u } = await sb.from('upcoming_utsab').select('*').eq('id', 1).maybeSingle();
             if (u) {
                 upcomingUtsab = {
@@ -1787,9 +1861,11 @@
             });
         }
         applyBrandLogo();
+        updateNotifAlertUI();
         renderAllMenuUI();
         syncPwaInstallButtonState();
         initRealtimePresence();
+        initRealtimeNotifications();
         loadAndTrackVisitorCount();
         loadSupabaseData();
     </script>
