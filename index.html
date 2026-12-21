@@ -630,6 +630,69 @@
             clearTimeout(window._tt); window._tt = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3200);
         }
         function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+        function openAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            const errEl = document.getElementById('admin-login-error');
+            if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+            syncAdminUI();
+        }
+        function syncAdminUI() {
+            const loginBox = document.getElementById('admin-login');
+            const dashBox = document.getElementById('admin-dashboard');
+            const logoutBtn = document.getElementById('logout-btn');
+            if (loginBox) loginBox.classList.toggle('hidden', isAdminAuthenticated);
+            if (dashBox) dashBox.classList.toggle('hidden', !isAdminAuthenticated);
+            if (logoutBtn) logoutBtn.classList.toggle('hidden', !isAdminAuthenticated);
+            if (isAdminAuthenticated) {
+                const tEl = document.getElementById('adm-up-title');
+                const dEl = document.getElementById('adm-up-date');
+                const vEl = document.getElementById('adm-up-venue');
+                const descEl = document.getElementById('adm-up-desc');
+                const imgEl = document.getElementById('adm-up-img');
+                if (tEl) tEl.value = upcomingUtsab.title || '';
+                if (dEl) dEl.value = upcomingUtsab.date || '';
+                if (vEl) vEl.value = upcomingUtsab.venue || '';
+                if (descEl) descEl.value = upcomingUtsab.desc || '';
+                if (imgEl) imgEl.value = upcomingUtsab.img || '';
+                applyBrandLogo();
+            }
+        }
+        async function verifyAdminPin() {
+            const email = (document.getElementById('admin-email-input')?.value || '').trim();
+            const password = (document.getElementById('admin-pin-input')?.value || '').trim();
+            const errEl = document.getElementById('admin-login-error');
+            const showErr = (msg) => {
+                if (errEl) { errEl.textContent = msg; errEl.classList.remove('hidden'); }
+                showToast(msg, 'error');
+            };
+            if (!sb) { showErr('Supabase সংযুক্ত নয়'); return; }
+            if (!email || !password) { showErr('ইমেইল ও পাসওয়ার্ড দিন'); return; }
+            try {
+                const { data, error } = await sb.auth.signInWithPassword({ email, password });
+                if (error || !data?.session) {
+                    showErr(error?.message || 'লগইন ব্যর্থ হয়েছে');
+                    return;
+                }
+                isAdminAuthenticated = true;
+                if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
+                showToast('অ্যাডমিন লগইন সফল হয়েছে!');
+                syncAdminUI();
+                await loadSupabaseData();
+            } catch (err) {
+                showErr(err?.message || 'লগইন ত্রুটি');
+            }
+        }
+        async function logoutAdmin() {
+            if (sb) {
+                try { await sb.auth.signOut(); } catch (_) {}
+            }
+            isAdminAuthenticated = false;
+            syncAdminUI();
+            showToast('লগআউট হয়েছে');
+        }
         function reloadToHome() { location.href = location.pathname; }
         function toggleFilterPanel() { document.getElementById('filter-panel')?.classList.toggle('hidden'); }
         function toggleMenuDrawer(force) {
