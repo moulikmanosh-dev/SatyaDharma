@@ -364,8 +364,13 @@
                 <p id="admin-login-error" class="hidden text-xs text-rose-400"></p>
             </div>
             <div id="admin-dashboard" class="hidden space-y-6">
-                <div class="space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <h4 class="text-sm font-bold text-gold-300">Pending Approvals <span id="admin-pending-count">(0)</span></h4>
+                    <button type="button" onclick="refreshAdminData()" class="px-3 py-1.5 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/35 text-gold-200 text-xs font-semibold cursor-pointer flex items-center gap-1.5">
+                        <i class="fa-solid fa-rotate-right"></i><span>Refresh</span>
+                    </button>
+                </div>
+                <div class="space-y-2">
                     <div id="pending-list" class="space-y-2"></div>
                 </div>
 
@@ -658,7 +663,112 @@
                 if (descEl) descEl.value = upcomingUtsab.desc || '';
                 if (imgEl) imgEl.value = upcomingUtsab.img || '';
                 applyBrandLogo();
+                renderAdminDashboard();
             }
+        }
+        async function refreshAdminData() {
+            await loadSupabaseData();
+            renderAdminDashboard();
+            showToast('অ্যাডমিন ডাটা রিফ্রেশ হয়েছে!');
+        }
+        function renderAdminYearList() {
+            const box = document.getElementById('admin-year-list');
+            if (!box) return;
+            if (!adminCustomYears.length) {
+                box.innerHTML = '<span class="text-xs text-slate-400">কোনো কাস্টম সাল যোগ করা হয়নি।</span>';
+                return;
+            }
+            box.innerHTML = adminCustomYears.map(y => `
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-obsidian border border-gold-400/30 text-xs text-gold-200">
+                    <span>${y}</span>
+                    <button type="button" onclick="adminRemoveYear('${String(y).replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-200 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
+                </span>
+            `).join('');
+        }
+        async function adminAddYear() {
+            const input = document.getElementById('admin-new-year-input');
+            const yr = (input?.value || '').trim();
+            if (!yr) { showToast('সাল লিখুন', 'error'); return; }
+            if (!adminCustomYears.includes(yr)) {
+                adminCustomYears.unshift(yr);
+                localStorage.setItem('satyadharma_custom_years', JSON.stringify(adminCustomYears));
+                if (sb && isAdminAuthenticated) {
+                    await sb.from('site_settings').upsert({ key: 'custom_years', value: JSON.stringify(adminCustomYears) });
+                }
+            }
+            if (input) input.value = '';
+            renderAllMenuUI();
+            renderAdminYearList();
+            showToast(`${yr} সাল যোগ হয়েছে!`);
+        }
+        async function adminRemoveYear(yr) {
+            adminCustomYears = adminCustomYears.filter(y => String(y) !== String(yr));
+            localStorage.setItem('satyadharma_custom_years', JSON.stringify(adminCustomYears));
+            if (sb && isAdminAuthenticated) {
+                await sb.from('site_settings').upsert({ key: 'custom_years', value: JSON.stringify(adminCustomYears) });
+            }
+            renderAllMenuUI();
+            renderAdminYearList();
+            showToast(`${yr} সাল মুছে ফেলা হয়েছে`);
+        }
+        function renderAdminDashboard() {
+            renderAdminYearList();
+            const pending = mediaItems.filter(m => m.status === 'pending');
+            const approved = mediaItems.filter(m => m.status === 'approved');
+            const countEl = document.getElementById('admin-pending-count');
+            const badgeEl = document.getElementById('pending-badge');
+            if (countEl) countEl.textContent = `(${pending.length})`;
+            if (badgeEl) {
+                badgeEl.textContent = pending.length;
+                badgeEl.classList.toggle('hidden', pending.length === 0);
+            }
+
+            const pList = document.getElementById('pending-list');
+            if (pList) {
+                pList.innerHTML = pending.length ? pending.map(item => `
+                    <div class="p-3 rounded-2xl bg-obsidian/90 border border-gold-400/20 flex flex-wrap items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-white truncate">${item.title}</p>
+                            <p class="text-[11px] text-slate-400">${item.type} • ${item.festival || ''}${item.year ? ` • ${item.year}` : ''}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="openMediaItemView('${item.id}')" class="px-3 py-1.5 rounded-xl bg-surface border border-gold-400/30 text-gold-200 text-xs cursor-pointer">Preview</button>
+                            <button type="button" onclick="approveMediaItem('${item.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">Approve</button>
+                            <button type="button" onclick="deleteMediaItem('${item.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs cursor-pointer">Reject</button>
+                        </div>
+                    </div>
+                `).join('') : '<p class="text-xs text-slate-400">কোনো Pending ফাইল নেই।</p>';
+            }
+
+            const aList = document.getElementById('admin-approved-list');
+            if (aList) {
+                aList.innerHTML = approved.length ? approved.map(item => `
+                    <div class="p-3 rounded-2xl bg-obsidian/80 border border-gold-400/15 flex flex-wrap items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-sm font-semibold text-white truncate">${item.title}</p>
+                            <p class="text-[11px] text-slate-400">${item.type} • ${item.festival || ''}${item.year ? ` • ${item.year}` : ''}</p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button type="button" onclick="openMediaItemView('${item.id}')" class="px-3 py-1.5 rounded-xl bg-surface border border-gold-400/25 text-gold-200 text-xs cursor-pointer">Preview</button>
+                            <button type="button" onclick="deleteMediaItem('${item.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 text-xs cursor-pointer">Delete</button>
+                        </div>
+                    </div>
+                `).join('') : '<p class="text-xs text-slate-400">কোনো Approved ফাইল নেই।</p>';
+            }
+        }
+        async function approveMediaItem(id) {
+            if (!sb || !isAdminAuthenticated) return;
+            const { error } = await sb.from('media_items').update({ status: 'approved' }).eq('id', id);
+            if (error) { showToast(`Approve Error: ${error.message}`, 'error'); return; }
+            showToast('ফাইল অনুমোদিত হয়েছে!');
+            await refreshAdminData();
+        }
+        async function deleteMediaItem(id) {
+            if (!sb || !isAdminAuthenticated) return;
+            const { error } = await sb.from('media_items').delete().eq('id', id);
+            if (error) { showToast(`Delete Error: ${error.message}`, 'error'); return; }
+            showToast('ফাইল মুছে ফেলা হয়েছে');
+            await refreshAdminData();
         }
         async function verifyAdminPin() {
             const email = (document.getElementById('admin-email-input')?.value || '').trim();
@@ -812,55 +922,104 @@
                     url = (document.getElementById('up-youtube-url')?.value || '').trim();
                     if (!url) { showToast('YouTube URL দিন', 'error'); return; }
                 } else {
+                    if (!selectedUploadFiles.length) { showToast('অনুগ্রহ করে অন্তত ১টি ফাইল নির্বাচন করুন', 'error'); return; }
                     const file = selectedUploadFiles[0];
-                    if (!file) { showToast('ডিভাইস থেকে ফাইল নির্বাচন করুন', 'error'); return; }
                     const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
                     const path = `uploads/${type}/${Date.now()}_${cleanName}`;
-                    const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: false });
+                    const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: true });
                     if (upErr) { showToast(`Storage Error: ${upErr.message}`, 'error'); return; }
                     url = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
                 }
 
-                const { error } = await sb.from('media_items').insert({
+                const status = isAdminAuthenticated ? 'approved' : 'pending';
+                const { error: dbErr } = await sb.from('media_items').insert({
                     title,
                     type,
                     festival,
                     url,
                     year,
                     event_date,
-                    status: 'pending'
+                    status
                 });
-                if (error) { showToast(`DB Error: ${error.message}`, 'error'); return; }
+                if (dbErr) { showToast(`DB Error: ${dbErr.message}`, 'error'); return; }
 
                 selectedUploadFiles = [];
                 document.getElementById('up-file').value = '';
                 document.getElementById('up-file-info').textContent = 'ছবি, PDF বা ভিডিও ফাইল নির্বাচন করুন।';
-                e.target.reset();
+                document.getElementById('up-title').value = '';
                 closeModal('upload-modal');
-                showToast('Pending-এ জমা হয়েছে!');
+                showToast(status === 'approved' ? 'ফাইল আপলোড ও অনুমোদিত হয়েছে!' : 'ফাইল জমা হয়েছে! অ্যাডমিন অনুমোদনের অপেক্ষায় আছে।');
                 await loadSupabaseData();
+                if (isAdminAuthenticated) renderAdminDashboard();
             } catch (err) {
                 showToast(`Upload Error: ${err?.message || 'ব্যর্থ হয়েছে'}`, 'error');
             } finally {
                 if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = 'জমা দিন / Submit'; }
             }
         }
-
         function openMediaItemView(id) {
             const item = mediaItems.find(m => String(m.id) === String(id));
-            if (!item) return;
-            if (isPdfUrl(item.url) || item.type === 'program' || item.type === 'utsav') {
-                openPdfViewer(item.title, item.url, item.id);
-                return;
-            }
+            if (!item) { showToast('ফাইলটি পাওয়া যায়নি', 'error'); return; }
             const ytId = extractYouTubeId(item.url);
             if (ytId) {
                 window.open(`https://www.youtube.com/watch?v=${ytId}`, '_blank', 'noopener,noreferrer');
                 return;
             }
+            if (isPdfUrl(item.url) || item.type === 'program' || item.type === 'utsav') {
+                openPdfViewer(item.title, item.url, item.id);
+                return;
+            }
             openImageZoom(item.title, item.url, item.id);
         }
-
+        function openPdfViewer(title, url, id) {
+            if (id) mediaViewCounts[id] = (mediaViewCounts[id] || 0) + 1;
+            const titleEl = document.getElementById('pdf-viewer-title');
+            const frameEl = document.getElementById('pdf-viewer-frame');
+            const tabEl = document.getElementById('pdf-viewer-open-tab');
+            const dlBtn = document.getElementById('pdf-viewer-download-btn');
+            if (titleEl) titleEl.textContent = title || 'PDF Preview';
+            const embedUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url || '')}`;
+            if (frameEl) frameEl.src = embedUrl;
+            if (tabEl) tabEl.href = url || '#';
+            if (dlBtn) dlBtn.onclick = () => downloadMediaFile(url, `${title || 'document'}.pdf`);
+            const modal = document.getElementById('pdf-viewer-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+            renderAllSections();
+        }
+        function downloadMediaFile(url, filename = 'download') {
+            if (!url) { showToast('ফাইল লিংক পাওয়া যায়নি', 'error'); return; }
+            try {
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+            } catch (_) {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        }
+        function openInvitationViewer() {
+            const imgEl = document.getElementById('inv-viewer-img');
+            if (imgEl) imgEl.src = upcomingUtsab.img || '';
+            const modal = document.getElementById('inv-viewer-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        }
+        function downloadInvitationLetter() {
+            downloadMediaFile(upcomingUtsab.img, 'satyadharma-invitation');
+        }
+        async function shareInvitationLetter() {
+            try {
+                if (navigator.share) {
+                    await navigator.share({ title: upcomingUtsab.title, text: upcomingUtsab.desc, url: location.href });
+                    return;
+                }
+                await navigator.clipboard?.writeText(location.href);
+                showToast('লিংক কপি হয়েছে!');
+            } catch (_) {}
+        }
         function openImageZoom(title, url, id) {
             mediaViewCounts[id] = (mediaViewCounts[id] || 0) + 1;
             document.getElementById('zoom-img-title').textContent = title;
