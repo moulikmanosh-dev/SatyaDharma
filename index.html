@@ -10,32 +10,13 @@
     <meta name="apple-mobile-web-app-title" content="সত্যধর্ম্ম">
     <link rel="manifest" href="/manifest.json">
     <link rel="apple-touch-icon" href="https://placehold.co/192x192/07090F/E2BA5A?text=SD">
-<meta name="theme-color" content="#07090F">
-    <meta name="mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="সত্যধর্ম্ম">
-    <link rel="manifest" href="/manifest.json">
-    <link rel="apple-touch-icon" href="https://placehold.co/192x192/07090F/E2BA5A?text=SD">
-
-    
     <title>সত্যধর্ম্ম / SATYADHARMA — Digital Archive</title>
 
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com">if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js').catch(() => {});
-            });
-        }</script>
-
-    <!-- Fonts: Inter + Hind Siliguri + Cormorant Garamond -->
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Supabase JS SDK -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
     <script>
@@ -47,12 +28,7 @@
                         obsidian: '#07090F',
                         midnight: '#0D121D',
                         surface: '#121826',
-                        gold: {
-                            300: '#F3D78B',
-                            400: '#E2BA5A',
-                            500: '#C99A36',
-                            600: '#9F741E'
-                        },
+                        gold: { 300: '#F3D78B', 400: '#E2BA5A', 500: '#C99A36', 600: '#9F741E' },
                         emeraldLux: '#10B981'
                     },
                     fontFamily: {
@@ -75,7 +51,6 @@
             min-height: 100vh;
             overflow-x: hidden;
         }
-
         .glass-card {
             background: linear-gradient(155deg, rgba(18, 24, 38, 0.9), rgba(9, 13, 22, 0.96));
             backdrop-filter: blur(18px);
@@ -83,172 +58,116 @@
             border: 1px solid rgba(226, 186, 90, 0.24);
             box-shadow: 0 24px 58px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 241, 194, 0.12);
         }
-
         .gold-gradient-text {
             background: linear-gradient(135deg, #FFF4CC 0%, #E2BA5A 52%, #B58525 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
-
         .btn-gold {
             background: linear-gradient(135deg, #F3D78B 0%, #C99A36 55%, #9D721B 100%);
             color: #080A0F;
             box-shadow: 0 8px 24px rgba(201, 154, 54, 0.32);
             transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
         }
-        .btn-gold:hover {
-            transform: translateY(-1px);
-            filter: brightness(1.06);
-            box-shadow: 0 14px 32px rgba(226, 186, 90, 0.48);
-        }
-
+        .btn-gold:hover { transform: translateY(-1px); filter: brightness(1.06); }
         .nav-pill.active {
             background: linear-gradient(135deg, rgba(226, 186, 90, 0.25), rgba(201, 154, 54, 0.08));
             border-color: rgba(226, 186, 90, 0.72);
             color: #F3D78B;
-            box-shadow: 0 0 20px -6px rgba(226, 186, 90, 0.45);
         }
-
-        .media-card {
-            transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
-        }
-        .media-card:hover {
-            transform: translateY(-4px);
-            border-color: rgba(226, 186, 90, 0.55);
-            box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65), 0 0 24px -10px rgba(226, 186, 90, 0.35);
-        }
-        .media-card:hover .media-thumb {
-            transform: scale(1.05);
-        }
-        .media-thumb {
-            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        @keyframes fadeUpIn {
-            from { opacity: 0; transform: translateY(14px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-        .animate-fade-up {
-            animation: fadeUpIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-        }
-
+        .media-card { transition: transform 0.28s ease, border-color 0.28s ease; }
+        .media-card:hover { transform: translateY(-4px); border-color: rgba(226, 186, 90, 0.55); }
+        .media-thumb { transition: transform 0.55s ease; }
+        .media-card:hover .media-thumb { transform: scale(1.05); }
+        @keyframes fadeUpIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-fade-up { animation: fadeUpIn 0.4s ease forwards; }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #07090F; }
-        ::-webkit-scrollbar-thumb { background: rgba(226, 186, 90, 0.32); border-radius: 999px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(226, 186, 90, 0.55); }
     </style>
 </head>
 <body class="antialiased selection:bg-gold-500/30 selection:text-gold-300">
 
-    <!-- Toast Notification -->
     <div id="toast" class="fixed bottom-5 right-5 z-[100] hidden items-center gap-3 px-4 py-3 rounded-2xl glass-card border-gold-400/50 text-sm text-white animate-fade-up">
         <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
         <span id="toast-msg"></span>
     </div>
 
-    <!-- Top Navigation -->
     <header class="sticky top-0 z-40 border-b border-gold-400/15 bg-obsidian/85 backdrop-blur-xl">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-3.5 flex items-center justify-between gap-2 sm:gap-3 min-w-0">
-            <div class="flex items-center gap-2 min-w-0">
-                <button onclick="switchTab('home')" class="flex items-center gap-2 sm:gap-3 text-left group cursor-pointer min-w-0">
-                    <div id="brand-logo-box" class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-gold-400/25 to-gold-600/10 border border-gold-400/50 flex items-center justify-center shadow-lg shadow-gold-500/10 p-1.5 overflow-hidden shrink-0 transition group-hover:border-gold-300">
-                        <svg id="brand-logo-svg" viewBox="0 0 100 100" class="w-full h-full text-gold-400" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Satyadharma Emblem">
-                            <circle cx="50" cy="50" r="42" stroke-opacity="0.65" stroke-width="3" />
-                            <line x1="50" y1="18" x2="50" y2="82" />
-                            <path d="M50 22 C38 36, 36 52, 50 64 C64 52, 62 36, 50 22 Z" fill="currentColor" fill-opacity="0.16" />
-                            <path d="M26 56 C34 46, 42 48, 50 64 C40 68, 30 65, 26 56 Z" />
-                            <path d="M74 56 C66 46, 58 48, 50 64 C60 68, 70 65, 74 56 Z" />
-                            <path d="M24 74 Q50 82 76 74" />
-                        </svg>
-                    </div>
-                    <div class="leading-tight min-w-0">
-                        <span class="block font-serif text-base sm:text-xl font-bold gold-gradient-text tracking-wide truncate">সত্যধর্ম্ম</span>
-                        <span class="block text-[9px] sm:text-xs font-semibold text-gold-300 tracking-wider truncate">SATYADHARMA</span>
-                    </div>
-                </button>
-            </div>
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex items-center justify-between gap-2 min-w-0">
+            <button onclick="reloadToHome()" class="flex items-center gap-2 sm:gap-3 text-left group cursor-pointer min-w-0" title="হোমে ফিরে রিফ্রেশ করুন">
+                <div id="brand-logo-box" class="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-gradient-to-br from-gold-400/25 to-gold-600/10 border border-gold-400/50 flex items-center justify-center p-1.5 overflow-hidden shrink-0">
+                    <svg id="brand-logo-svg" viewBox="0 0 100 100" class="w-full h-full text-gold-400" fill="none" stroke="currentColor" stroke-width="4.5">
+                        <circle cx="50" cy="50" r="42" stroke-opacity="0.65" stroke-width="3" />
+                        <line x1="50" y1="18" x2="50" y2="82" />
+                        <path d="M50 22 C38 36, 36 52, 50 64 C64 52, 62 36, 50 22 Z" fill="currentColor" fill-opacity="0.16" />
+                    </svg>
+                </div>
+                <div class="leading-tight min-w-0">
+                    <span class="block font-serif text-base sm:text-xl font-bold gold-gradient-text truncate">সত্যধর্ম্ম</span>
+                    <span class="block text-[9px] sm:text-xs font-semibold text-gold-300 tracking-wider truncate">SATYADHARMA</span>
+                </div>
+            </button>
 
-            <div class="flex items-center justify-end gap-1.5 sm:gap-2 shrink-0">
-                <div class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-[11px] sm:text-xs font-semibold" title="অনলাইনে আছেন / Online">
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <div class="flex items-center gap-1 px-2 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-400/30 text-emerald-300 text-[11px] sm:text-xs font-semibold">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span id="online-count">1</span>
                 </div>
-                <div class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-[11px] sm:text-xs font-semibold" title="মোট ভিজিটর / Total Visitors">
+                <div class="flex items-center gap-1 px-2 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-[11px] sm:text-xs font-semibold">
                     <i class="fa-solid fa-eye text-[10px]"></i>
                     <span id="visitor-count">1</span>
                 </div>
 
-                <!-- Notification Bell Button -->
                 <div class="relative">
-                    <button type="button" onclick="toggleNotifPanel()" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-300 flex items-center justify-center cursor-pointer transition" title="নোটিফিকেশন / Notifications">
+                    <button type="button" onclick="toggleNotifPanel()" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-300 flex items-center justify-center cursor-pointer">
                         <i id="notif-bell-icon" class="fa-regular fa-bell text-sm sm:text-base"></i>
                         <span id="notif-badge" class="hidden -top-1 -right-1 absolute min-w-[16px] h-[16px] px-1 rounded-full bg-emerald-500 text-obsidian text-[9px] font-bold flex items-center justify-center">0</span>
                     </button>
-                    <!-- Notification Dropdown -->
-                    <div id="notif-panel" class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl glass-card border-gold-400/40 p-3.5 space-y-2.5 z-50 animate-fade-up">
+                    <div id="notif-panel" class="hidden absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl glass-card border-gold-400/40 p-3.5 space-y-2.5 z-50">
                         <div class="flex items-center justify-between border-b border-gold-400/15 pb-2">
-                            <span class="text-xs font-bold text-gold-300"><i class="fa-regular fa-bell mr-1.5"></i>নোটিফিকেশন</span>
-                            <button id="notif-alert-toggle-btn" type="button" onclick="toggleNotificationAlert()" class="text-[10px] px-2 py-1 rounded-lg bg-gold-500/15 border border-gold-400/35 text-gold-200 hover:bg-gold-500/25 cursor-pointer flex items-center gap-1">
-                                <i class="fa-solid fa-bell-slash"></i>
-                                <span>Alert বন্ধ</span>
+                            <span class="text-xs font-bold text-gold-300">নোটিফিকেশন</span>
+                            <button id="notif-alert-toggle-btn" type="button" onclick="toggleNotificationAlert()" class="text-[10px] px-2 py-1 rounded-lg bg-gold-500/15 border border-gold-400/35 text-gold-200 cursor-pointer flex items-center gap-1">
+                                <i class="fa-solid fa-bell-slash"></i><span>Alert বন্ধ</span>
                             </button>
                         </div>
                         <div id="notif-list" class="max-h-60 overflow-y-auto space-y-2 text-xs">
                             <p class="text-slate-400 text-center py-3">এখনো কোনো নতুন নোটিফিকেশন নেই।</p>
                         </div>
-                        <button type="button" onclick="clearNotifications()" class="w-full py-1.5 rounded-xl bg-obsidian/80 hover:bg-slate-800 border border-gold-400/15 text-[11px] text-slate-400 hover:text-white cursor-pointer">
-                            সব মুছুন / Clear
-                        </button>
+                        <button type="button" onclick="clearNotifications()" class="w-full py-1.5 rounded-xl bg-obsidian/80 border border-gold-400/15 text-[11px] text-slate-400 hover:text-white cursor-pointer">সব মুছুন</button>
                     </div>
                 </div>
 
-                <button onclick="openUploadModal()" class="btn-gold px-2.5 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-sm font-bold flex items-center gap-1 cursor-pointer">
-                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                    <span class="hidden sm:inline">Upload</span>
+                <button id="pwa-install-btn" type="button" onclick="handlePwaInstallClick()" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-400/45 text-emerald-200 text-[11px] sm:text-xs font-bold flex items-center gap-1 cursor-pointer">
+                    <i class="fa-solid fa-mobile-screen-button"></i>
+                    <span class="hidden md:inline">Install App</span>
                 </button>
 
-                <!-- Right-side Menu Drawer Toggle -->
-                <button type="button" onclick="toggleMenuDrawer()" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 flex items-center justify-center shrink-0 cursor-pointer transition" title="মেনু ও অ্যাডমিন / Menu & Admin">
+                <button type="button" onclick="toggleMenuDrawer()" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-bars text-sm sm:text-base"></i>
                     <span id="pending-badge" class="hidden -top-1.5 -right-1.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
                 </button>
             </div>
         </div>
 
-        <!-- Quick Nav + Search & Collapsible Filter Icon -->
         <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 space-y-2">
             <nav id="top-nav-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl bg-surface/80 border border-gold-400/15 p-1.5"></nav>
-
-            <!-- Search Bar + Filter Icon Toggle -->
             <div class="flex items-center gap-2 relative">
                 <div class="relative flex-1">
                     <i class="fa-solid fa-magnifying-glass text-gold-400/70 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input id="search-input" name="archive_search_query" type="search" autocomplete="new-password" autocapitalize="off" spellcheck="false" readonly onfocus="this.removeAttribute('readonly')" oninput="renderAllSections()" placeholder="খুঁজুন (শিরোনাম, অনুষ্ঠান সূচি, উৎসব)..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-surface/85 border border-gold-400/20 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-400 transition">
+                    <input id="search-input" type="search" oninput="renderAllSections()" placeholder="খুঁজুন (শিরোনাম, অনুষ্ঠান সূচি, উৎসব)..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-surface/85 border border-gold-400/20 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-400">
                 </div>
-                <button type="button" onclick="toggleFilterPanel()" class="w-10 h-9 sm:h-10 rounded-xl bg-surface/85 hover:bg-gold-500/15 border border-gold-400/30 text-gold-300 flex items-center justify-center shrink-0 cursor-pointer transition" title="ফিল্টার / Filter">
+                <button type="button" onclick="toggleFilterPanel()" class="w-10 h-9 sm:h-10 rounded-xl bg-surface/85 hover:bg-gold-500/15 border border-gold-400/30 text-gold-300 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-sliders text-sm"></i>
                 </button>
             </div>
-
-            <!-- Collapsible Filter Panel -->
-            <div id="filter-panel" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-2xl glass-card border-gold-400/30 animate-fade-up">
-                <select id="filter-category" onchange="renderAllSections()" class="px-3 py-2 rounded-xl bg-obsidian/90 border border-gold-400/20 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
-                    <option value="">সব মেনু / All Categories</option>
-                </select>
-                <select id="filter-festival" onchange="renderAllSections()" class="px-3 py-2 rounded-xl bg-obsidian/90 border border-gold-400/20 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
-                    <option value="">সব উৎসব</option>
-                </select>
-                <select id="filter-year" onchange="renderAllSections()" class="px-3 py-2 rounded-xl bg-obsidian/90 border border-gold-400/20 text-xs text-slate-200 focus:outline-none focus:border-gold-400">
-                    <option value="">সব সাল</option>
-                </select>
+            <div id="filter-panel" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-2xl glass-card border-gold-400/30">
+                <select id="filter-category" onchange="renderAllSections()" class="px-3 py-2 rounded-xl bg-obsidian/90 border border-gold-400/20 text-xs text-slate-200"></select>
+                <select id="filter-festival" onchange="renderAllSections()" class="px-3 py-2 rounded-xl bg-obsidian/90 border border-gold-400/20 text-xs text-slate-200"></select>
+                <select id="filter-year" onchange="renderAllSections()" class="px-3 py-2 rounded-xl bg-obsidian/90 border border-gold-400/20 text-xs text-slate-200"></select>
             </div>
         </div>
     </header>
 
-    <!-- Collapsible Right-Side Menu Drawer -->
     <div id="menu-drawer-backdrop" onclick="toggleMenuDrawer(false)" class="fixed inset-0 z-50 hidden bg-black/70 backdrop-blur-sm"></div>
     <aside id="menu-drawer" class="fixed top-0 right-0 bottom-0 z-[55] w-72 sm:w-80 translate-x-full transition-transform duration-300 glass-card border-l border-gold-400/30 p-5 flex flex-col gap-4 overflow-y-auto">
         <div class="flex items-center justify-between border-b border-gold-400/20 pb-3">
@@ -256,80 +175,37 @@
                 <h2 class="font-serif text-xl font-bold gold-gradient-text">সত্যধর্ম্ম মেনু</h2>
                 <p class="text-[11px] text-slate-400">মেনু ও সাব-মেনু নেভিগেশন</p>
             </div>
-            <button type="button" onclick="toggleMenuDrawer(false)" class="w-8 h-8 rounded-lg bg-surface border border-gold-400/25 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer">
-                <i class="fa-solid fa-xmark"></i>
-            </button>
+            <button type="button" onclick="toggleMenuDrawer(false)" class="w-8 h-8 rounded-lg bg-surface border border-gold-400/25 text-slate-300 cursor-pointer"><i class="fa-solid fa-xmark"></i></button>
         </div>
         <div id="drawer-menu-list" class="space-y-2 flex-1"></div>
         <div class="pt-3 border-t border-gold-400/15 space-y-2 mt-auto">
-            <button type="button" onclick="toggleMenuDrawer(false); openUploadModal();" class="btn-gold w-full py-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-cloud-arrow-up"></i>
-                <span>ফাইল আপলোড / Upload</span>
-            </button>
-            <button type="button" onclick="toggleMenuDrawer(false); openAdminModal();" class="relative w-full py-2.5 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-200 text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
-                <i class="fa-solid fa-shield-halved"></i>
-                <span>অ্যাডমিন প্যানেল / Admin</span>
-            </button>
+            <button type="button" onclick="toggleMenuDrawer(false); handlePwaInstallClick();" class="w-full py-2.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">ফোনে অ্যাপ ইনস্টল করুন / Install App</button>
+            <button type="button" onclick="toggleMenuDrawer(false); openUploadModal();" class="btn-gold w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">ফাইল আপলোড / Upload</button>
+            <button type="button" onclick="toggleMenuDrawer(false); openAdminModal();" class="w-full py-2.5 rounded-xl bg-surface border border-gold-400/30 text-gold-200 text-xs font-semibold cursor-pointer">অ্যাডমিন প্যানেল / Admin</button>
         </div>
     </aside>
 
-    <!-- Main Container -->
     <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-10 space-y-10">
-
         <section id="section-home" class="space-y-8 animate-fade-up">
-            <div class="glass-card rounded-3xl p-5 sm:p-8 relative overflow-hidden border-gold-400/35">
-                <div class="absolute -right-20 -top-20 w-72 h-72 rounded-full bg-gold-500/12 blur-3xl pointer-events-none"></div>
-                <div class="grid lg:grid-cols-12 gap-6 items-center relative z-10">
+            <div class="glass-card rounded-3xl p-5 sm:p-8 border-gold-400/35">
+                <div class="grid lg:grid-cols-12 gap-6 items-center">
                     <div class="lg:col-span-7 space-y-4">
-                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/45">
-                            <i class="fa-solid fa-sparkles text-gold-400 text-sm"></i>
-                            <span id="upcoming-label" class="text-base sm:text-xl font-bold gold-gradient-text tracking-wide">
-                                পরবর্তী উৎসব / Upcoming Utsab
-                            </span>
-                        </div>
-
-                        <h1 id="upcoming-title" class="font-serif text-2xl sm:text-4xl font-bold text-white leading-tight">
-                            বসন্তোৎসব মহোৎসব — নিমন্ত্রণ পত্র
-                        </h1>
-                        <p id="upcoming-desc" class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl">
-                            সত্যধর্ম্মের পবিত্র সান্নিধ্যে সকল ভক্ত ও শুভানুধ্যায়ীকে সাদর আমন্ত্রণ। অনুষ্ঠানসূচি, স্থান ও বিস্তারিত নিমন্ত্রণ পত্র নিচে সংযুক্ত রয়েছে।
-                        </p>
-
+                        <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-gold-500/15 border border-gold-400/45 text-sm sm:text-lg font-bold gold-gradient-text">পরবর্তী উৎসব / Upcoming Utsab</span>
+                        <h1 id="upcoming-title" class="font-serif text-2xl sm:text-4xl font-bold text-white">বসন্তোৎসব মহোৎসব — নিমন্ত্রণ পত্র</h1>
+                        <p id="upcoming-desc" class="text-sm sm:text-base text-slate-300">সত্যধর্ম্মের পবিত্র সান্নিধ্যে সকল ভক্ত ও শুভানুধ্যায়ীকে সাদর আমন্ত্রণ।</p>
                         <div class="flex flex-wrap gap-3 text-xs sm:text-sm text-gold-200/90">
-                            <span class="px-3 py-1.5 rounded-xl bg-obsidian/75 border border-gold-400/20">
-                                <i class="fa-regular fa-calendar text-gold-400 mr-1.5"></i>
-                                <span id="upcoming-date">২৬, ২৭ ও ২৮শে ডিসেম্বর, ২০২৬</span>
-                            </span>
-                            <span class="px-3 py-1.5 rounded-xl bg-obsidian/75 border border-gold-400/20">
-                                <i class="fa-solid fa-location-dot text-gold-400 mr-1.5"></i>
-                                <span id="upcoming-venue">সত্যধর্ম্ম প্রধান আশ্রম প্রাঙ্গণ</span>
-                            </span>
+                            <span class="px-3 py-1.5 rounded-xl bg-obsidian/75 border border-gold-400/20"><i class="fa-regular fa-calendar text-gold-400 mr-1.5"></i><span id="upcoming-date">২৬, ২৭ ও ২৮শে ডিসেম্বর, ২০২৬</span></span>
+                            <span class="px-3 py-1.5 rounded-xl bg-obsidian/75 border border-gold-400/20"><i class="fa-solid fa-location-dot text-gold-400 mr-1.5"></i><span id="upcoming-venue">সত্যধর্ম্ম প্রধান আশ্রম প্রাঙ্গণ</span></span>
                         </div>
-
-                        <div class="flex flex-wrap items-center gap-3 pt-2">
-                            <button onclick="openInvitationViewer()" class="px-5 py-3 rounded-xl bg-obsidian/80 hover:bg-gold-500/15 border border-gold-400/50 text-gold-200 text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
-                                <i class="fa-regular fa-eye"></i>
-                                <span>দেখুন / View</span>
-                            </button>
-                            <button onclick="downloadInvitationLetter()" class="btn-gold px-6 py-3 rounded-xl text-sm font-bold flex items-center gap-2 cursor-pointer">
-                                <i class="fa-solid fa-download"></i>
-                                <span>ডাউনলোড / Download</span>
-                            </button>
-                            <button onclick="shareInvitationLetter()" class="px-5 py-3 rounded-xl bg-obsidian/80 hover:bg-gold-500/15 border border-gold-400/40 text-gold-200 text-sm font-semibold flex items-center gap-2 transition cursor-pointer">
-                                <i class="fa-solid fa-share-nodes text-gold-400"></i>
-                                <span>শেয়ার / Share</span>
-                            </button>
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <button onclick="openInvitationViewer()" class="px-5 py-3 rounded-xl bg-obsidian/80 border border-gold-400/50 text-gold-200 text-sm font-semibold cursor-pointer">দেখুন / View</button>
+                            <button onclick="downloadInvitationLetter()" class="btn-gold px-6 py-3 rounded-xl text-sm font-bold cursor-pointer">ডাউনলোড / Download</button>
+                            <button onclick="shareInvitationLetter()" class="px-5 py-3 rounded-xl bg-obsidian/80 border border-gold-400/40 text-gold-200 text-sm font-semibold cursor-pointer">শেয়ার / Share</button>
                         </div>
                     </div>
-
                     <div class="lg:col-span-5">
-                        <div onclick="openInvitationViewer()" class="group relative rounded-2xl overflow-hidden border border-gold-400/35 aspect-[4/3] cursor-zoom-in shadow-2xl bg-midnight">
-                            <img id="upcoming-img" src="https://placehold.co/800x600/121826/E2BA5A?text=Satyadharma+Invitation+Letter" alt="Invitation Letter" class="w-full h-full object-contain p-2 group-hover:scale-[1.03] transition duration-500" onerror="this.src='https://placehold.co/800x600/121826/E2BA5A?text=Invitation+Letter'">
-                            <div class="pointer-events-none inset-x-0 bottom-0 h-14 bg-gradient-to-t from-obsidian/85 to-transparent absolute flex items-end px-4 pb-3">
-                                <span class="text-xs font-semibold text-gold-300 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-envelope-open-text"></i> নিমন্ত্রণ পত্র / Invitation Letter
-                                </span>
-                            </div>
+                        <div onclick="openInvitationViewer()" class="relative rounded-2xl overflow-hidden border border-gold-400/35 aspect-[4/3] cursor-zoom-in bg-midnight">
+                            <img id="upcoming-img" src="https://placehold.co/800x600/121826/E2BA5A?text=Satyadharma+Invitation+Letter" alt="Invitation" class="w-full h-full object-contain p-2">
                         </div>
                     </div>
                 </div>
@@ -337,75 +213,60 @@
 
             <div class="space-y-4">
                 <div class="flex items-center justify-between">
-                    <div>
-                        <h2 class="text-xl sm:text-2xl font-bold text-white">সাম্প্রতিক সংযোজন / Recent Highlights</h2>
-                        <p class="text-xs sm:text-sm text-slate-400">অনুমোদিত সাম্প্রতিক ছবি ও ভিডিও স্লাইডার / Approved Recent Slider</p>
-                    </div>
-                    <div class="flex items-center gap-2">
-                        <button onclick="prevSlide()" class="w-10 h-10 rounded-xl glass-card hover:border-gold-400/60 flex items-center justify-center text-gold-300 cursor-pointer transition" title="পূর্ববর্তী / Previous">
-                            <i class="fa-solid fa-chevron-left"></i>
-                        </button>
-                        <button onclick="nextSlide()" class="w-10 h-10 rounded-xl glass-card hover:border-gold-400/60 flex items-center justify-center text-gold-300 cursor-pointer transition" title="পরবর্তী / Next">
-                            <i class="fa-solid fa-chevron-right"></i>
-                        </button>
+                    <h2 class="text-xl sm:text-2xl font-bold text-white">সাম্প্রতিক সংযোজন / Recent Highlights</h2>
+                    <div class="flex gap-2">
+                        <button onclick="prevSlide()" class="w-10 h-10 rounded-xl glass-card text-gold-300 cursor-pointer"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button onclick="nextSlide()" class="w-10 h-10 rounded-xl glass-card text-gold-300 cursor-pointer"><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
                 </div>
                 <div id="recent-slider" class="relative rounded-3xl overflow-hidden glass-card h-64 sm:h-96"></div>
+                <div id="adsense-slot-section" class="hidden">
+                    <div class="glass-card rounded-2xl p-4 border-gold-400/20 text-center space-y-2">
+                        <span class="block text-[10px] uppercase tracking-wider text-slate-400">Sponsored / Advertisement</span>
+                        <div id="adsense-slot-box" class="min-h-[90px] flex items-center justify-center overflow-hidden"></div>
+                    </div>
+                </div>
             </div>
 
             <div class="space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center justify-between">
                     <h2 class="text-xl sm:text-2xl font-bold text-white">সকল সংরক্ষণাগার / All Approved Archive</h2>
-                    <button type="button" onclick="resetSearchFilters()" class="text-xs px-3 py-1.5 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/25 text-gold-300 cursor-pointer">
-                        ফিল্টার রিসেট
-                    </button>
+                    <button type="button" onclick="resetSearchFilters()" class="text-xs px-3 py-1.5 rounded-xl bg-surface border border-gold-400/25 text-gold-300 cursor-pointer">ফিল্টার রিসেট</button>
                 </div>
                 <div id="home-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
             </div>
         </section>
 
-        <section id="section-utsav" class="hidden space-y-6 animate-fade-up">
+        <section id="section-utsav" class="hidden space-y-6">
             <div class="glass-card rounded-3xl p-6 space-y-4">
-                <div>
-                    <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">অনুষ্ঠান সূচি / Program</h2>
-                    <p class="text-sm text-slate-400 mt-1">উপরের সার্চ ও ফিল্টার ব্যবহার করে বা উৎসব নির্বাচন করে PDF অনুষ্ঠান সূচি দেখুন ও ডাউনলোড করুন।</p>
-                </div>
+                <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">অনুষ্ঠান সূচি / Program</h2>
                 <div id="festival-pills" class="flex flex-wrap gap-2"></div>
             </div>
             <div id="utsav-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         </section>
 
-        <section id="section-image" class="hidden space-y-5 animate-fade-up">
+        <section id="section-image" class="hidden space-y-5">
             <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">ছবি সংগ্রহ / Image Gallery</h2>
             <div id="image-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         </section>
 
-        <section id="section-videos" class="hidden space-y-5 animate-fade-up">
+        <section id="section-videos" class="hidden space-y-5">
             <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">ভিডিও সংগ্রহ / Videos Archive</h2>
             <div id="videos-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         </section>
 
-        <section id="section-shastrapath" class="hidden space-y-5 animate-fade-up">
-            <div class="glass-card rounded-3xl p-6 border-gold-400/30">
-                <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">শাস্ত্রপাঠ / Shastrapath</h2>
-                <p class="text-sm text-slate-400 mt-1">YouTube ভিডিও লিংক থেকে শাস্ত্রপাঠ ও আলোচনা / Sacred Readings</p>
-            </div>
+        <section id="section-shastrapath" class="hidden space-y-5">
+            <div class="glass-card rounded-3xl p-6"><h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">শাস্ত্রপাঠ / Shastrapath</h2></div>
             <div id="shastrapath-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
         </section>
 
-        <section id="section-sangeetpath" class="hidden space-y-5 animate-fade-up">
-            <div class="glass-card rounded-3xl p-6 border-gold-400/30 space-y-4">
+        <section id="section-sangeetpath" class="hidden space-y-5">
+            <div class="glass-card rounded-3xl p-6 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">সঙ্গীত/পাঠ</h2>
-                        <p class="text-sm text-slate-400 mt-1">সাব-ট্যাব নির্বাচন করে সঙ্গীত ও পাঠ শুনুন বা দেখুন</p>
-                    </div>
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">সঙ্গীত/পাঠ</h2>
                     <div id="sangeet-add-subtab-box" class="hidden items-center gap-2">
-                        <input id="new-sangeet-subtab-input" onkeydown="if(event.key==='Enter'){event.preventDefault();addSangeetSubTab();}" type="text" placeholder="নতুন সাব-ট্যাব নাম..." class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/30 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-400">
-                        <button type="button" onclick="addSangeetSubTab()" class="btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5 cursor-pointer">
-                            <i class="fa-solid fa-plus"></i>
-                            <span>যোগ</span>
-                        </button>
+                        <input id="new-sangeet-subtab-input" type="text" placeholder="নতুন সাব-ট্যাব নাম..." class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/30 text-xs sm:text-sm text-white">
+                        <button type="button" onclick="addSangeetSubTab()" class="btn-gold px-4 py-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">+ যোগ</button>
                     </div>
                 </div>
                 <div id="sangeetpath-subtabs" class="flex flex-wrap gap-2 pt-2 border-t border-gold-400/15"></div>
@@ -413,43 +274,25 @@
             <div id="sangeetpath-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
         </section>
 
-        <section id="section-custom" class="hidden space-y-5 animate-fade-up">
-            <div class="glass-card rounded-3xl p-6 border-gold-400/30 space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h2 id="custom-section-title" class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">মেনু</h2>
-                        <p class="text-sm text-slate-400 mt-1">সাব-মেনু নির্বাচন করে এই সেকশনের ফাইলগুলো দেখুন</p>
-                    </div>
-                </div>
+        <section id="section-custom" class="hidden space-y-5">
+            <div class="glass-card rounded-3xl p-6 space-y-4">
+                <h2 id="custom-section-title" class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">মেনু</h2>
                 <div id="custom-section-subtabs" class="flex flex-wrap gap-2 pt-2 border-t border-gold-400/15"></div>
             </div>
             <div id="custom-section-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
         </section>
 
-        <section id="section-about" class="hidden animate-fade-up">
+        <section id="section-about" class="hidden">
             <div class="glass-card rounded-3xl p-6 sm:p-10 space-y-4 max-w-4xl">
                 <h2 class="font-serif text-3xl font-bold gold-gradient-text">সত্যধর্ম্ম পরিচিতি / About Satyadharma</h2>
-                <p class="text-slate-300 leading-relaxed">
-                    সত্যধর্ম্ম ডিজিটাল আর্কাইভ একটি উন্মুক্ত ও প্রিমিয়াম সংরক্ষণাগার, যেখানে শিশিরোৎসব, বসন্তোৎসব, মধুৎসব, মিলনোৎসব, শরদুৎসব, জন্মোৎসব এবং মহাত্মা নিবারণ স্মৃতি উৎসবের ছবি, ভিডিও, শাস্ত্রপাঠ ও নিমন্ত্রণ পত্র সংরক্ষিত থাকে।
-                </p>
-                <p class="text-slate-400 text-sm leading-relaxed">
-                    যেকোনো ভিজিটর ফাইল বা শাস্ত্রপাঠের YouTube লিংক Upload করতে পারেন, তবে অ্যাডমিন অনুমোদনের পর তা Public হয়।
-                </p>
-            </div>
-        </section>
-
-        <!-- Google AdSense Container -->
-        <section id="adsense-slot-section" class="hidden">
-            <div class="glass-card rounded-2xl p-4 border-gold-400/20 text-center space-y-2">
-                <span class="block text-[10px] uppercase tracking-wider text-slate-400">Sponsored / Advertisement</span>
-                <div id="adsense-slot-box" class="min-h-[90px] flex items-center justify-center overflow-hidden"></div>
+                <p class="text-slate-300 leading-relaxed">সত্যধর্ম্ম ডিজিটাল আর্কাইভ একটি উন্মুক্ত সংরক্ষণাগার, যেখানে উৎসবের ছবি, ভিডিও, শাস্ত্রপাঠ ও নিমন্ত্রণ পত্র সংরক্ষিত থাকে।</p>
             </div>
         </section>
     </main>
 
     <!-- UPLOAD MODAL -->
-    <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="glass-card rounded-3xl max-w-lg w-full p-6 space-y-4 border-gold-400/40 animate-fade-up">
+    <div id="upload-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+        <div class="glass-card rounded-3xl max-w-lg w-full p-6 space-y-4 border-gold-400/40">
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-bold text-gold-300">Upload / ফাইল জমা দিন</h3>
                 <button onclick="closeModal('upload-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
@@ -467,252 +310,130 @@
                     </div>
                 </div>
                 <div class="grid grid-cols-2 gap-3">
-                    <input id="up-year" type="text" maxlength="20" placeholder="সাল / Year (যেমন: ২০২৬)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                    <input id="up-date" type="text" maxlength="40" placeholder="তারিখ / Date (ঐচ্ছিক)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    <input id="up-year" type="text" placeholder="সাল / Year" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    <input id="up-date" type="text" placeholder="তারিখ / Date" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                 </div>
-
                 <div id="up-source-mode-box" class="hidden grid grid-cols-2 gap-2">
-                    <button type="button" id="src-mode-file" onclick="setUploadSourceMode('file')" class="py-2 px-3 rounded-xl bg-gold-500/20 border border-gold-400/60 text-gold-200 text-xs font-bold cursor-pointer">
-                        <i class="fa-solid fa-file-arrow-up mr-1"></i>ফাইল আপলোড (1GB)
-                    </button>
-                    <button type="button" id="src-mode-yt" onclick="setUploadSourceMode('youtube')" class="py-2 px-3 rounded-xl bg-obsidian border border-gold-400/25 text-slate-300 text-xs font-semibold cursor-pointer">
-                        <i class="fa-brands fa-youtube mr-1"></i>YouTube URL
-                    </button>
+                    <button type="button" id="src-mode-file" onclick="setUploadSourceMode('file')" class="py-2 px-3 rounded-xl bg-gold-500/20 border border-gold-400/60 text-gold-200 text-xs font-bold cursor-pointer">ফাইল আপলোড</button>
+                    <button type="button" id="src-mode-yt" onclick="setUploadSourceMode('youtube')" class="py-2 px-3 rounded-xl bg-obsidian border border-gold-400/25 text-slate-300 text-xs font-semibold cursor-pointer">YouTube URL</button>
                 </div>
                 <div id="up-yt-box" class="hidden space-y-2">
-                    <input id="up-youtube-url" oninput="updateYouTubePreview()" type="url" placeholder="YouTube URL (যেমন: https://youtu.be/...)" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                    <p id="up-yt-help" class="text-[11px] text-slate-400">শাস্ত্রপাঠের জন্য বৈধ YouTube লিংক দিন; Approve হলে প্লেয়ারে দেখাবে।</p>
-                    <div id="up-yt-preview" class="hidden aspect-video w-full rounded-xl overflow-hidden bg-obsidian border border-gold-400/25"></div>
+                    <input id="up-youtube-url" oninput="updateYouTubePreview()" type="url" placeholder="YouTube URL" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    <div id="up-yt-preview" class="hidden aspect-video w-full rounded-xl overflow-hidden bg-obsidian"></div>
                 </div>
-
                 <div id="up-file-box" class="p-3.5 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35 space-y-2">
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label class="px-3.5 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer">
-                            <i class="fa-solid fa-folder-open mr-1.5"></i>ডিভাইস থেকে ফাইল / Choose Files
-                            <input id="up-file" type="file" accept="image/*" multiple onchange="handlePublicFileChange(event)" class="hidden">
-                        </label>
-                        <button type="button" onclick="clearPublicUploadFile()" class="text-xs text-slate-400 hover:text-rose-300 cursor-pointer">ক্লিয়ার / Clear</button>
-                    </div>
-                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি বা ভিডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।</p>
+                    <label class="px-3.5 py-2 rounded-xl bg-gold-500/15 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer inline-block">
+                        ডিভাইস থেকে ফাইল / Choose Files
+                        <input id="up-file" type="file" accept="image/*,video/*" multiple onchange="handlePublicFileChange(event)" class="hidden">
+                    </label>
+                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি বা ভিডিও ফাইল নির্বাচন করুন।</p>
                 </div>
-
-                <div class="space-y-2.5 pt-1">
-                    <p class="text-xs text-amber-300/90 leading-relaxed">নোট: আপলোডকৃত ফাইল Pending থাকবে; Admin Approve করলে Public হবে।</p>
-                    <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm font-bold cursor-pointer">জমা দিন / Submit for Approval</button>
-                </div>
+                <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm font-bold cursor-pointer">জমা দিন / Submit</button>
             </form>
         </div>
     </div>
 
     <!-- ADMIN MODAL -->
-    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="glass-card rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-5 border-gold-400/40 animate-fade-up">
+    <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+        <div class="glass-card rounded-3xl max-w-2xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-5 border-gold-400/40">
             <div class="flex items-center justify-between border-b border-gold-400/15 pb-3">
-                <h3 class="text-lg font-bold text-gold-300"><i class="fa-solid fa-shield-halved mr-2"></i>অ্যাডমিন প্যানেল / Admin Control Panel</h3>
+                <h3 class="text-lg font-bold text-gold-300">অ্যাডমিন প্যানেল</h3>
                 <div class="flex items-center gap-2">
-                    <button id="logout-btn" onclick="logoutAdmin()" class="hidden px-3 py-1 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs cursor-pointer">লগআউট / Logout</button>
+                    <button id="logout-btn" onclick="logoutAdmin()" class="hidden px-3 py-1 rounded-lg bg-rose-500/20 text-rose-200 text-xs cursor-pointer">Logout</button>
                     <button onclick="closeModal('admin-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
                 </div>
             </div>
-
             <div id="admin-login" class="space-y-3 py-4">
-                <p class="text-sm text-slate-300">অ্যাডমিন Email ও Password দিয়ে লগইন করুন / Admin Login</p>
-                <div class="space-y-2">
-                    <input id="admin-email-input" type="email" autocomplete="off" placeholder="Admin Email" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/30 text-sm text-white">
-                    <div class="flex gap-2">
-                        <div class="relative flex-1">
-                            <input id="admin-pin-input" onkeydown="if(event.key==='Enter'){event.preventDefault();verifyAdminPin();}" type="password" autocomplete="new-password" placeholder="Password" class="w-full px-4 py-2.5 pr-10 rounded-xl bg-obsidian border border-gold-400/30 text-sm text-white">
-                            <button type="button" onclick="togglePinVisibility()" class="text-slate-400 hover:text-gold-300 text-xs absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer" title="Show/Hide Password">
-                                <i id="pin-eye-icon" class="fa-regular fa-eye"></i>
-                            </button>
-                        </div>
-                        <button type="button" onclick="verifyAdminPin()" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">লগইন / Login</button>
-                    </div>
+                <input id="admin-email-input" type="email" placeholder="Admin Email" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/30 text-sm text-white">
+                <div class="flex gap-2">
+                    <input id="admin-pin-input" type="password" placeholder="Password" class="flex-1 px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/30 text-sm text-white">
+                    <button type="button" onclick="verifyAdminPin()" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">Login</button>
                 </div>
                 <p id="admin-login-error" class="hidden text-xs text-rose-400"></p>
             </div>
-
             <div id="admin-dashboard" class="hidden space-y-6">
                 <div class="space-y-2">
-                    <div class="flex items-center justify-between gap-2">
-                        <h4 class="text-sm font-bold text-gold-300">অপেক্ষমান অনুমোদন / Pending Approvals <span id="admin-pending-count" class="text-xs text-slate-400">(0)</span></h4>
-                        <button type="button" onclick="refreshAdminPending()" class="px-3 py-1 rounded-lg bg-surface hover:bg-gold-500/15 border border-gold-400/30 text-gold-200 text-xs font-semibold cursor-pointer">
-                            <i class="fa-solid fa-rotate-right mr-1"></i>Refresh
-                        </button>
-                    </div>
+                    <h4 class="text-sm font-bold text-gold-300">Pending Approvals <span id="admin-pending-count">(0)</span></h4>
                     <div id="pending-list" class="space-y-2"></div>
                 </div>
-
-                <!-- Dynamic Menu & Sub-menu Manager -->
                 <div class="space-y-3 border-t border-gold-400/15 pt-4">
-                    <h4 class="text-sm font-bold text-gold-300"><i class="fa-solid fa-list-tree mr-1.5"></i>মেনু ও সাব-মেনু ব্যবস্থাপনা / Menu Manager</h4>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input id="admin-new-menu-label" type="text" placeholder="নতুন মেনুর নাম (যেমন: পুস্তকাবলী)" class="flex-1 px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-xs sm:text-sm text-white">
-                        <button type="button" onclick="adminAddMenu()" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">
-                            <i class="fa-solid fa-plus mr-1"></i>মেনু যোগ
-                        </button>
+                    <h4 class="text-sm font-bold text-gold-300">মেনু ও সাব-মেনু ব্যবস্থাপনা</h4>
+                    <div class="flex gap-2">
+                        <input id="admin-new-menu-label" type="text" placeholder="নতুন মেনুর নাম" class="flex-1 px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                        <button type="button" onclick="adminAddMenu()" class="btn-gold px-4 py-2 rounded-xl text-xs font-bold cursor-pointer">+ মেনু</button>
                     </div>
-                    <div id="admin-menu-manager-list" class="space-y-2 max-h-60 overflow-y-auto pr-1"></div>
+                    <div id="admin-menu-manager-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
                 </div>
-
-                <form onsubmit="saveAdminProgramPdf(event)" class="space-y-3 border-t border-gold-400/15 pt-4">
-                    <h4 class="text-sm font-bold text-gold-300">অনুষ্ঠান সূচি (PDF) যুক্ত করুন / Add Program PDF (Notification যাবে)</h4>
-                    <input id="prog-title" type="text" required placeholder="অনুষ্ঠান সূচির শিরোনাম / Program Title" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <select id="prog-festival" class="px-3 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
-                        <input id="prog-year" type="text" maxlength="20" placeholder="সাল / Year" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                        <input id="prog-date" type="text" maxlength="40" placeholder="তারিখ / Date" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35">
-                        <label class="px-3.5 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer">
-                            <i class="fa-solid fa-file-pdf mr-1.5"></i>PDF ফাইল নির্বাচন / Choose PDF
-                            <input id="prog-file" type="file" accept="application/pdf,.pdf" onchange="handleAdminProgramFileChange(event)" class="hidden">
-                        </label>
-                        <span id="prog-file-info" class="text-[11px] text-slate-400">শুধুমাত্র PDF ফাইল (max 50MB)</span>
-                    </div>
-                    <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">PDF প্রকাশ করুন ও নোটিফিকেশন পাঠান</button>
-                </form>
-
-                <form onsubmit="saveInvitationLetter(event)" class="space-y-3 border-t border-gold-400/15 pt-4">
-                    <h4 class="text-sm font-bold text-gold-300">পরবর্তী উৎসবের নিমন্ত্রণ পত্র আপডেট (Notification যাবে)</h4>
-                    <input id="inv-title" type="text" required placeholder="শিরোনাম / Title" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input id="inv-date" type="text" required placeholder="তারিখ / Date" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                        <input id="inv-venue" type="text" required placeholder="স্থান / Venue" class="px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                    </div>
-                    <div class="p-3 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35 space-y-2">
-                        <div class="flex flex-wrap items-center justify-between gap-2">
-                            <label class="px-3.5 py-2 rounded-xl bg-gold-500/15 hover:bg-gold-500/25 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer">
-                                <i class="fa-solid fa-file-image mr-1.5"></i>ডিভাইস থেকে ছবি / Choose Invitation Image
-                                <input id="inv-file" type="file" accept="image/*" onchange="handleInvitationFileUpload(event)" class="hidden">
-                            </label>
-                            <button type="button" onclick="clearInvitationFile()" class="text-xs text-slate-400 hover:text-rose-300 cursor-pointer">ক্লিয়ার / Clear</button>
-                        </div>
-                        <p id="inv-file-info" class="text-[11px] text-slate-400">ছবি (max 2MB) সরাসরি আপলোড করতে পারেন অথবা নিচে URL দিন।</p>
-                    </div>
-                    <input id="inv-img" type="text" required placeholder="নিমন্ত্রণ পত্রের ছবি URL / Invitation Image URL" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                    <textarea id="inv-desc" rows="2" placeholder="সংক্ষিপ্ত বার্তা / Description" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></textarea>
-                    <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">সংরক্ষণ করুন ও নোটিফিকেশন পাঠান</button>
-                </form>
-
-                <div class="space-y-3 border-t border-gold-400/15 pt-4">
-                    <h4 class="text-sm font-bold text-gold-300">নিজের লোগো সেট করুন / Custom Brand Logo</h4>
-                    <div class="flex flex-col sm:flex-row gap-2">
-                        <input id="logo-url-input" type="url" placeholder="লোগো URL / Logo Image URL (https://...)" class="flex-1 px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                        <button type="button" onclick="applyLogoUrl()" class="px-4 py-2 rounded-xl bg-gold-500/20 border border-gold-400/50 text-gold-200 text-xs font-bold cursor-pointer">URL সেট করুন</button>
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <label class="px-4 py-2 rounded-xl bg-obsidian hover:bg-gold-500/15 border border-gold-400/35 text-gold-200 text-xs font-semibold cursor-pointer">
-                            <i class="fa-solid fa-image mr-1.5"></i>ফাইল থেকে লোগো / Upload File
-                            <input id="logo-file-input" type="file" accept="image/*" onchange="handleLogoFileUpload(event)" class="hidden">
-                        </label>
-                        <button type="button" onclick="resetBrandLogo()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">ডিফল্ট লোগো / Reset</button>
-                    </div>
-                </div>
-
-                <!-- Google AdSense Settings -->
                 <form onsubmit="saveAdSenseSettings(event)" class="space-y-3 border-t border-gold-400/15 pt-4">
-                    <div class="flex items-center justify-between gap-2">
-                        <h4 class="text-sm font-bold text-gold-300"><i class="fa-solid fa-rectangle-ad mr-1.5"></i>Google AdSense সেটিংস</h4>
+                    <div class="flex items-center justify-between">
+                        <h4 class="text-sm font-bold text-gold-300">Google AdSense সেটিংস</h4>
                         <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
-                            <input id="adsense-enabled-input" type="checkbox" class="accent-amber-400 w-4 h-4">
-                            <span>চালু করুন / Enable</span>
+                            <input id="adsense-enabled-input" type="checkbox" class="accent-amber-400 w-4 h-4"><span>Enable</span>
                         </label>
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <input id="adsense-client-input" type="text" placeholder="Client ID (যেমন: ca-pub-1234567890)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                        <input id="adsense-slot-input" type="text" placeholder="Slot ID (যেমন: 1234567890)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                        <input id="adsense-client-input" type="text" placeholder="ca-pub-..." class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                        <input id="adsense-slot-input" type="text" placeholder="Slot ID" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                     </div>
-                    <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">AdSense সংরক্ষণ করুন</button>
+                    <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">AdSense সংরক্ষণ</button>
                 </form>
             </div>
-        </div>
-    </div>
-
-    <!-- IMAGE ZOOM LIGHTBOX MODAL -->
-    <div id="image-zoom-modal" onclick="if(event.target===this) closeModal('image-zoom-modal')" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/95 backdrop-blur-md p-3 sm:p-6">
-        <div class="relative w-full max-w-5xl max-h-[92vh] flex flex-col items-center gap-3 animate-fade-up">
-            <div class="w-full flex items-center justify-between gap-2 px-1">
-                <div class="min-w-0">
-                    <p id="zoom-img-title" class="text-sm sm:text-base font-bold text-gold-300 truncate"></p>
-                    <p class="text-[11px] text-slate-300 flex items-center gap-1"><i class="fa-regular fa-eye text-gold-400"></i><span id="zoom-img-views">0</span> বার দেখা হয়েছে</p>
-                </div>
-                <div class="flex items-center gap-2 shrink-0">
-                    <button type="button" onclick="downloadZoomedImage()" class="btn-gold px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 cursor-pointer">
-                        <i class="fa-solid fa-download"></i>
-                        <span>Save</span>
-                    </button>
-                    <button type="button" onclick="closeModal('image-zoom-modal')" class="w-9 h-9 rounded-xl bg-surface/90 border border-gold-400/40 text-white hover:text-gold-300 flex items-center justify-center cursor-pointer" title="বন্ধ করুন">
-                        <i class="fa-solid fa-xmark text-lg"></i>
-                    </button>
-                </div>
-            </div>
-            <img id="zoom-img-el" src="" alt="Zoomed Image" class="max-w-full max-h-[82vh] object-contain rounded-2xl border border-gold-400/30 shadow-2xl bg-obsidian">
-        </div>
-    </div>
-
-    <!-- INVITATION VIEWER MODAL -->
-    <div id="inv-viewer-modal" onclick="if(event.target===this) closeModal('inv-viewer-modal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4">
-        <div class="glass-card rounded-3xl max-w-2xl w-full p-5 space-y-4 animate-fade-up">
-            <div class="flex items-center justify-between">
-                <h3 class="font-bold text-gold-300">নিমন্ত্রণ পত্র / Invitation Letter</h3>
-                <button onclick="closeModal('inv-viewer-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
-            </div>
-            <img id="inv-viewer-img" src="" alt="Invitation" class="w-full max-h-[65vh] object-contain rounded-2xl bg-obsidian">
         </div>
     </div>
 
     <!-- EDIT MEDIA MODAL -->
-    <div id="edit-media-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-        <div class="glass-card rounded-3xl max-w-lg w-full p-6 space-y-4 border-gold-400/40 animate-fade-up">
+    <div id="edit-media-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
+        <div class="glass-card rounded-3xl max-w-lg w-full p-6 space-y-4 border-gold-400/40">
             <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-gold-300"><i class="fa-solid fa-pen-to-square mr-2"></i>ফাইল এডিট ও মেনু পরিবর্তন</h3>
+                <h3 class="text-lg font-bold text-gold-300">ফাইল এডিট করুন</h3>
                 <button onclick="closeModal('edit-media-modal')" class="text-slate-400 hover:text-white cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button>
             </div>
             <form onsubmit="saveMediaEdit(event)" class="space-y-3">
                 <input id="edit-media-id" type="hidden">
-                <input id="edit-media-title" required type="text" placeholder="শিরোনাম / Title" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                <input id="edit-media-title" required type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
                 <div class="grid grid-cols-2 gap-3">
                     <select id="edit-media-type" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
                     <select id="edit-media-festival" class="px-3 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white"></select>
                 </div>
-                <input id="edit-media-subtab" type="text" placeholder="সাব-মেনু / সাব-ট্যাব (ঐচ্ছিক)" class="w-full px-3.5 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                <div class="grid grid-cols-2 gap-3">
-                    <input id="edit-media-year" type="text" maxlength="20" placeholder="সাল / Year" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                    <input id="edit-media-date" type="text" maxlength="40" placeholder="তারিখ / Date" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                </div>
-                <input id="edit-media-url" type="url" placeholder="Media / YouTube URL" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
-                <div class="flex items-center justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeModal('edit-media-modal')" class="px-4 py-2.5 rounded-xl bg-surface border border-gold-400/20 text-slate-300 text-xs font-semibold cursor-pointer">বাতিল</button>
-                    <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold cursor-pointer">সেভ করুন / Save</button>
-                </div>
+                <input id="edit-media-subtab" type="text" placeholder="সাব-মেনু" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                <input id="edit-media-url" required type="text" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm font-bold cursor-pointer">আপডেট করুন</button>
             </form>
         </div>
     </div>
 
+    <!-- IMAGE ZOOM & PWA GUIDE MODALS -->
+    <div id="image-zoom-modal" onclick="if(event.target===this) closeModal('image-zoom-modal')" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/95 p-4">
+        <div class="max-w-5xl w-full flex flex-col items-center gap-3">
+            <div class="w-full flex items-center justify-between text-white">
+                <div><p id="zoom-img-title" class="font-bold text-gold-300"></p><p class="text-xs text-slate-300"><span id="zoom-img-views">0</span> বার দেখা হয়েছে</p></div>
+                <button onclick="closeModal('image-zoom-modal')" class="px-3 py-1.5 rounded-xl bg-surface text-white cursor-pointer">বন্ধ</button>
+            </div>
+            <img id="zoom-img-el" src="" alt="Zoom" class="max-h-[80vh] object-contain rounded-2xl">
+        </div>
+    </div>
+
+    <div id="inv-viewer-modal" onclick="if(event.target===this) closeModal('inv-viewer-modal')" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 p-4">
+        <div class="glass-card rounded-3xl max-w-2xl w-full p-5 space-y-4">
+            <div class="flex justify-between"><h3 class="font-bold text-gold-300">নিমন্ত্রণ পত্র</h3><button onclick="closeModal('inv-viewer-modal')" class="text-slate-400 cursor-pointer"><i class="fa-solid fa-xmark text-xl"></i></button></div>
+            <img id="inv-viewer-img" src="" alt="Invitation" class="w-full max-h-[65vh] object-contain rounded-2xl">
+        </div>
+    </div>
+
+    <div id="pwa-guide-modal" onclick="if(event.target===this) closeModal('pwa-guide-modal')" class="fixed inset-0 z-[75] hidden items-center justify-center bg-black/85 p-4">
+        <div class="glass-card rounded-3xl max-w-md w-full p-6 space-y-4 border-emerald-400/40">
+            <h3 class="text-lg font-bold text-emerald-300">সত্যধর্ম্ম অ্যাপ ইনস্টল</h3>
+            <p class="text-xs text-slate-300">Android Chrome: ৩ ডট মেনু → <strong>Install app</strong>। iPhone Safari: Share → <strong>Add to Home Screen</strong>।</p>
+            <button onclick="closeModal('pwa-guide-modal')" class="btn-gold w-full py-2.5 rounded-xl text-xs font-bold cursor-pointer">বুঝেছি</button>
+        </div>
+    </div>
+
     <script>
-        const FESTIVALS = [
-            'শিশিরোৎসব',
-            'বসন্তোৎসব',
-            'মধুৎসব',
-            'মিলনোৎসব',
-            'শরদুৎসব',
-            'জন্মোৎসব',
-            'মহাত্মা নিবারণ স্মৃতি উৎসব'
-        ];
+        const FESTIVALS = ['শিশিরোৎসব', 'বসন্তোৎসব', 'মধুৎসব', 'মিলনোৎসব', 'শরদুৎসব', 'জন্মোৎসব', 'মহাত্মা নিবারণ স্মৃতি উৎসব'];
         const SUPABASE_URL = 'https://zektioumnwfxdtigkawl.supabase.co';
         const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpla3Rpb3VtbndmeGR0aWdrYXdsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc3Nzg1NjksImV4cCI6MjExMzM1NDU2OX0.5YB29gNkPMgqjv76QxTa_UTIvL1qnzW08Sl5NzlnHUg';
         const STORAGE_BUCKET = 'satyadharma-media';
-        const LOGO_STORAGE_KEY = 'satyadharma_brand_logo';
-        const SANGEET_SUBTABS_KEY = 'satyadharma_sangeetpath_subtabs';
-        const CUSTOM_MENUS_KEY = 'satyadharma_custom_menus_v1';
-        const NOTIFS_KEY = 'satyadharma_notifications_v1';
-        const NOTIF_ENABLED_KEY = 'satyadharma_notif_enabled_v1';
-        const VISITOR_COUNT_KEY = 'satyadharma_total_visitors_v1';
-        const MEDIA_VIEWS_KEY = 'satyadharma_media_views_v1';
-        const OWNED_MEDIA_KEY = 'satyadharma_owned_media_ids';
-        const ADSENSE_KEY = 'satyadharma_adsense_config_v1';
-        const DEFAULT_SANGEET_SUBTABS = ['সব / All', 'ভজন', 'কীর্তন', 'পাঠ'];
+        const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
         const DEFAULT_MENUS = [
             { id: 'home', label: 'হোম / Home', icon: 'fa-house', builtin: true, submenus: [] },
@@ -724,1877 +445,236 @@
             { id: 'about', label: 'পরিচিতি / About', icon: 'fa-circle-info', builtin: true, submenus: [] }
         ];
 
-        const sb = (window.supabase && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.includes('PASTE_'))
-            ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
-            : null;
-
         let menuConfig = JSON.parse(JSON.stringify(DEFAULT_MENUS));
+        let sangeetSubTabs = ['সব / All', 'ভজন', 'কীর্তন', 'পাঠ'];
+        let selectedSangeetSubTab = 'সব / All';
         let selectedCustomSubTab = 'সব / All';
+        let currentTab = 'home';
+        let selectedFestival = FESTIVALS[0];
+        let mediaItems = [];
+        let isAdminAuthenticated = false;
+        let deferredPwaPrompt = null;
+        let notifAlertEnabled = true;
         let notifications = [];
         let unreadNotifCount = 0;
-        let notifAlertEnabled = true;
         let totalVisitors = 1;
         let mediaViewCounts = {};
         let adsenseConfig = { enabled: false, clientId: '', slotId: '' };
-        let selectedInvitationFile = null;
-        let selectedProgramFile = null;
-        let selectedUploadFile = null;
-        let selectedUploadFiles = [];
-        let isAdminAuthenticated = false;
-        let currentTab = 'home';
-        let selectedFestival = FESTIVALS[0];
-        let sangeetSubTabs = [...DEFAULT_SANGEET_SUBTABS];
-        let selectedSangeetSubTab = 'সব / All';
-        let uploadSourceMode = 'file';
         let slideIndex = 0;
-        let uploadedFileDataUrl = '';
-        let invitationFileDataUrl = '';
-        let presenceChannel = null;
-        let realtimeDbChannel = null;
-        let presenceKey = '';
-        const DEFAULT_LOGO_SVG = `<svg id="brand-logo-svg" viewBox="0 0 100 100" class="w-full h-full text-gold-400" fill="none" stroke="currentColor" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" aria-label="Satyadharma Emblem">
-            <circle cx="50" cy="50" r="42" stroke-opacity="0.65" stroke-width="3" />
-            <line x1="50" y1="18" x2="50" y2="82" />
-            <path d="M50 22 C38 36, 36 52, 50 64 C64 52, 62 36, 50 22 Z" fill="currentColor" fill-opacity="0.16" />
-            <path d="M26 56 C34 46, 42 48, 50 64 C40 68, 30 65, 26 56 Z" />
-            <path d="M74 56 C66 46, 58 48, 50 64 C60 68, 70 65, 74 56 Z" />
-            <path d="M24 74 Q50 82 76 74" />
-        </svg>`;
-
+        let uploadSourceMode = 'file';
+        let selectedUploadFiles = [];
         let upcomingUtsab = {
             title: 'বসন্তোৎসব মহোৎসব — নিমন্ত্রণ পত্র',
             date: '২৬, ২৭ ও ২৮শে ডিসেম্বর, ২০২৬',
             venue: 'সত্যধর্ম্ম প্রধান আশ্রম প্রাঙ্গণ',
-            desc: 'সত্যধর্ম্মের পবিত্র সান্নিধ্যে সকল ভক্ত ও শুভানুধ্যায়ীকে সাদর আমন্ত্রণ। অনুষ্ঠানসূচি, স্থান ও বিস্তারিত নিমন্ত্রণ পত্র নিচে সংযুক্ত রয়েছে।',
+            desc: 'সত্যধর্ম্মের পবিত্র সান্নিধ্যে সকল ভক্ত ও শুভানুধ্যায়ীকে সাদর আমন্ত্রণ।',
             img: 'https://placehold.co/800x600/121826/E2BA5A?text=Satyadharma+Invitation+Letter'
         };
 
-        let mediaItems = [];
-
-        const FALLBACK_MEDIA_ITEMS = [
-            {
-                id: 'fallback-img-1',
-                title: 'বসন্তোৎসব স্মৃতি — মূল প্রাঙ্গণ',
-                type: 'image',
-                festival: 'বসন্তোৎসব',
-                year: '২০২৬',
-                url: 'https://placehold.co/800x520/121826/E2BA5A?text=Basantotsab+Gallery',
-                status: 'approved'
-            },
-            {
-                id: 'fallback-img-2',
-                title: 'শিশিরোৎসব প্রভাতী আয়োজন',
-                type: 'image',
-                festival: 'শিশিরোৎসব',
-                year: '২০২৬',
-                url: 'https://placehold.co/800x520/0D121D/F3D78B?text=Shishirotsab+Archive',
-                status: 'approved'
-            },
-            {
-                id: 'fallback-vid-1',
-                title: 'মিলনোৎসব বিশেষ সংকলন',
-                type: 'videos',
-                festival: 'মিলনোৎসব',
-                year: '২০২৬',
-                url: 'https://placehold.co/800x520/121826/E2BA5A?text=Milanotsab+Video',
-                status: 'approved'
-            }
-        ];
-
-        function extractYouTubeId(url) {
-            const raw = String(url || '').trim();
-            if (!raw) return '';
-            const patterns = [
-                /(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([A-Za-z0-9_-]{11})/,
-                /youtu\.be\/([A-Za-z0-9_-]{11})/
-            ];
-            for (const re of patterns) {
-                const match = raw.match(re);
-                if (match && match[1]) return match[1];
-            }
-            return '';
+        function showToast(msg, type = 'ok') {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            document.getElementById('toast-icon').className = type === 'error' ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-emerald-400';
+            t.classList.remove('hidden'); t.classList.add('flex');
+            clearTimeout(window._tt); window._tt = setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3200);
         }
-
-        function updateYouTubePreview() {
-            const inp = document.getElementById('up-youtube-url');
-            const box = document.getElementById('up-yt-preview');
-            if (!inp || !box) return;
-            const id = extractYouTubeId(inp.value);
-            if (!id) {
-                box.classList.add('hidden');
-                box.innerHTML = '';
-                return;
-            }
-            box.classList.remove('hidden');
-            box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${id}?rel=0" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+        function closeModal(id) { const m = document.getElementById(id); if (m) { m.classList.add('hidden'); m.classList.remove('flex'); } }
+        function reloadToHome() { location.href = location.pathname; }
+        function toggleFilterPanel() { document.getElementById('filter-panel')?.classList.toggle('hidden'); }
+        function toggleMenuDrawer(force) {
+            const d = document.getElementById('menu-drawer'), b = document.getElementById('menu-drawer-backdrop');
+            const open = typeof force === 'boolean' ? force : d.classList.contains('translate-x-full');
+            d.classList.toggle('translate-x-full', !open); b.classList.toggle('hidden', !open);
         }
-
-        function normalizeMediaType(type) {
-            const t = String(type || '').trim().toLowerCase();
-            if (t === 'video' || t === 'videos') return 'videos';
-            if (t === 'img' || t === 'image' || t === 'images' || t === 'photo') return 'image';
-            if (t === 'utsav' || t === 'program' || t === 'pdf') return 'program';
-            if (t === 'sangeet' || t === 'sangeetpath' || t === 'music') return 'sangeetpath';
-            if (t === 'shastra' || t === 'shastrapath') return 'shastrapath';
-            return t || 'image';
-        }
-
-        function normalizeMediaStatus(status) {
-            const s = String(status || '').trim().toLowerCase();
-            return s === 'approved' ? 'approved' : 'pending';
-        }
-
-        function isUuid(str) {
-            return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(str || '').trim());
-        }
-
-        function getOwnedMediaIds() {
-            try {
-                const raw = localStorage.getItem(OWNED_MEDIA_KEY);
-                const arr = raw ? JSON.parse(raw) : [];
-                return Array.isArray(arr) ? arr.map(String) : [];
-            } catch (_) {
-                return [];
-            }
-        }
-
-        function markOwnedMedia(id) {
-            if (!id) return;
-            const ids = getOwnedMediaIds();
-            const key = String(id);
-            if (!ids.includes(key)) {
-                ids.push(key);
-                try { localStorage.setItem(OWNED_MEDIA_KEY, JSON.stringify(ids)); } catch (_) {}
-            }
-        }
-
-        function unmarkOwnedMedia(id) {
-            const key = String(id || '');
-            const ids = getOwnedMediaIds().filter(x => x !== key);
-            try { localStorage.setItem(OWNED_MEDIA_KEY, JSON.stringify(ids)); } catch (_) {}
-        }
-
-        function canManageMedia(item) {
-            if (!item) return false;
-            if (isAdminAuthenticated) return true;
-            return getOwnedMediaIds().includes(String(item.id));
-        }
-
-        function getStoragePathFromPublicUrl(url) {
-            try {
-                const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
-                const str = String(url || '');
-                const idx = str.indexOf(marker);
-                if (idx === -1) return '';
-                return decodeURIComponent(str.slice(idx + marker.length).split('?')[0]);
-            } catch (_) {
-                return '';
-            }
-        }
-
-        // --- NOTIFICATIONS ---
-        function loadNotifications() {
-            try {
-                const raw = localStorage.getItem(NOTIFS_KEY);
-                const parsed = raw ? JSON.parse(raw) : [];
-                notifications = Array.isArray(parsed) ? parsed : [];
-                const savedAlert = localStorage.getItem(NOTIF_ENABLED_KEY);
-                notifAlertEnabled = savedAlert === null ? true : savedAlert === 'true';
-            } catch (_) {
-                notifications = [];
-                notifAlertEnabled = true;
-            }
-            updateNotifAlertUI();
-            renderNotifications();
-        }
-
+        function toggleNotifPanel() { const p = document.getElementById('notif-panel'); p.classList.toggle('hidden'); unreadNotifCount = 0; renderNotifications(); }
+        function toggleNotificationAlert() { notifAlertEnabled = !notifAlertEnabled; updateNotifAlertUI(); }
         function updateNotifAlertUI() {
-            const bellIcon = document.getElementById('notif-bell-icon');
-            const toggleBtn = document.getElementById('notif-alert-toggle-btn');
-            if (bellIcon) {
-                bellIcon.className = notifAlertEnabled
-                    ? 'fa-solid fa-bell text-sm sm:text-base text-emerald-300'
-                    : 'fa-solid fa-bell-slash text-sm sm:text-base text-slate-400';
-            }
-            if (toggleBtn) {
-                if (notifAlertEnabled) {
-                    toggleBtn.className = 'text-[10px] px-2 py-1 rounded-lg bg-emerald-500/20 border border-emerald-400/45 text-emerald-200 hover:bg-emerald-500/30 cursor-pointer flex items-center gap-1';
-                    toggleBtn.innerHTML = '<i class="fa-solid fa-bell"></i><span>Alert চালু</span>';
-                } else {
-                    toggleBtn.className = 'text-[10px] px-2 py-1 rounded-lg bg-slate-700/60 border border-slate-500/40 text-slate-300 hover:bg-slate-700 cursor-pointer flex items-center gap-1';
-                    toggleBtn.innerHTML = '<i class="fa-solid fa-bell-slash"></i><span>Alert বন্ধ</span>';
-                }
-            }
+            const i = document.getElementById('notif-bell-icon'), b = document.getElementById('notif-alert-toggle-btn');
+            if (i) i.className = notifAlertEnabled ? 'fa-solid fa-bell text-emerald-300' : 'fa-solid fa-bell-slash text-slate-400';
+            if (b) b.innerHTML = notifAlertEnabled ? '<i class="fa-solid fa-bell"></i><span>Alert চালু</span>' : '<i class="fa-solid fa-bell-slash"></i><span>Alert বন্ধ</span>';
         }
-
-        async function toggleNotificationAlert() {
-            notifAlertEnabled = !notifAlertEnabled;
-            try { localStorage.setItem(NOTIF_ENABLED_KEY, String(notifAlertEnabled)); } catch (_) {}
-            if (notifAlertEnabled && 'Notification' in window && Notification.permission === 'default') {
-                try { await Notification.requestPermission(); } catch (_) {}
-            }
-            updateNotifAlertUI();
-            showToast(notifAlertEnabled ? 'নোটিফিকেশন Alert চালু করা হয়েছে' : 'নোটিফিকেশন Alert বন্ধ করা হয়েছে');
-        }
-
-        function saveNotifications() {
-            try {
-                localStorage.setItem(NOTIFS_KEY, JSON.stringify(notifications.slice(0, 25)));
-            } catch (_) {}
-        }
-
-        function pushNotification(title, body, targetTab = 'home') {
-            const note = {
-                id: 'n_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-                title: String(title || 'নতুন আপডেট'),
-                body: String(body || ''),
-                tab: targetTab || 'home',
-                time: new Date().toLocaleTimeString('bn-BD', { hour: '2-digit', minute: '2-digit' })
-            };
-            notifications.unshift(note);
-            unreadNotifCount++;
-            saveNotifications();
-            renderNotifications();
-            if (!notifAlertEnabled) return;
-            showToast(`${note.title}: ${note.body}`);
-
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try {
-                    new Notification(note.title, {
-                        body: note.body,
-                        icon: 'https://placehold.co/192x192/07090F/E2BA5A?text=SD'
-                    });
-                } catch (_) {}
-            }
-        }
-
         function renderNotifications() {
-            const badge = document.getElementById('notif-badge');
-            const list = document.getElementById('notif-list');
-            if (badge) {
-                badge.textContent = String(unreadNotifCount);
-                badge.classList.toggle('hidden', unreadNotifCount === 0);
-            }
-            if (!list) return;
-            if (!notifications.length) {
-                list.innerHTML = '<p class="text-slate-400 text-center py-3">এখনো কোনো নতুন নোটিফিকেশন নেই।</p>';
-                return;
-            }
-            list.innerHTML = notifications.map(n => `
-                <button type="button" onclick="openNotificationTarget('${n.tab}')" class="w-full text-left p-2.5 rounded-xl bg-obsidian/80 hover:bg-gold-500/10 border border-gold-400/15 transition cursor-pointer">
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="font-bold text-gold-300 truncate">${n.title}</span>
-                        <span class="text-[10px] text-slate-500 shrink-0">${n.time || ''}</span>
-                    </div>
-                    <p class="text-slate-300 mt-0.5 line-clamp-2">${n.body}</p>
-                </button>
-            `).join('');
+            const badge = document.getElementById('notif-badge'), list = document.getElementById('notif-list');
+            if (badge) { badge.textContent = unreadNotifCount; badge.classList.toggle('hidden', unreadNotifCount === 0); }
+            if (list && notifications.length) list.innerHTML = notifications.map(n => `<div class="p-2 rounded-xl bg-obsidian/80"><p class="font-bold text-gold-300">${n.title}</p><p class="text-slate-300">${n.body}</p></div>`).join('');
         }
-
-        function toggleNotifPanel() {
-            const panel = document.getElementById('notif-panel');
-            if (!panel) return;
-            const willOpen = panel.classList.contains('hidden');
-            panel.classList.toggle('hidden');
-            if (willOpen) {
-                unreadNotifCount = 0;
-                renderNotifications();
-            }
+        function clearNotifications() { notifications = []; unreadNotifCount = 0; renderNotifications(); }
+        function pushNotification(title, body) {
+            notifications.unshift({ title, body }); unreadNotifCount++; renderNotifications();
+            if (notifAlertEnabled) showToast(`${title}: ${body}`);
         }
-
-        function openNotificationTarget(tab) {
-            const panel = document.getElementById('notif-panel');
-            if (panel) panel.classList.add('hidden');
-            switchTab(tab || 'home');
+        function extractYouTubeId(u) { const m = String(u || '').match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; }
+        function updateYouTubePreview() {
+            const id = extractYouTubeId(document.getElementById('up-youtube-url')?.value);
+            const box = document.getElementById('up-yt-preview');
+            if (!box) return;
+            box.classList.toggle('hidden', !id);
+            box.innerHTML = id ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${id}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>` : '';
         }
-
-        function clearNotifications() {
-            notifications = [];
-            unreadNotifCount = 0;
-            saveNotifications();
-            renderNotifications();
-        }
-
-        // --- DYNAMIC MENUS & DRAWER ---
-        function loadMenuConfig() {
-            try {
-                const raw = localStorage.getItem(CUSTOM_MENUS_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length) {
-                        menuConfig = parsed;
-                    }
-                }
-            } catch (_) {}
-            renderAllMenuUI();
-        }
-
-        async function saveMenuConfig() {
-            try {
-                localStorage.setItem(CUSTOM_MENUS_KEY, JSON.stringify(menuConfig));
-            } catch (_) {}
-            if (sb && isAdminAuthenticated) {
-                try {
-                    await sb.from('site_settings').upsert({ key: 'menu_config', value: JSON.stringify(menuConfig) }, { onConflict: 'key' });
-                } catch (_) {}
-            }
-            renderAllMenuUI();
-            if (isAdminAuthenticated) renderAdminMenuManager();
-        }
-
         function renderAllMenuUI() {
             const nav = document.getElementById('top-nav-pills');
-            if (nav) {
-                nav.innerHTML = menuConfig.map(m => `
-                    <button data-tab="${m.id}" onclick="switchTab('${m.id}')" class="nav-pill ${currentTab === m.id ? 'active' : ''} shrink-0 px-3.5 py-2 rounded-xl border border-transparent text-xs font-semibold text-slate-300 hover:text-white transition cursor-pointer">
-                        ${m.label}
-                    </button>
-                `).join('');
-            }
-
+            if (nav) nav.innerHTML = menuConfig.filter(m => m.id !== 'about').map(m => `<button data-tab="${m.id}" onclick="switchTab('${m.id}')" class="nav-pill ${currentTab === m.id ? 'active' : ''} shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-300 cursor-pointer">${m.label}</button>`).join('');
             const drawer = document.getElementById('drawer-menu-list');
-            if (drawer) {
-                drawer.innerHTML = menuConfig.map(m => {
-                    const subs = m.id === 'sangeetpath'
-                        ? sangeetSubTabs.filter(t => t !== 'সব / All')
-                        : (Array.isArray(m.submenus) ? m.submenus : []);
-                    const subHtml = subs.length
-                        ? `<div class="pl-8 pt-1 space-y-1">${subs.map(s => `
-                            <button type="button" onclick="selectMenuAndSub('${m.id}', '${String(s).replace(/'/g, "\\'")}')" class="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-slate-300 hover:text-gold-200 hover:bg-gold-500/10 cursor-pointer flex items-center gap-1.5">
-                                <span class="w-1.5 h-1.5 rounded-full bg-gold-400/60"></span>${s}
-                            </button>
-                        `).join('')}</div>`
-                        : '';
-                    return `
-                        <div>
-                            <button type="button" onclick="switchTab('${m.id}'); toggleMenuDrawer(false);" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition cursor-pointer ${currentTab === m.id ? 'bg-gold-500/20 text-gold-200 border border-gold-400/40' : 'text-slate-200 hover:bg-surface'}">
-                                <i class="fa-solid ${m.icon || 'fa-folder'} text-gold-400 w-5 text-center"></i>
-                                <span class="truncate">${m.label}</span>
-                            </button>
-                            ${subHtml}
-                        </div>
-                    `;
-                }).join('');
-            }
-
-            const uploadableMenus = menuConfig.filter(m => m.id !== 'home' && m.id !== 'about');
+            if (drawer) drawer.innerHTML = menuConfig.map(m => `<button type="button" onclick="switchTab('${m.id}'); toggleMenuDrawer(false);" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-200 hover:bg-surface cursor-pointer"><i class="fa-solid ${m.icon} text-gold-400 w-5"></i><span>${m.label}</span></button>`).join('');
+            const uploadable = menuConfig.filter(m => m.id !== 'home' && m.id !== 'about');
             const upType = document.getElementById('up-type');
-            if (upType) {
-                const prev = upType.value;
-                upType.innerHTML = uploadableMenus.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
-                if (uploadableMenus.some(m => m.id === prev)) upType.value = prev;
-            }
-            const editType = document.getElementById('edit-media-type');
-            if (editType) {
-                editType.innerHTML = uploadableMenus.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
-            }
-            const filterCat = document.getElementById('filter-category');
-            if (filterCat) {
-                const prev = filterCat.value;
-                filterCat.innerHTML = `<option value="">সব মেনু / All Categories</option>` +
-                    uploadableMenus.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
-                if (uploadableMenus.some(m => m.id === prev)) filterCat.value = prev;
-            }
+            if (upType) upType.innerHTML = uploadable.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+            const fCat = document.getElementById('filter-category');
+            if (fCat) fCat.innerHTML = `<option value="">সব মেনু</option>` + uploadable.map(m => `<option value="${m.id}">${m.label}</option>`).join('');
+            const fFest = document.getElementById('filter-festival');
+            if (fFest) fFest.innerHTML = `<option value="">সব উৎসব</option>` + FESTIVALS.map(f => `<option value="${f}">${f}</option>`).join('');
+            const upFest = document.getElementById('up-festival');
+            if (upFest) upFest.innerHTML = FESTIVALS.map(f => `<option value="${f}">${f}</option>`).join('');
         }
-
-        function toggleFilterPanel() {
-            const panel = document.getElementById('filter-panel');
-            if (!panel) return;
-            panel.classList.toggle('hidden');
-        }
-
-        function toggleMenuDrawer(forceState) {
-            const drawer = document.getElementById('menu-drawer');
-            const backdrop = document.getElementById('menu-drawer-backdrop');
-            if (!drawer || !backdrop) return;
-            const isOpen = !drawer.classList.contains('translate-x-full');
-            const next = typeof forceState === 'boolean' ? forceState : !isOpen;
-            drawer.classList.toggle('translate-x-full', !next);
-            backdrop.classList.toggle('hidden', !next);
-        }
-
-        function selectMenuAndSub(menuId, subName) {
-            if (menuId === 'sangeetpath') {
-                selectedSangeetSubTab = subName;
-                renderSangeetSubTabs();
-            } else {
-                selectedCustomSubTab = subName;
-            }
-            switchTab(menuId);
-            toggleMenuDrawer(false);
-        }
-
-        function renderAdminMenuManager() {
-            const wrap = document.getElementById('admin-menu-manager-list');
-            if (!wrap) return;
-            wrap.innerHTML = menuConfig.map(m => {
-                const subs = m.id === 'sangeetpath'
-                    ? sangeetSubTabs.filter(t => t !== 'সব / All')
-                    : (Array.isArray(m.submenus) ? m.submenus : []);
-                return `
-                    <div class="p-3 rounded-xl bg-obsidian/80 border border-gold-400/20 space-y-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <div class="flex items-center gap-2 min-w-0">
-                                <i class="fa-solid ${m.icon || 'fa-folder'} text-gold-400 text-xs"></i>
-                                <span class="text-xs sm:text-sm font-bold text-white truncate">${m.label}</span>
-                            </div>
-                            ${!m.builtin ? `<button type="button" onclick="adminDeleteMenu('${m.id}')" class="px-2 py-1 rounded-lg bg-rose-500/20 text-rose-300 text-[11px] cursor-pointer" title="মেনু বাদ দিন"><i class="fa-solid fa-trash"></i></button>` : '<span class="text-[10px] text-slate-500">মূল মেনু</span>'}
-                        </div>
-                        <div class="flex flex-wrap gap-1.5">
-                            ${subs.map(s => `
-                                <span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-surface border border-gold-400/25 text-[11px] text-gold-200">
-                                    ${s}
-                                    <button type="button" onclick="adminRemoveSubmenu('${m.id}', '${String(s).replace(/'/g, "\\'")}')" class="text-rose-400 hover:text-rose-200 cursor-pointer ml-1">&times;</button>
-                                </span>
-                            `).join('')}
-                        </div>
-                        ${m.id !== 'home' && m.id !== 'about' ? `
-                        <div class="flex gap-1.5">
-                            <input id="add-sub-inp-${m.id}" type="text" placeholder="সাব-মেনু নাম..." class="flex-1 px-2.5 py-1.5 rounded-lg bg-surface border border-gold-400/20 text-xs text-white">
-                            <button type="button" onclick="adminAddSubmenu('${m.id}')" class="px-3 py-1.5 rounded-lg bg-gold-500/20 border border-gold-400/40 text-gold-200 text-[11px] font-bold cursor-pointer">+ সাব-মেনু</button>
-                        </div>` : ''}
-                    </div>
-                `;
-            }).join('');
-        }
-
-        function adminAddMenu() {
-            const inp = document.getElementById('admin-new-menu-label');
-            const label = (inp?.value || '').trim();
-            if (!label) { showToast('মেনুর নাম লিখুন', 'error'); return; }
-            const slug = 'custom_' + Date.now();
-            menuConfig.push({ id: slug, label, icon: 'fa-folder-open', builtin: false, submenus: [] });
-            inp.value = '';
-            saveMenuConfig();
-            showToast(`"${label}" মেনু যোগ হয়েছে!`);
-        }
-
-        function adminDeleteMenu(id) {
-            menuConfig = menuConfig.filter(m => m.id !== id || m.builtin);
-            if (currentTab === id) switchTab('home');
-            saveMenuConfig();
-            showToast('মেনু বাদ দেওয়া হয়েছে');
-        }
-
-        function adminAddSubmenu(menuId) {
-            const inp = document.getElementById(`add-sub-inp-${menuId}`);
-            const name = (inp?.value || '').trim();
-            if (!name) return;
-            if (menuId === 'sangeetpath') {
-                addSangeetSubTab(name);
-            } else {
-                const m = menuConfig.find(x => x.id === menuId);
-                if (!m) return;
-                if (!Array.isArray(m.submenus)) m.submenus = [];
-                if (!m.submenus.includes(name)) m.submenus.push(name);
-                saveMenuConfig();
-            }
-            inp.value = '';
-            renderAdminMenuManager();
-            showToast(`"${name}" সাব-মেনু যোগ হয়েছে!`);
-        }
-
-        function adminRemoveSubmenu(menuId, subName) {
-            if (menuId === 'sangeetpath') {
-                sangeetSubTabs = sangeetSubTabs.filter(t => t !== subName || t === 'সব / All');
-                saveSangeetSubTabs();
-                renderSangeetSubTabs();
-            } else {
-                const m = menuConfig.find(x => x.id === menuId);
-                if (m && Array.isArray(m.submenus)) {
-                    m.submenus = m.submenus.filter(s => s !== subName);
-                    saveMenuConfig();
-                }
-            }
-            renderAllMenuUI();
-            if (isAdminAuthenticated) renderAdminMenuManager();
-            showToast(`"${subName}" সাব-মেনু বাদ দেওয়া হয়েছে`);
-        }
-
-        // --- VISITOR & IMAGE VIEW COUNTERS ---
-        function loadViewAndVisitorState() {
-            try {
-                const rawViews = localStorage.getItem(MEDIA_VIEWS_KEY);
-                mediaViewCounts = rawViews ? JSON.parse(rawViews) : {};
-                const rawVisitors = parseInt(localStorage.getItem(VISITOR_COUNT_KEY) || '0', 10);
-                totalVisitors = Number.isFinite(rawVisitors) && rawVisitors > 0 ? rawVisitors : 1;
-            } catch (_) {
-                mediaViewCounts = {};
-                totalVisitors = 1;
-            }
-            renderVisitorCount();
-        }
-
-        // --- GOOGLE ADSENSE ---
-        function loadAdSenseConfig() {
-            try {
-                const raw = localStorage.getItem(ADSENSE_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (parsed && typeof parsed === 'object') {
-                        adsenseConfig = {
-                            enabled: Boolean(parsed.enabled),
-                            clientId: String(parsed.clientId || '').trim(),
-                            slotId: String(parsed.slotId || '').trim()
-                        };
-                    }
-                }
-            } catch (_) {}
-            renderAdSenseSlot();
-        }
-
-        function renderAdSenseSlot() {
-            const section = document.getElementById('adsense-slot-section');
-            const box = document.getElementById('adsense-slot-box');
-            if (!section || !box) return;
-
-            const clientId = String(adsenseConfig.clientId || '').trim();
-            const slotId = String(adsenseConfig.slotId || '').trim();
-            if (!adsenseConfig.enabled || !clientId || !slotId) {
-                section.classList.add('hidden');
-                box.innerHTML = '';
-                return;
-            }
-
-            if (!document.querySelector('script[data-satyadharma-adsense="1"]')) {
-                const script = document.createElement('script');
-                script.async = true;
-                script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(clientId)}`;
-                script.crossOrigin = 'anonymous';
-                script.dataset.satyadharmaAdsense = '1';
-                document.head.appendChild(script);
-            }
-
-            box.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%;" data-ad-client="${clientId}" data-ad-slot="${slotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
-            section.classList.remove('hidden');
-
-            try {
-                (window.adsbygoogle = window.adsbygoogle || []).push({});
-            } catch (_) {}
-        }
-
-        async function saveAdSenseSettings(e) {
-            e.preventDefault();
-            if (!isAdminAuthenticated) {
-                showToast('শুধুমাত্র Admin AdSense সেটিংস পরিবর্তন করতে পারবেন', 'error');
-                return;
-            }
-            const enabled = Boolean(document.getElementById('adsense-enabled-input')?.checked);
-            const clientId = (document.getElementById('adsense-client-input')?.value || '').trim();
-            const slotId = (document.getElementById('adsense-slot-input')?.value || '').trim();
-
-            adsenseConfig = { enabled, clientId, slotId };
-            try { localStorage.setItem(ADSENSE_KEY, JSON.stringify(adsenseConfig)); } catch (_) {}
-
-            if (sb) {
-                try {
-                    await sb.from('site_settings').upsert({ key: 'adsense_config', value: JSON.stringify(adsenseConfig) }, { onConflict: 'key' });
-                } catch (_) {}
-            }
-            renderAdSenseSlot();
-            showToast('Google AdSense সেটিংস সংরক্ষিত হয়েছে!');
-        }
-
-        function renderVisitorCount() {
-            const el = document.getElementById('visitor-count');
-            if (el) el.textContent = String(totalVisitors);
-        }
-
-        async function recordUniqueVisit() {
-            const sessionKey = 'satyadharma_visit_recorded';
-            if (sessionStorage.getItem(sessionKey) === '1') {
-                renderVisitorCount();
-                return;
-            }
-            sessionStorage.setItem(sessionKey, '1');
-            totalVisitors += 1;
-            try { localStorage.setItem(VISITOR_COUNT_KEY, String(totalVisitors)); } catch (_) {}
-            renderVisitorCount();
-
-            if (sb) {
-                try {
-                    const { data } = await sb.from('site_settings').select('value').eq('key', 'total_visitors').maybeSingle();
-                    const remoteCount = parseInt(data?.value || '0', 10) || 0;
-                    const nextCount = Math.max(remoteCount + 1, totalVisitors);
-                    totalVisitors = nextCount;
-                    try { localStorage.setItem(VISITOR_COUNT_KEY, String(totalVisitors)); } catch (_) {}
-                    renderVisitorCount();
-                    await sb.from('site_settings').upsert({ key: 'total_visitors', value: String(nextCount) }, { onConflict: 'key' });
-                } catch (_) {}
-            }
-        }
-
-        function getMediaViewCount(id) {
-            return parseInt(mediaViewCounts[String(id)] || '0', 10) || 0;
-        }
-
-        async function incrementMediaView(id) {
-            const key = String(id || '');
-            if (!key) return 0;
-            const next = getMediaViewCount(key) + 1;
-            mediaViewCounts[key] = next;
-            try { localStorage.setItem(MEDIA_VIEWS_KEY, JSON.stringify(mediaViewCounts)); } catch (_) {}
-            if (sb) {
-                try {
-                    await sb.from('site_settings').upsert({ key: 'media_views', value: JSON.stringify(mediaViewCounts) }, { onConflict: 'key' });
-                } catch (_) {}
-            }
-            renderAllSections();
-            return next;
-        }
-
-        function openImageZoom(title, url, id = '') {
-            if (!url) return;
-            const modal = document.getElementById('image-zoom-modal');
-            const img = document.getElementById('zoom-img-el');
-            const titleEl = document.getElementById('zoom-img-title');
-            const viewsEl = document.getElementById('zoom-img-views');
-            if (!modal || !img) return;
-            img.src = url;
-            img.dataset.title = title || 'satyadharma-image';
-            if (titleEl) titleEl.textContent = title || 'ছবি / Image';
-            if (id) {
-                incrementMediaView(id).then(count => {
-                    if (viewsEl) viewsEl.textContent = String(count);
-                });
-            } else if (viewsEl) {
-                viewsEl.textContent = '1';
-            }
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function downloadZoomedImage() {
-            const img = document.getElementById('zoom-img-el');
-            if (!img || !img.src) return;
-            triggerDirectDownload(img.dataset.title || 'satyadharma-image', img.src);
-        }
-
-        function openInvitationViewer() {
-            const modal = document.getElementById('inv-viewer-modal');
-            const img = document.getElementById('inv-viewer-img');
-            if (!modal || !img) return;
-            img.src = upcomingUtsab.img || '';
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        function downloadInvitationLetter() {
-            triggerDirectDownload(upcomingUtsab.title || 'invitation-letter', upcomingUtsab.img);
-        }
-
-        function handleInvitationFileUpload(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            if (file.size > 2 * 1024 * 1024) {
-                showToast('ছবি ২ MB এর ছোট হতে হবে', 'error');
-                event.target.value = '';
-                return;
-            }
-            selectedInvitationFile = file;
-            const info = document.getElementById('inv-file-info');
-            if (info) info.textContent = `সিলেক্টেড: ${file.name}`;
-            const reader = new FileReader();
-            reader.onload = () => { invitationFileDataUrl = String(reader.result || ''); };
-            reader.readAsDataURL(file);
-        }
-
-        function clearInvitationFile() {
-            selectedInvitationFile = null;
-            invitationFileDataUrl = '';
-            const input = document.getElementById('inv-file');
-            if (input) input.value = '';
-            const info = document.getElementById('inv-file-info');
-            if (info) info.textContent = 'ছবি (max 2MB) সরাসরি আপলোড করতে পারেন অথবা নিচে URL দিন।';
-        }
-
-        async function saveInvitationLetter(e) {
-            e.preventDefault();
-            if (!isAdminAuthenticated) { showToast('শুধুমাত্র Admin নিমন্ত্রণ পত্র আপডেট করতে পারবেন', 'error'); return; }
-            const title = (document.getElementById('inv-title')?.value || '').trim();
-            const date = (document.getElementById('inv-date')?.value || '').trim();
-            const venue = (document.getElementById('inv-venue')?.value || '').trim();
-            const desc = (document.getElementById('inv-desc')?.value || '').trim();
-            let img = (document.getElementById('inv-img')?.value || '').trim();
-
-            if (sb && selectedInvitationFile) {
-                const safeName = `invitation_${Date.now()}_${selectedInvitationFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-                const storagePath = `invitations/${safeName}`;
-                const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(storagePath, selectedInvitationFile, { upsert: true, contentType: selectedInvitationFile.type || undefined });
-                if (upErr) { showToast('Invitation Upload Error: ' + upErr.message, 'error'); return; }
-                const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
-                img = pub?.publicUrl || img;
-            } else if (invitationFileDataUrl) {
-                img = invitationFileDataUrl;
-            }
-
-            upcomingUtsab = { title, date, venue, desc, img: img || upcomingUtsab.img };
-            renderUpcoming();
-
-            if (sb) {
-                const { error } = await sb.from('upcoming_utsab').upsert({
-                    id: 1,
-                    title,
-                    date,
-                    venue,
-                    description: desc,
-                    image_url: upcomingUtsab.img,
-                    updated_at: new Date().toISOString()
-                }, { onConflict: 'id' });
-                if (error) { showToast('DB Error: ' + error.message, 'error'); return; }
-            }
-            clearInvitationFile();
-            showToast('নিমন্ত্রণ পত্র সংরক্ষিত হয়েছে!');
-            pushNotification('নতুন নিমন্ত্রণ পত্র!', `${title} — ${date}`, 'home');
-        }
-
-        function openEditMediaModal(id) {
-            const item = mediaItems.find(m => String(m.id) === String(id));
-            if (!item) return;
-            if (!canManageMedia(item)) {
-                showToast('শুধুমাত্র Admin বা নিজের আপলোড করা ফাইল এডিট করা যাবে', 'error');
-                return;
-            }
-            document.getElementById('edit-media-id').value = item.id;
-            document.getElementById('edit-media-title').value = item.title || '';
-            const typeSel = document.getElementById('edit-media-type');
-            if (typeSel) typeSel.value = item.type || 'image';
-            const festSel = document.getElementById('edit-media-festival');
-            if (festSel) {
-                festSel.innerHTML = FESTIVALS.map(f => `<option value="${f}" ${f === item.festival ? 'selected' : ''}>${f}</option>`).join('');
-            }
-            document.getElementById('edit-media-subtab').value = item.subtab || '';
-            document.getElementById('edit-media-year').value = item.year || '';
-            document.getElementById('edit-media-date').value = item.event_date || '';
-            document.getElementById('edit-media-url').value = item.url || '';
-            const modal = document.getElementById('edit-media-modal');
-            if (modal) modal.classList.replace('hidden', 'flex');
-        }
-
-        async function saveMediaEdit(e) {
-            e.preventDefault();
-            const id = document.getElementById('edit-media-id').value;
-            const item = mediaItems.find(m => String(m.id) === String(id));
-            if (!item || !canManageMedia(item)) {
-                showToast('অনুমতি নেই', 'error');
-                return;
-            }
-
-            const title = (document.getElementById('edit-media-title').value || '').trim();
-            const type = document.getElementById('edit-media-type').value || item.type || 'image';
-            const festival = document.getElementById('edit-media-festival').value || FESTIVALS[0];
-            const subtab = (document.getElementById('edit-media-subtab').value || '').trim();
-            const year = (document.getElementById('edit-media-year').value || '').trim();
-            const eventDate = (document.getElementById('edit-media-date').value || '').trim();
-            const url = (document.getElementById('edit-media-url').value || '').trim();
-
-            if (!title || !url) { showToast('শিরোনাম ও URL আবশ্যক', 'error'); return; }
-
-            if (sb && isUuid(id)) {
-                const payload = { title, type, festival, url, year: year || null, event_date: eventDate || null };
-                let { error } = await sb.from('media_items').update(payload).eq('id', id);
-                if (error && /column|schema cache/i.test(String(error.message || ''))) {
-                    const retry = await sb.from('media_items').update({ title, type, festival, url }).eq('id', id);
-                    error = retry.error;
-                }
-                if (error) { showToast('Update Error: ' + error.message, 'error'); return; }
-                await loadSupabaseData();
-            } else {
-                item.title = title;
-                item.type = type;
-                item.festival = festival;
-                item.subtab = subtab || null;
-                item.year = year;
-                item.event_date = eventDate;
-                item.url = url;
-            }
-
-            closeModal('edit-media-modal');
-            renderSlider();
-            renderAllSections();
-            if (isAdminAuthenticated) syncAdminUI();
-            showToast('ফাইল আপডেট হয়েছে!');
-        }
-
-        async function deleteMediaItem(id) {
-            const item = mediaItems.find(m => String(m.id) === String(id));
-            if (!item) return;
-            if (!canManageMedia(item)) {
-                showToast('শুধুমাত্র Admin বা নিজের আপলোড করা ফাইল ডিলিট করা যাবে', 'error');
-                return;
-            }
-
-            if (sb && isUuid(id)) {
-                const storagePath = getStoragePathFromPublicUrl(item.url);
-                if (storagePath) {
-                    try { await sb.storage.from(STORAGE_BUCKET).remove([storagePath]); } catch (_) {}
-                }
-                const { error } = await sb.from('media_items').delete().eq('id', id);
-                if (error) { showToast('Delete Error: ' + error.message, 'error'); return; }
-                await loadSupabaseData();
-            } else {
-                mediaItems = mediaItems.filter(m => String(m.id) !== String(id));
-            }
-
-            unmarkOwnedMedia(id);
-            renderSlider();
-            renderAllSections();
-            if (isAdminAuthenticated) syncAdminUI();
-            showToast('ফাইল ডিলিট হয়েছে!');
-        }
-
-        function showToast(msg, type = 'ok') {
-            const toast = document.getElementById('toast');
-            const icon = document.getElementById('toast-icon');
-            document.getElementById('toast-msg').textContent = msg;
-            icon.className = type === 'error' ? 'fa-solid fa-circle-exclamation text-rose-400' : 'fa-solid fa-circle-check text-emerald-400';
-            toast.classList.remove('hidden');
-            toast.classList.add('flex');
-            clearTimeout(window._toastTimer);
-            window._toastTimer = setTimeout(() => {
-                toast.classList.add('hidden');
-                toast.classList.remove('flex');
-            }, 3500);
-        }
-
         function switchTab(tab) {
             currentTab = tab;
             document.querySelectorAll('[id^="section-"]').forEach(el => el.classList.add('hidden'));
-            const builtinSec = document.getElementById('section-' + tab);
-            if (builtinSec) {
-                builtinSec.classList.remove('hidden');
-            } else {
-                const customSec = document.getElementById('section-custom');
-                if (customSec) customSec.classList.remove('hidden');
-                selectedCustomSubTab = 'সব / All';
-            }
-            document.querySelectorAll('.nav-pill').forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.tab === tab);
-            });
-            renderAllSections();
+            (document.getElementById('section-' + tab) || document.getElementById('section-custom')).classList.remove('hidden');
+            renderAllMenuUI(); renderAllSections();
         }
-
-        function renderFestivalControls() {
-            const select = document.getElementById('up-festival');
-            if (select) {
-                const uploadFestivals = [...FESTIVALS, 'অন্যান্য'];
-                select.innerHTML = uploadFestivals.map(f => `<option value="${f}">${f}</option>`).join('');
-            }
-            const progSelect = document.getElementById('prog-festival');
-            if (progSelect) progSelect.innerHTML = FESTIVALS.map(f => `<option value="${f}">${f}</option>`).join('');
-            const filterFest = document.getElementById('filter-festival');
-            if (filterFest) {
-                const prev = filterFest.value;
-                filterFest.innerHTML = `<option value="">সব উৎসব</option>` + FESTIVALS.map(f => `<option value="${f}">${f}</option>`).join('');
-                if (prev) filterFest.value = prev;
-            }
-            const pills = document.getElementById('festival-pills');
-            if (pills) {
-                pills.innerHTML = FESTIVALS.map(f => {
-                    const active = f === selectedFestival;
-                    const safeF = String(f).replace(/'/g, "\\'");
-                    return `<button type="button" onclick="selectFestival('${safeF}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold border transition cursor-pointer ${active ? 'bg-gold-500/20 border-gold-400 text-gold-200' : 'bg-surface border-gold-400/20 text-slate-300 hover:border-gold-400/50'}">${f}</button>`;
-                }).join('');
-            }
-        }
-
-        function syncYearFilterOptions() {
-            const sel = document.getElementById('filter-year');
-            if (!sel) return;
-            const prev = sel.value;
-            const years = Array.from(new Set(mediaItems.map(m => String(m.year || '').trim()).filter(Boolean))).sort().reverse();
-            sel.innerHTML = `<option value="">সব সাল</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
-            if (prev && years.includes(prev)) sel.value = prev;
-        }
-
-        function resetSearchFilters() {
-            const s = document.getElementById('search-input');
-            const c = document.getElementById('filter-category');
-            const f = document.getElementById('filter-festival');
-            const y = document.getElementById('filter-year');
-            if (s) s.value = '';
-            if (c) c.value = '';
-            if (f) f.value = '';
-            if (y) y.value = '';
-            renderAllSections();
-        }
-
-        function selectFestival(f) {
-            selectedFestival = f;
-            renderFestivalControls();
-            renderUtsavGrid();
-        }
-
-        function closeModal(id) {
-            const modal = document.getElementById(id);
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function handleAdminProgramFileChange(event) {
-            const file = event.target.files?.[0] || null;
-            if (!file) return;
-            const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-            if (!isPdf) { showToast('শুধুমাত্র PDF ফাইল নির্বাচন করুন', 'error'); event.target.value = ''; return; }
-            if (file.size > 50 * 1024 * 1024) { showToast('PDF ৫০ MB এর ছোট হতে হবে', 'error'); event.target.value = ''; return; }
-            selectedProgramFile = file;
-            const info = document.getElementById('prog-file-info');
-            if (info) info.textContent = `সিলেক্টেড: ${file.name}`;
-        }
-
-        async function saveAdminProgramPdf(e) {
-            e.preventDefault();
-            if (!isAdminAuthenticated) { showToast('শুধুমাত্র Admin অনুষ্ঠান সূচি যুক্ত করতে পারবেন', 'error'); return; }
-            const title = (document.getElementById('prog-title')?.value || '').trim();
-            const festival = document.getElementById('prog-festival')?.value || FESTIVALS[0];
-            const year = (document.getElementById('prog-year')?.value || '').trim();
-            const eventDate = (document.getElementById('prog-date')?.value || '').trim();
-            if (!title) { showToast('শিরোনাম দিন', 'error'); return; }
-            if (!selectedProgramFile) { showToast('একটি PDF ফাইল নির্বাচন করুন', 'error'); return; }
-
-            if (!sb) {
-                const localUrl = URL.createObjectURL(selectedProgramFile);
-                mediaItems.unshift({
-                    id: 'local_prog_' + Date.now(),
-                    title, type: 'program', festival, year, event_date: eventDate, url: localUrl, status: 'approved'
-                });
-            } else {
-                const safeName = `${Date.now()}_${selectedProgramFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-                const storagePath = `programs/${safeName}`;
-                const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(storagePath, selectedProgramFile, { upsert: false, contentType: 'application/pdf' });
-                if (upErr) { showToast('PDF Upload Error: ' + upErr.message, 'error'); return; }
-                const { data: pubData } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
-                const publicUrl = pubData?.publicUrl || '';
-                const payload = { title, type: 'program', festival, year: year || null, event_date: eventDate || null, url: publicUrl, status: 'approved' };
-                let { error: insErr } = await sb.from('media_items').insert(payload);
-                if (insErr && /column|schema cache/i.test(String(insErr.message || ''))) {
-                    const retry = await sb.from('media_items').insert({ title, type: 'program', festival, url: publicUrl, status: 'approved' });
-                    insErr = retry.error;
-                }
-                if (insErr) { showToast('DB Error: ' + insErr.message, 'error'); return; }
-                await loadSupabaseData();
-            }
-
-            selectedProgramFile = null;
-            const fileInput = document.getElementById('prog-file');
-            if (fileInput) fileInput.value = '';
-            e.target.reset();
-            selectedFestival = festival;
-            renderFestivalControls();
-            renderAllSections();
-            syncAdminUI();
-            pushNotification('নতুন অনুষ্ঠান সূচি প্রকাশিত!', `${title} (${festival})`, 'utsav');
-        }
-
-        function openUploadModal() {
-            uploadedFileDataUrl = '';
-            selectedUploadFile = null;
-            selectedUploadFiles = [];
-            uploadSourceMode = 'file';
-            const fileInput = document.getElementById('up-file');
-            if (fileInput) fileInput.value = '';
-            const ytInput = document.getElementById('up-youtube-url');
-            if (ytInput) ytInput.value = '';
-            const customSub = document.getElementById('up-custom-subtab');
-            if (customSub) customSub.value = '';
-            updateYouTubePreview();
-            syncUploadSubtabSelect();
-            syncUploadInputMode();
-            const modal = document.getElementById('upload-modal');
-            if (modal) modal.classList.replace('hidden', 'flex');
-        }
-
-        function loadSangeetSubTabs() {
-            try {
-                const raw = localStorage.getItem(SANGEET_SUBTABS_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed) && parsed.length) {
-                        sangeetSubTabs = Array.from(new Set(['সব / All', ...parsed.map(s => String(s || '').trim()).filter(Boolean)]));
-                    }
-                }
-            } catch (_) {}
-            if (!sangeetSubTabs.includes(selectedSangeetSubTab)) selectedSangeetSubTab = 'সব / All';
-            renderSangeetSubTabs();
-            syncUploadSubtabSelect();
-        }
-
-        function saveSangeetSubTabs() {
-            try { localStorage.setItem(SANGEET_SUBTABS_KEY, JSON.stringify(sangeetSubTabs)); } catch (_) {}
-        }
-
-        function addSangeetSubTab(customName = '') {
-            if (!isAdminAuthenticated) {
-                showToast('শুধুমাত্র অ্যাডমিন নতুন সাব-ট্যাব যোগ করতে পারবেন', 'error');
-                return;
-            }
-            const input = document.getElementById('new-sangeet-subtab-input');
-            const name = String(customName || input?.value || '').trim();
-            if (!name) { showToast('সাব-ট্যাবের নাম দিন', 'error'); return; }
-            if (!sangeetSubTabs.includes(name)) {
-                sangeetSubTabs.push(name);
-                saveSangeetSubTabs();
-            }
-            selectedSangeetSubTab = name;
-            if (input && !customName) input.value = '';
-            renderSangeetSubTabs();
-            renderAllMenuUI();
-            syncUploadSubtabSelect();
-            renderAllSections();
-            showToast(`"${name}" সাব-ট্যাব যোগ হয়েছে!`);
-        }
-
-        function selectSangeetSubTab(tabName) {
-            selectedSangeetSubTab = tabName;
-            renderSangeetSubTabs();
-            renderAllSections();
-        }
-
-        function renderSangeetSubTabs() {
-            const addBox = document.getElementById('sangeet-add-subtab-box');
-            if (addBox) {
-                addBox.classList.toggle('hidden', !isAdminAuthenticated);
-                addBox.classList.toggle('flex', isAdminAuthenticated);
-            }
-            const wrap = document.getElementById('sangeetpath-subtabs');
-            if (!wrap) return;
-            wrap.innerHTML = sangeetSubTabs.map(t => {
-                const active = t === selectedSangeetSubTab;
-                return `<button type="button" onclick="selectSangeetSubTab('${t.replace(/'/g, "\\'")}')" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${active ? 'bg-gold-500/20 border-gold-400 text-gold-200' : 'bg-surface border-gold-400/20 text-slate-300 hover:border-gold-400/50'}">${t}</button>`;
-            }).join('');
-        }
-
-        function syncUploadSubtabSelect() {
-            const type = document.getElementById('up-type')?.value || 'image';
-            const sel = document.getElementById('up-subtab');
-            if (!sel) return;
-            let opts = [];
-            if (type === 'sangeetpath') {
-                opts = sangeetSubTabs.filter(t => t !== 'সব / All');
-            } else {
-                const m = menuConfig.find(x => x.id === type);
-                if (m && Array.isArray(m.submenus)) opts = m.submenus;
-            }
-            const list = opts.length ? opts : ['সাধারণ'];
-            sel.innerHTML = list.map(t => `<option value="${t}">${t}</option>`).join('');
-        }
-
-        function setUploadSourceMode(mode) {
-            uploadSourceMode = mode === 'youtube' ? 'youtube' : 'file';
-            const btnFile = document.getElementById('src-mode-file');
-            const btnYt = document.getElementById('src-mode-yt');
-            if (btnFile) btnFile.className = uploadSourceMode === 'file' ? 'py-2 px-3 rounded-xl bg-gold-500/20 border border-gold-400/60 text-gold-200 text-xs font-bold cursor-pointer' : 'py-2 px-3 rounded-xl bg-obsidian border border-gold-400/25 text-slate-300 text-xs font-semibold cursor-pointer';
-            if (btnYt) btnYt.className = uploadSourceMode === 'youtube' ? 'py-2 px-3 rounded-xl bg-gold-500/20 border border-gold-400/60 text-gold-200 text-xs font-bold cursor-pointer' : 'py-2 px-3 rounded-xl bg-obsidian border border-gold-400/25 text-slate-300 text-xs font-semibold cursor-pointer';
-            syncUploadInputMode();
-        }
-
+        function resetSearchFilters() { document.getElementById('search-input').value = ''; document.getElementById('filter-category').value = ''; document.getElementById('filter-festival').value = ''; document.getElementById('filter-year').value = ''; renderAllSections(); }
+        function openUploadModal() { document.getElementById('upload-modal').classList.replace('hidden', 'flex'); syncUploadInputMode(); }
+        function setUploadSourceMode(mode) { uploadSourceMode = mode; syncUploadInputMode(); }
         function syncUploadInputMode() {
-            const type = document.getElementById('up-type')?.value || 'image';
-            const fileBox = document.getElementById('up-file-box');
-            const ytBox = document.getElementById('up-yt-box');
-            const subBox = document.getElementById('up-subtab-box');
-            const modeBox = document.getElementById('up-source-mode-box');
-            const fileInput = document.getElementById('up-file');
-
-            const isCustom = String(type).startsWith('custom_');
-            syncUploadSubtabSelect();
-            if (subBox) subBox.classList.toggle('hidden', type !== 'sangeetpath' && !isCustom);
-            if (modeBox) modeBox.classList.toggle('hidden', type !== 'sangeetpath' && !isCustom);
-
-            if (type === 'shastrapath') {
-                if (fileBox) fileBox.classList.add('hidden');
-                if (ytBox) ytBox.classList.remove('hidden');
-                updateYouTubePreview();
-                clearPublicUploadFile();
-                return;
-            }
-            if ((type === 'sangeetpath' || isCustom) && uploadSourceMode === 'youtube') {
-                if (fileBox) fileBox.classList.add('hidden');
-                if (ytBox) ytBox.classList.remove('hidden');
-                updateYouTubePreview();
-                clearPublicUploadFile();
-                return;
-            }
-            if (ytBox) ytBox.classList.add('hidden');
-            if (fileBox) fileBox.classList.remove('hidden');
-            if (fileInput) {
-                if (type === 'image') fileInput.accept = 'image/*';
-                else if (type === 'utsav' || type === 'program') fileInput.accept = 'application/pdf,.pdf';
-                else if (type === 'videos') fileInput.accept = 'video/*';
-                else fileInput.accept = 'image/*,video/*,audio/*,application/pdf,.pdf';
-            }
+            const t = document.getElementById('up-type')?.value;
+            document.getElementById('up-file-box')?.classList.toggle('hidden', t === 'shastrapath' || uploadSourceMode === 'youtube');
+            document.getElementById('up-yt-box')?.classList.toggle('hidden', t !== 'shastrapath' && uploadSourceMode !== 'youtube');
+            document.getElementById('up-source-mode-box')?.classList.toggle('hidden', t !== 'sangeetpath');
         }
-
-        function handlePublicFileChange(event) {
-            const files = Array.from(event.target.files || []);
-            if (!files.length) return;
-            selectedUploadFiles = files;
-            selectedUploadFile = files[0];
-            const titleInput = document.getElementById('up-title');
-            if (titleInput && !titleInput.value.trim()) {
-                titleInput.value = files.length === 1 ? files[0].name.replace(/\.[^.]+$/, '') : `${files[0].name.replace(/\.[^.]+$/, '')} (+${files.length - 1})`;
-            }
-            const info = document.getElementById('up-file-info');
-            if (info) info.textContent = files.length === 1 ? `সিলেক্টেড: ${files[0].name}` : `সিলেক্টেড: ${files.length}টি ফাইল`;
-            if (!sb && files.length === 1) {
-                const reader = new FileReader();
-                reader.onload = () => { uploadedFileDataUrl = String(reader.result || ''); };
-                reader.readAsDataURL(files[0]);
-            }
-        }
-
-        function clearPublicUploadFile() {
-            selectedUploadFile = null;
-            selectedUploadFiles = [];
-            uploadedFileDataUrl = '';
-            const fileInput = document.getElementById('up-file');
-            if (fileInput) fileInput.value = '';
-            const info = document.getElementById('up-file-info');
-            if (info) info.textContent = 'ছবি বা ভিডিও ফাইল (max 1GB) একসাথে একাধিক আপলোড করুন।';
-        }
-
+        function handlePublicFileChange(e) { selectedUploadFiles = Array.from(e.target.files || []); document.getElementById('up-file-info').textContent = `${selectedUploadFiles.length}টি ফাইল সিলেক্টেড`; }
         async function submitPublicUpload(e) {
             e.preventDefault();
-            const form = e.target;
-            const submitBtn = form ? form.querySelector('button[type="submit"]') : null;
-            const originalBtnText = submitBtn ? submitBtn.textContent : 'জমা দিন / Submit for Approval';
-
-            const baseTitle = (document.getElementById('up-title')?.value || '').trim();
-            let type = document.getElementById('up-type')?.value || 'image';
-            if (type === 'utsav') type = 'program';
-            const festival = document.getElementById('up-festival')?.value || FESTIVALS[0];
-            const year = (document.getElementById('up-year')?.value || '').trim();
-            const eventDate = (document.getElementById('up-date')?.value || '').trim();
-
-            let subtab = '';
-            const customSub = (document.getElementById('up-custom-subtab')?.value || '').trim();
-            const pickedSub = (document.getElementById('up-subtab')?.value || '').trim();
-            if (type === 'sangeetpath' || String(type).startsWith('custom_')) {
-                subtab = customSub || pickedSub || '';
-                if (customSub) {
-                    if (type === 'sangeetpath') addSangeetSubTab(customSub);
-                    else {
-                        const m = menuConfig.find(x => x.id === type);
-                        if (m) {
-                            if (!Array.isArray(m.submenus)) m.submenus = [];
-                            if (!m.submenus.includes(customSub)) { m.submenus.push(customSub); saveMenuConfig(); }
-                        }
-                    }
-                }
+            const title = document.getElementById('up-title').value.trim();
+            const type = document.getElementById('up-type').value;
+            const festival = document.getElementById('up-festival').value;
+            if (!sb) { showToast('Supabase সংযুক্ত নয়', 'error'); return; }
+            let url = '';
+            if (type === 'shastrapath' || uploadSourceMode === 'youtube') {
+                url = document.getElementById('up-youtube-url').value.trim();
+            } else if (selectedUploadFiles[0]) {
+                const file = selectedUploadFiles[0];
+                const path = `uploads/${type}/${Date.now()}_${file.name}`;
+                const { error } = await sb.storage.from(STORAGE_BUCKET).upload(path, file);
+                if (error) { showToast(error.message, 'error'); return; }
+                url = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
             }
-
-            if (!baseTitle) { showToast('শিরোনাম দিন', 'error'); return; }
-            if (submitBtn) { submitBtn.disabled = true; submitBtn.textContent = 'আপলোড হচ্ছে...'; }
-
-            try {
-                const useYouTube = type === 'shastrapath' || ((type === 'sangeetpath' || String(type).startsWith('custom_')) && uploadSourceMode === 'youtube');
-                if (useYouTube) {
-                    const ytUrl = (document.getElementById('up-youtube-url')?.value || '').trim();
-                    const ytId = extractYouTubeId(ytUrl);
-                    if (!ytId) { showToast('বৈধ YouTube লিংক দিন', 'error'); return; }
-                    const watchUrl = `https://www.youtube.com/watch?v=${ytId}`;
-                    if (!sb) {
-                        const localId = 'local_yt_' + Date.now();
-                        markOwnedMedia(localId);
-                        mediaItems.unshift({ id: localId, title: baseTitle, type, subtab: subtab || null, festival, year, event_date: eventDate, url: watchUrl, status: 'pending' });
-                    } else {
-                        const { error: insErr } = await sb.from('media_items').insert({ title: baseTitle, type, festival, year: year || null, event_date: eventDate || null, url: watchUrl, status: 'pending' });
-                        if (insErr) { showToast(`DB Error: ${insErr.message}`, 'error'); return; }
-                        await loadSupabaseData();
-                    }
-                } else {
-                    const filesToUpload = selectedUploadFiles.length ? selectedUploadFiles : (selectedUploadFile ? [selectedUploadFile] : []);
-                    if (!filesToUpload.length) { showToast('ডিভাইস থেকে ফাইল নির্বাচন করুন', 'error'); return; }
-                    if (!sb) {
-                        const fallbackUrl = uploadedFileDataUrl || 'https://placehold.co/800x520/121826/E2BA5A?text=Satyadharma+Upload';
-                        filesToUpload.forEach((file, i) => {
-                            const localId = 'local_' + Date.now() + '_' + i;
-                            markOwnedMedia(localId);
-                            const itemTitle = filesToUpload.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle;
-                            mediaItems.unshift({ id: localId, title: itemTitle, type, subtab: subtab || null, festival, year, event_date: eventDate, url: fallbackUrl, status: 'pending' });
-                        });
-                    } else {
-                        for (let i = 0; i < filesToUpload.length; i++) {
-                            const file = filesToUpload[i];
-                            const safeName = `${Date.now()}_${i}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-                            const storagePath = `uploads/${type}/${safeName}`;
-                            const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(storagePath, file, { upsert: false, contentType: file.type || undefined });
-                            if (upErr) { showToast(`Storage Error: ${upErr.message}`, 'error'); return; }
-                            const { data: pubData } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
-                            const itemTitle = filesToUpload.length > 1 ? `${baseTitle} (${i + 1})` : baseTitle;
-                            const { error: insErr } = await sb.from('media_items').insert({ title: itemTitle, type, festival, year: year || null, event_date: eventDate || null, url: pubData.publicUrl, status: 'pending' });
-                            if (insErr) { showToast(`DB Error: ${insErr.message}`, 'error'); return; }
-                        }
-                        await loadSupabaseData();
-                    }
-                }
-                form.reset();
-                clearPublicUploadFile();
-                closeModal('upload-modal');
-                renderAllSections();
-                if (isAdminAuthenticated) syncAdminUI();
-                showToast('ফাইল Pending-এ জমা হয়েছে!');
-            } catch (err) {
-                showToast(`আপলোড ব্যর্থ: ${err?.message || 'Unknown error'}`, 'error');
-            } finally {
-                if (submitBtn) { submitBtn.disabled = false; submitBtn.textContent = originalBtnText; }
-            }
+            const { error } = await sb.from('media_items').insert({ title, type, festival, url, status: 'pending' });
+            if (error) { showToast(error.message, 'error'); return; }
+            closeModal('upload-modal'); showToast('Pending-এ জমা হয়েছে!'); await loadSupabaseData();
         }
-
-        function loadSavedBrandLogo() {
-            try {
-                const saved = localStorage.getItem(LOGO_STORAGE_KEY);
-                if (saved) applyBrandLogo(saved);
-            } catch (_) {}
-        }
-
-        async function applyLogoUrl() {
-            const url = (document.getElementById('logo-url-input')?.value || '').trim();
-            if (!url) { showToast('লোগো URL দিন', 'error'); return; }
-            try { localStorage.setItem(LOGO_STORAGE_KEY, url); } catch (_) {}
-            applyBrandLogo(url);
-            if (sb) await sb.from('site_settings').upsert({ key: 'brand_logo', value: url }, { onConflict: 'key' });
-            showToast('লোগো আপডেট হয়েছে!');
-        }
-
-        async function handleLogoFileUpload(event) {
-            const file = event.target.files?.[0];
-            if (!file) return;
-            if (file.size > 2 * 1024 * 1024) { showToast('লোগো ২ MB এর ছোট হতে হবে', 'error'); return; }
-            if (sb) {
-                const safeName = `brand_logo_${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-                const path = `branding/${safeName}`;
-                const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, file, { upsert: true });
-                if (upErr) { showToast('Logo Upload Error: ' + upErr.message, 'error'); return; }
-                const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-                applyBrandLogo(pub.publicUrl);
-                await sb.from('site_settings').upsert({ key: 'brand_logo', value: pub.publicUrl }, { onConflict: 'key' });
-                showToast('লোগো সেট হয়েছে!');
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = () => { applyBrandLogo(String(reader.result || '')); showToast('লোগো সেট হয়েছে!'); };
-            reader.readAsDataURL(file);
-        }
-
-        async function resetBrandLogo() {
-            try { localStorage.removeItem(LOGO_STORAGE_KEY); } catch (_) {}
-            applyBrandLogo('');
-            if (sb) await sb.from('site_settings').delete().eq('key', 'brand_logo');
-            showToast('ডিফল্ট লোগো রিসেট হয়েছে');
-        }
-
-        function applyBrandLogo(url) {
-            const box = document.getElementById('brand-logo-box');
-            if (!box) return;
-            const cleanUrl = String(url || '').trim();
-            if (!cleanUrl) { box.innerHTML = DEFAULT_LOGO_SVG; return; }
-            box.innerHTML = `<img src="${cleanUrl}" alt="Satyadharma Logo" class="w-full h-full object-contain rounded-xl" onerror="this.parentElement.innerHTML = DEFAULT_LOGO_SVG;">`;
-        }
-
-        function formatMediaMeta(item) {
-            if (!item) return '';
-            const parts = [item.festival];
-            if (item.subtab) parts.push(item.subtab);
-            if (item.year) parts.push(item.year);
-            if (item.event_date) parts.push(item.event_date);
-            return parts.filter(Boolean).join(' • ');
-        }
-
-        function updatePendingBadge() {
-            const badge = document.getElementById('pending-badge');
-            if (!badge) return;
-            const count = mediaItems.filter(m => m.status === 'pending').length;
-            badge.textContent = String(count);
-            badge.classList.toggle('hidden', count === 0);
-        }
-
-        function renderUpcoming() {
-            const titleEl = document.getElementById('upcoming-title');
-            const descEl = document.getElementById('upcoming-desc');
-            const dateEl = document.getElementById('upcoming-date');
-            const venueEl = document.getElementById('upcoming-venue');
-            const imgEl = document.getElementById('upcoming-img');
-            if (titleEl) titleEl.textContent = upcomingUtsab.title || '';
-            if (descEl) descEl.textContent = upcomingUtsab.desc || '';
-            if (dateEl) dateEl.textContent = upcomingUtsab.date || '';
-            if (venueEl) venueEl.textContent = upcomingUtsab.venue || '';
-            if (imgEl && upcomingUtsab.img) imgEl.src = upcomingUtsab.img;
-        }
-
-        function getFilteredMedia(type = null, festival = null) {
-            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-            const fCat = (document.getElementById('filter-category')?.value || '').trim();
-            const fFest = (document.getElementById('filter-festival')?.value || '').trim();
-            const fYear = (document.getElementById('filter-year')?.value || '').trim();
-
-            const wantedType = type ? normalizeMediaType(type) : (fCat ? normalizeMediaType(fCat === 'utsav' ? 'program' : fCat) : null);
-            const wantedFestival = festival ? String(festival).trim() : (fFest || null);
-
-            return mediaItems.filter(m => {
-                if (!m) return false;
-                if (normalizeMediaStatus(m.status) !== 'approved') return false;
-                const itemType = normalizeMediaType(m.type || m.media_type);
-                if (wantedType && itemType !== wantedType) return false;
-                const itemFestival = String(m.festival || '').trim();
-                if (wantedFestival && itemFestival !== wantedFestival) return false;
-                if (fYear && String(m.year || '').trim() !== fYear) return false;
-                if (q) {
-                    const hay = `${m.title || ''} ${itemFestival} ${m.subtab || ''} ${m.year || ''} ${m.event_date || ''} ${itemType}`.toLowerCase();
-                    if (!hay.includes(q)) return false;
-                }
-                return true;
-            });
-        }
-
-        function renderUtsavGrid() {
-            const grid = document.getElementById('utsav-grid');
-            if (!grid) return;
-            const q = (document.getElementById('search-input')?.value || '').trim();
-            const fFest = (document.getElementById('filter-festival')?.value || '').trim();
-            const items = getFilteredMedia('program', (q || fFest) ? null : selectedFestival);
-            grid.innerHTML = items.length
-                ? items.map(item => `
-                    <article class="media-card glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
-                        <div class="space-y-2">
-                            <div class="w-12 h-12 rounded-2xl bg-gold-500/15 border border-gold-400/40 flex items-center justify-center text-gold-300 text-xl">
-                                <i class="fa-solid fa-file-pdf"></i>
-                            </div>
-                            <span class="block text-[11px] font-semibold text-gold-400">${formatMediaMeta(item)}</span>
-                            <h3 class="font-bold text-white text-base">${item.title}</h3>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <a href="${item.url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/35 text-gold-200 text-xs font-semibold flex items-center gap-1.5">
-                                <i class="fa-regular fa-eye"></i><span>View PDF</span>
-                            </a>
-                            <button onclick="downloadMedia('${item.id}')" class="flex-1 btn-gold py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i class="fa-solid fa-download"></i><span>Download</span>
-                            </button>
-                            ${canManageMedia(item) ? `
-                                <button onclick="openEditMediaModal('${item.id}')" class="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-200 text-xs cursor-pointer"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteMediaItem('${item.id}')" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>
-                            ` : ''}
-                        </div>
-                    </article>
-                `).join('')
-                : '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">এই ফিল্টারে কোনো PDF অনুষ্ঠান সূচি পাওয়া যায়নি।</div>';
-        }
-
-        function renderCustomSection() {
-            const m = menuConfig.find(x => x.id === currentTab);
-            if (!m) return;
-            const titleEl = document.getElementById('custom-section-title');
-            if (titleEl) titleEl.textContent = m.label;
-
-            const subs = ['সব / All', ...(Array.isArray(m.submenus) ? m.submenus : [])];
-            const subWrap = document.getElementById('custom-section-subtabs');
-            if (subWrap) {
-                subWrap.innerHTML = subs.map(s => {
-                    const active = s === selectedCustomSubTab;
-                    return `<button type="button" onclick="selectedCustomSubTab='${String(s).replace(/'/g, "\\'")}'; renderCustomSection();" class="px-3.5 py-2 rounded-xl text-xs font-bold border transition cursor-pointer ${active ? 'bg-gold-500/20 border-gold-400 text-gold-200' : 'bg-surface border-gold-400/20 text-slate-300 hover:border-gold-400/50'}">${s}</button>`;
-                }).join('');
-            }
-
-            const grid = document.getElementById('custom-section-grid');
-            if (!grid) return;
-            const items = getFilteredMedia(currentTab).filter(item => {
-                if (selectedCustomSubTab === 'সব / All') return true;
-                return (item.subtab || '') === selectedCustomSubTab;
-            });
-            grid.innerHTML = items.length
-                ? items.map(mediaCardHTML).join('')
-                : '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">এই মেনু/সাব-মেনুতে এখনো কোনো ফাইল নেই।</div>';
-        }
-
-        function renderAllSections() {
-            syncYearFilterOptions();
-            const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
-
-            const homeGrid = document.getElementById('home-grid');
-            if (homeGrid) {
-                const items = getFilteredMedia();
-                homeGrid.innerHTML = items.length
-                    ? items.map(mediaCardHTML).join('')
-                    : '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">কোনো অনুমোদিত ফাইল পাওয়া যায়নি।</div>';
-            }
-
-            renderUtsavGrid();
-
-            const imgGrid = document.getElementById('image-grid');
-            if (imgGrid) {
-                let imgs = getFilteredMedia('image');
-                if (!imgs.length && !q) imgs = FALLBACK_MEDIA_ITEMS.filter(m => normalizeMediaType(m.type) === 'image');
-                imgGrid.innerHTML = imgs.length ? imgs.map(mediaCardHTML).join('') : '<p class="text-slate-400 text-sm">কোনো ছবি নেই।</p>';
-            }
-
-            const vidGrid = document.getElementById('videos-grid');
-            if (vidGrid) {
-                const vids = getFilteredMedia('videos');
-                vidGrid.innerHTML = vids.length ? vids.map(mediaCardHTML).join('') : '<p class="text-slate-400 text-sm">কোনো ভিডিও নেই।</p>';
-            }
-
-            const shastraGrid = document.getElementById('shastrapath-grid');
-            if (shastraGrid) {
-                const items = getFilteredMedia('shastrapath');
-                shastraGrid.innerHTML = items.length
-                    ? items.map(item => {
-                        const ytId = extractYouTubeId(item.url);
-                        const embedHtml = ytId
-                            ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" title="${item.title}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
-                            : `<div class="w-full h-full flex items-center justify-center text-slate-400 text-sm">Invalid YouTube URL</div>`;
-                        return `
-                            <article class="glass-card rounded-2xl overflow-hidden flex flex-col">
-                                <div class="aspect-video bg-obsidian">${embedHtml}</div>
-                                <div class="p-4 flex items-center justify-between gap-3">
-                                    <div>
-                                        <span class="text-[11px] font-semibold text-gold-400">${formatMediaMeta(item)}</span>
-                                        <h3 class="font-bold text-white text-base mt-0.5">${item.title}</h3>
-                                    </div>
-                                    <button onclick="shareMedia('${item.id}')" class="px-3.5 py-2 rounded-xl bg-obsidian hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 text-xs cursor-pointer"><i class="fa-solid fa-share-nodes"></i></button>
-                                </div>
-                            </article>
-                        `;
-                    }).join('')
-                    : '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">কোনো অনুমোদিত শাস্ত্রপাঠ নেই।</div>';
-            }
-
-            const sangeetGrid = document.getElementById('sangeetpath-grid');
-            if (sangeetGrid) {
-                const items = getFilteredMedia('sangeetpath').filter(m => selectedSangeetSubTab === 'সব / All' || (m.subtab || '') === selectedSangeetSubTab);
-                sangeetGrid.innerHTML = items.length
-                    ? items.map(item => {
-                        const ytId = extractYouTubeId(item.url);
-                        const previewHtml = ytId
-                            ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" title="${item.title}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
-                            : `<img src="${item.url}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/800x520/121826/E2BA5A?text=Sangeet+Path'">`;
-                        return `
-                            <article class="media-card glass-card rounded-2xl overflow-hidden flex flex-col">
-                                <div class="aspect-video bg-obsidian">${previewHtml}</div>
-                                <div class="p-4 flex items-center justify-between gap-3">
-                                    <div>
-                                        <span class="text-[11px] font-semibold text-gold-400">${formatMediaMeta(item)}</span>
-                                        <h3 class="font-bold text-white text-base mt-0.5">${item.title}</h3>
-                                    </div>
-                                    <button onclick="shareMedia('${item.id}')" class="px-3 py-2 rounded-xl bg-obsidian border border-gold-400/35 text-gold-300 text-xs cursor-pointer"><i class="fa-solid fa-share-nodes"></i></button>
-                                </div>
-                            </article>
-                        `;
-                    }).join('')
-                    : '<div class="col-span-full glass-card rounded-2xl p-8 text-center text-slate-400 text-sm">এই সাব-ট্যাবে কোনো অনুমোদিত সঙ্গীত/পাঠ নেই।</div>';
-            }
-
-            if (String(currentTab).startsWith('custom_')) renderCustomSection();
-            updatePendingBadge();
-        }
-
-        function openAdminModal() {
-            const modal = document.getElementById('admin-modal');
-            if (!modal) return;
-            modal.classList.replace('hidden', 'flex');
-            syncAdminUI();
-        }
-
-        function togglePinVisibility() {
-            const inp = document.getElementById('admin-pin-input');
-            const icon = document.getElementById('pin-eye-icon');
-            if (!inp) return;
-            const isPwd = inp.type === 'password';
-            inp.type = isPwd ? 'text' : 'password';
-            if (icon) icon.className = isPwd ? 'fa-regular fa-eye-slash' : 'fa-regular fa-eye';
-        }
-
+        function openAdminModal() { document.getElementById('admin-modal').classList.replace('hidden', 'flex'); syncAdminUI(); }
         async function verifyAdminPin() {
-            const email = (document.getElementById('admin-email-input')?.value || '').trim();
-            const password = document.getElementById('admin-pin-input')?.value || '';
-            const errEl = document.getElementById('admin-login-error');
-            if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
-            if (!sb) { isAdminAuthenticated = true; syncAdminUI(); return; }
+            const email = document.getElementById('admin-email-input').value.trim();
+            const password = document.getElementById('admin-pin-input').value;
             const { error } = await sb.auth.signInWithPassword({ email, password });
-            if (error) {
-                if (errEl) { errEl.textContent = error.message; errEl.classList.remove('hidden'); }
-                showToast('লগইন ব্যর্থ: ' + error.message, 'error');
-                return;
-            }
-            isAdminAuthenticated = true;
-            await loadSupabaseData();
-            syncAdminUI();
-            showToast('অ্যাডমিন লগইন সফল!');
+            if (error) { document.getElementById('admin-login-error').textContent = error.message; document.getElementById('admin-login-error').classList.remove('hidden'); return; }
+            isAdminAuthenticated = true; syncAdminUI(); await loadSupabaseData();
         }
-
-        async function logoutAdmin() {
-            if (sb) await sb.auth.signOut();
-            isAdminAuthenticated = false;
-            syncAdminUI();
-            showToast('লগআউট সম্পন্ন');
-        }
-
-        async function refreshAdminPending() {
-            await loadSupabaseData();
-            syncAdminUI();
-            showToast('Pending তালিকা রিফ্রেশ হয়েছে');
-        }
-
-        async function approveMedia(id) {
-            if (!isAdminAuthenticated) return;
-            if (sb && isUuid(id)) {
-                const { error } = await sb.from('media_items').update({ status: 'approved' }).eq('id', id);
-                if (error) { showToast('Approve Error: ' + error.message, 'error'); return; }
-                await loadSupabaseData();
-            } else {
-                const item = mediaItems.find(m => String(m.id) === String(id));
-                if (item) item.status = 'approved';
-            }
-            renderSlider();
-            renderAllSections();
-            syncAdminUI();
-            showToast('অনুমোদিত হয়েছে!');
-        }
-
-        async function rejectMedia(id) {
-            if (!isAdminAuthenticated) return;
-            if (sb && isUuid(id)) {
-                const { error } = await sb.from('media_items').delete().eq('id', id);
-                if (error) { showToast('Reject Error: ' + error.message, 'error'); return; }
-                await loadSupabaseData();
-            } else {
-                mediaItems = mediaItems.filter(m => String(m.id) !== String(id));
-            }
-            renderAllSections();
-            syncAdminUI();
-            showToast('বাতিল করা হয়েছে');
-        }
-
+        async function logoutAdmin() { await sb.auth.signOut(); isAdminAuthenticated = false; syncAdminUI(); }
         function syncAdminUI() {
             document.getElementById('admin-login').classList.toggle('hidden', isAdminAuthenticated);
             document.getElementById('admin-dashboard').classList.toggle('hidden', !isAdminAuthenticated);
             document.getElementById('logout-btn').classList.toggle('hidden', !isAdminAuthenticated);
-            renderSangeetSubTabs();
             if (!isAdminAuthenticated) return;
-
+            const pending = mediaItems.filter(m => m.status === 'pending');
+            document.getElementById('admin-pending-count').textContent = `(${pending.length})`;
+            document.getElementById('pending-list').innerHTML = pending.map(p => `<div class="p-3 rounded-xl bg-obsidian flex justify-between items-center"><span class="text-xs font-bold">${p.title}</span><div class="flex gap-2"><button onclick="approveMedia('${p.id}')" class="px-2.5 py-1 rounded bg-emerald-500/20 text-emerald-200 text-xs cursor-pointer">Approve</button><button onclick="rejectMedia('${p.id}')" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-200 text-xs cursor-pointer">Reject</button></div></div>`).join('');
+            document.getElementById('adsense-enabled-input').checked = adsenseConfig.enabled;
+            document.getElementById('adsense-client-input').value = adsenseConfig.clientId;
+            document.getElementById('adsense-slot-input').value = adsenseConfig.slotId;
             renderAdminMenuManager();
-
-            document.getElementById('inv-title').value = upcomingUtsab.title;
-            document.getElementById('inv-date').value = upcomingUtsab.date;
-            document.getElementById('inv-venue').value = upcomingUtsab.venue;
-            document.getElementById('inv-img').value = upcomingUtsab.img;
-            document.getElementById('inv-desc').value = upcomingUtsab.desc;
-
-            const adsEnabled = document.getElementById('adsense-enabled-input');
-            const adsClient = document.getElementById('adsense-client-input');
-            const adsSlot = document.getElementById('adsense-slot-input');
-            if (adsEnabled) adsEnabled.checked = Boolean(adsenseConfig.enabled);
-            if (adsClient) adsClient.value = adsenseConfig.clientId || '';
-            if (adsSlot) adsSlot.value = adsenseConfig.slotId || '';
-
-            const pending = mediaItems.filter(m => String(m.status || '').toLowerCase() === 'pending');
-            const countEl = document.getElementById('admin-pending-count');
-            if (countEl) countEl.textContent = `(${pending.length})`;
-
-            const listEl = document.getElementById('pending-list');
-            if (listEl) {
-                listEl.innerHTML = pending.length
-                    ? pending.map(item => `
-                        <div class="p-3 rounded-xl bg-obsidian/85 border border-gold-400/20 flex items-center justify-between gap-3">
-                            <div class="min-w-0">
-                                <p class="text-xs sm:text-sm font-bold text-white truncate">${item.title}</p>
-                                <p class="text-[11px] text-gold-400 truncate">${item.type} • ${formatMediaMeta(item)}</p>
-                            </div>
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" onclick="approveMedia('${item.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">Approve</button>
-                                <button type="button" onclick="rejectMedia('${item.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">Reject</button>
-                            </div>
-                        </div>
-                    `).join('')
-                    : '<p class="text-xs text-slate-400 py-2">কোনো অপেক্ষমান ফাইল নেই।</p>';
-            }
         }
-
-        async function loadSupabaseData() {
-            if (!sb) {
-                if (!mediaItems.length) mediaItems = [...FALLBACK_MEDIA_ITEMS];
-                renderUpcoming();
-                renderSlider();
-                renderAllSections();
-                return;
-            }
-            try {
-                const { data: sessionData } = await sb.auth.getSession();
-                isAdminAuthenticated = Boolean(sessionData?.session);
-
-                const { data: mediaRows, error: mediaErr } = await sb
-                    .from('media_items')
-                    .select('*')
-                    .order('created_at', { ascending: false });
-
-                if (!mediaErr && Array.isArray(mediaRows)) {
-                    mediaItems = mediaRows.map(r => ({
-                        ...r,
-                        type: normalizeMediaType(r.type),
-                        status: normalizeMediaStatus(r.status)
-                    }));
-                } else if (!mediaItems.length) {
-                    mediaItems = [...FALLBACK_MEDIA_ITEMS];
-                }
-
-                const { data: upcomingRows } = await sb.from('upcoming_utsab').select('*').eq('id', 1).maybeSingle();
-                if (upcomingRows) {
-                    upcomingUtsab = {
-                        title: upcomingRows.title || upcomingUtsab.title,
-                        date: upcomingRows.date || upcomingUtsab.date,
-                        venue: upcomingRows.venue || upcomingUtsab.venue,
-                        desc: upcomingRows.description || upcomingUtsab.desc,
-                        img: upcomingRows.image_url || upcomingUtsab.img
-                    };
-                }
-
-                const { data: settings } = await sb.from('site_settings').select('key,value');
-                if (Array.isArray(settings)) {
-                    const logoRow = settings.find(s => s.key === 'brand_logo');
-                    if (logoRow?.value) {
-                        applyBrandLogo(logoRow.value);
-                        try { localStorage.setItem(LOGO_STORAGE_KEY, logoRow.value); } catch (_) {}
-                    }
-                    const visitorsRow = settings.find(s => s.key === 'total_visitors');
-                    if (visitorsRow?.value) {
-                        const rv = parseInt(visitorsRow.value, 10) || 0;
-                        if (rv > totalVisitors) {
-                            totalVisitors = rv;
-                            try { localStorage.setItem(VISITOR_COUNT_KEY, String(totalVisitors)); } catch (_) {}
-                            renderVisitorCount();
-                        }
-                    }
-                    const viewsRow = settings.find(s => s.key === 'media_views');
-                    if (viewsRow?.value) {
-                        try {
-                            const parsedViews = JSON.parse(viewsRow.value);
-                            if (parsedViews && typeof parsedViews === 'object') {
-                                mediaViewCounts = { ...parsedViews, ...mediaViewCounts };
-                                localStorage.setItem(MEDIA_VIEWS_KEY, JSON.stringify(mediaViewCounts));
-                            }
-                        } catch (_) {}
-                    }
-                    const menuRow = settings.find(s => s.key === 'menu_config');
-                    if (menuRow?.value) {
-                        try {
-                            const parsed = JSON.parse(menuRow.value);
-                            if (Array.isArray(parsed) && parsed.length) {
-                                menuConfig = parsed;
-                                localStorage.setItem(CUSTOM_MENUS_KEY, menuRow.value);
-                                renderAllMenuUI();
-                            }
-                        } catch (_) {}
-                    }
-                    const adsRow = settings.find(s => s.key === 'adsense_config');
-                    if (adsRow?.value) {
-                        try {
-                            const parsedAds = JSON.parse(adsRow.value);
-                            if (parsedAds && typeof parsedAds === 'object') {
-                                adsenseConfig = {
-                                    enabled: Boolean(parsedAds.enabled),
-                                    clientId: String(parsedAds.clientId || '').trim(),
-                                    slotId: String(parsedAds.slotId || '').trim()
-                                };
-                                localStorage.setItem(ADSENSE_KEY, adsRow.value);
-                                renderAdSenseSlot();
-                            }
-                        } catch (_) {}
-                    }
-                }
-
-                renderUpcoming();
-                renderSlider();
-                renderAllSections();
-                if (isAdminAuthenticated) syncAdminUI();
-            } catch (_) {
-                if (!mediaItems.length) mediaItems = [...FALLBACK_MEDIA_ITEMS];
-                renderUpcoming();
-                renderSlider();
-                renderAllSections();
-            }
+        function renderAdminMenuManager() {
+            document.getElementById('admin-menu-manager-list').innerHTML = menuConfig.map(m => `<div class="p-2.5 rounded-xl bg-obsidian flex justify-between items-center text-xs"><span>${m.label}</span>${!m.builtin ? `<button onclick="adminDeleteMenu('${m.id}')" class="text-rose-400 cursor-pointer">মুছুন</button>` : ''}</div>`).join('');
         }
-
-        function shareInvitationLetter() {
-            if (navigator.share) navigator.share({ title: upcomingUtsab.title, url: upcomingUtsab.img }).catch(() => copyFallback(upcomingUtsab.img));
-            else copyFallback(upcomingUtsab.img);
+        function adminAddMenu() {
+            const label = document.getElementById('admin-new-menu-label').value.trim();
+            if (!label) return;
+            menuConfig.push({ id: 'custom_' + Date.now(), label, icon: 'fa-folder', builtin: false, submenus: [] });
+            document.getElementById('admin-new-menu-label').value = '';
+            renderAllMenuUI(); renderAdminMenuManager();
         }
-
-        function getSliderItems() {
-            const approved = mediaItems.filter(m => {
-                const t = normalizeMediaType(m.type);
-                return normalizeMediaStatus(m.status) === 'approved' && t !== 'music' && t !== 'shastrapath' && t !== 'program';
-            });
-            return approved.length ? approved : FALLBACK_MEDIA_ITEMS;
+        function adminDeleteMenu(id) { menuConfig = menuConfig.filter(m => m.id !== id); renderAllMenuUI(); renderAdminMenuManager(); }
+        async function approveMedia(id) { await sb.from('media_items').update({ status: 'approved' }).eq('id', id); await loadSupabaseData(); syncAdminUI(); }
+        async function rejectMedia(id) { await sb.from('media_items').delete().eq('id', id); await loadSupabaseData(); syncAdminUI(); }
+        async function saveAdSenseSettings(e) {
+            e.preventDefault();
+            adsenseConfig = { enabled: document.getElementById('adsense-enabled-input').checked, clientId: document.getElementById('adsense-client-input').value.trim(), slotId: document.getElementById('adsense-slot-input').value.trim() };
+            renderAdSenseSlot(); showToast('AdSense সংরক্ষিত!');
         }
-
-        function renderSlider() {
-            const slider = document.getElementById('recent-slider');
-            if (!slider) return;
-            const items = getSliderItems();
-            if (!items.length) return;
-            slideIndex = ((slideIndex % items.length) + items.length) % items.length;
-            const item = items[slideIndex];
-            const ytId = extractYouTubeId(item.url);
-            const imgSrc = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : item.url;
-            slider.innerHTML = `
-                <img src="${imgSrc}" alt="${item.title}" class="w-full h-full object-cover" onerror="this.src='https://placehold.co/900x500/121826/E2BA5A?text=Satyadharma+Archive'">
-                <div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 via-obsidian/20 to-transparent flex items-end p-5 sm:p-8">
-                    <div class="space-y-1">
-                        <span class="text-xs font-semibold text-gold-300">${formatMediaMeta(item)} • ${item.type}</span>
-                        <h3 class="text-xl sm:text-3xl font-bold text-white">${item.title}</h3>
-                    </div>
-                </div>
-            `;
+        function renderAdSenseSlot() {
+            const sec = document.getElementById('adsense-slot-section'), box = document.getElementById('adsense-slot-box');
+            if (!adsenseConfig.enabled || !adsenseConfig.clientId || !adsenseConfig.slotId) { sec.classList.add('hidden'); return; }
+            box.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%;" data-ad-client="${adsenseConfig.clientId}" data-ad-slot="${adsenseConfig.slotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+            sec.classList.remove('hidden');
+            try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
         }
-
-        function prevSlide() { slideIndex--; renderSlider(); }
-        function nextSlide() { slideIndex++; renderSlider(); }
-
+        function openInvitationViewer() { document.getElementById('inv-viewer-img').src = upcomingUtsab.img; document.getElementById('inv-viewer-modal').classList.replace('hidden', 'flex'); }
+        function downloadInvitationLetter() { const a = document.createElement('a'); a.href = upcomingUtsab.img; a.download = 'invitation'; a.target = '_blank'; a.click(); }
+        function shareInvitationLetter() { navigator.share?.({ title: upcomingUtsab.title, url: upcomingUtsab.img }); }
+        function openImageZoom(title, url, id) {
+            mediaViewCounts[id] = (mediaViewCounts[id] || 0) + 1;
+            document.getElementById('zoom-img-title').textContent = title;
+            document.getElementById('zoom-img-views').textContent = mediaViewCounts[id];
+            document.getElementById('zoom-img-el').src = url;
+            document.getElementById('image-zoom-modal').classList.replace('hidden', 'flex');
+            renderAllSections();
+        }
         function mediaCardHTML(item) {
             const ytId = extractYouTubeId(item.url);
-            const manageable = canManageMedia(item);
-            const safeTitle = String(item.title || '').replace(/'/g, "\\'");
-            const safeUrl = String(item.url || '').replace(/'/g, "\\'");
-            const isPdf = normalizeMediaType(item.type) === 'program' || /\.pdf(\?|$)/i.test(String(item.url || ''));
-            const mediaPreview = ytId
-                ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" title="${item.title}" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`
-                : isPdf
-                    ? `<div class="w-full h-full flex flex-col items-center justify-center bg-midnight text-gold-300 gap-2"><i class="fa-solid fa-file-pdf text-4xl"></i><span class="text-xs">PDF Document</span></div>`
-                    : normalizeMediaType(item.type) === 'videos'
-                        ? `<div class="w-full h-full flex flex-col items-center justify-center bg-midnight text-gold-300 gap-2"><i class="fa-solid fa-circle-play text-4xl"></i><span class="text-xs">Video Archive</span></div>`
-                        : `<img onclick="openImageZoom('${safeTitle}', '${safeUrl}', '${String(item.id).replace(/'/g, "\\'")}')" src="${item.url}" alt="${item.title}" class="media-thumb w-full h-full object-cover cursor-zoom-in" onerror="this.src='https://placehold.co/800x520/121826/E2BA5A?text=Satyadharma'">`;
-            const viewCount = getMediaViewCount(item.id);
-
-            return `
-                <article class="media-card glass-card rounded-2xl overflow-hidden flex flex-col">
-                    <div class="relative aspect-[16/10] overflow-hidden bg-obsidian">${mediaPreview}</div>
-                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-                        <div>
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-semibold text-gold-400 truncate">${formatMediaMeta(item)}</span>
-                                <span class="text-[11px] text-slate-400 shrink-0 flex items-center gap-1" title="দেখা হয়েছে / Views"><i class="fa-regular fa-eye text-gold-400/80"></i>${viewCount}</span>
-                            </div>
-                            <h3 class="font-bold text-white text-base mt-0.5">${item.title}</h3>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <button onclick="downloadMedia('${item.id}')" class="flex-1 btn-gold py-2 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer">
-                                <i class="fa-solid fa-download"></i><span>Download</span>
-                            </button>
-                            ${manageable ? `
-                                <button onclick="openEditMediaModal('${item.id}')" class="px-3 py-2 rounded-xl bg-sky-500/15 border border-sky-400/40 text-sky-200 text-xs cursor-pointer"><i class="fa-solid fa-pen"></i></button>
-                                <button onclick="deleteMediaItem('${item.id}')" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/40 text-rose-200 text-xs cursor-pointer"><i class="fa-solid fa-trash"></i></button>
-                            ` : ''}
-                            <button onclick="shareMedia('${item.id}')" class="px-3 py-2 rounded-xl bg-obsidian border border-gold-400/35 text-gold-300 text-xs cursor-pointer"><i class="fa-solid fa-share-nodes"></i></button>
-                        </div>
-                    </div>
-                </article>
-            `;
+            const views = mediaViewCounts[item.id] || 0;
+            const preview = ytId
+                ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
+                : `<img onclick="openImageZoom('${item.title.replace(/'/g, "\\'")}','${item.url}','${item.id}')" src="${item.url}" class="media-thumb w-full h-full object-cover cursor-zoom-in">`;
+            return `<article class="media-card glass-card rounded-2xl overflow-hidden flex flex-col"><div class="aspect-[16/10] bg-obsidian">${preview}</div><div class="p-4 flex justify-between items-center gap-2"><div><span class="text-[11px] text-gold-400">${item.festival || ''}</span><h3 class="font-bold text-white text-sm">${item.title}</h3></div><span class="text-xs text-slate-400"><i class="fa-regular fa-eye"></i> ${views}</span></div></article>`;
         }
-
-        async function triggerDirectDownload(title, url) {
-            if (!url) return;
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = String(title || 'satyadharma-file').slice(0, 60);
-            a.target = '_blank';
-            a.rel = 'noopener noreferrer';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            showToast('ডাউনলোড শুরু হয়েছে!');
+        function renderSlider() {
+            const el = document.getElementById('recent-slider');
+            const items = mediaItems.filter(m => m.status === 'approved');
+            if (!el || !items.length) return;
+            const item = items[slideIndex % items.length];
+            const ytId = extractYouTubeId(item.url);
+            const img = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : item.url;
+            el.innerHTML = `<img src="${img}" class="w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 to-transparent flex items-end p-6"><h3 class="text-2xl font-bold text-white">${item.title}</h3></div>`;
         }
-
-        function downloadMedia(id) {
-            const item = mediaItems.find(m => String(m.id) === String(id));
-            if (item) triggerDirectDownload(item.title, item.url);
+        function prevSlide() { slideIndex = Math.max(0, slideIndex - 1); renderSlider(); }
+        function nextSlide() { slideIndex++; renderSlider(); }
+        function renderAllSections() {
+            const q = (document.getElementById('search-input')?.value || '').toLowerCase();
+            const cat = document.getElementById('filter-category')?.value || '';
+            const fest = document.getElementById('filter-festival')?.value || '';
+            const approved = mediaItems.filter(m => m.status === 'approved' && (!cat || m.type === cat) && (!fest || m.festival === fest) && (!q || (m.title || '').toLowerCase().includes(q)));
+            document.getElementById('home-grid').innerHTML = approved.map(mediaCardHTML).join('') || '<p class="text-slate-400 text-sm">কোনো ফাইল নেই।</p>';
+            document.getElementById('image-grid').innerHTML = approved.filter(m => m.type === 'image').map(mediaCardHTML).join('');
+            document.getElementById('videos-grid').innerHTML = approved.filter(m => m.type === 'videos').map(mediaCardHTML).join('');
+            document.getElementById('shastrapath-grid').innerHTML = approved.filter(m => m.type === 'shastrapath').map(mediaCardHTML).join('');
+            document.getElementById('sangeetpath-grid').innerHTML = approved.filter(m => m.type === 'sangeetpath').map(mediaCardHTML).join('');
+            document.getElementById('utsav-grid').innerHTML = approved.filter(m => m.type === 'program').map(mediaCardHTML).join('');
         }
-
-        function copyFallback(text) {
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); showToast('লিংক কপি হয়েছে!'); } catch (_) {}
-            ta.remove();
+        async function loadSupabaseData() {
+            if (!sb) return;
+            const { data: s } = await sb.auth.getSession();
+            isAdminAuthenticated = Boolean(s?.session);
+            const { data: rows } = await sb.from('media_items').select('*').order('created_at', { ascending: false });
+            if (Array.isArray(rows)) mediaItems = rows;
+            const { data: u } = await sb.from('upcoming_utsab').select('*').eq('id', 1).maybeSingle();
+            if (u) { upcomingUtsab = { title: u.title, date: u.date, venue: u.venue, desc: u.description, img: u.image_url }; }
+            document.getElementById('upcoming-title').textContent = upcomingUtsab.title;
+            document.getElementById('upcoming-desc').textContent = upcomingUtsab.desc;
+            document.getElementById('upcoming-date').textContent = upcomingUtsab.date;
+            document.getElementById('upcoming-venue').textContent = upcomingUtsab.venue;
+            document.getElementById('upcoming-img').src = upcomingUtsab.img;
+            renderSlider(); renderAllSections(); if (isAdminAuthenticated) syncAdminUI();
         }
-
-        function shareMedia(id) {
-            const item = mediaItems.find(m => String(m.id) === String(id));
-            if (!item) return;
-            if (navigator.share) navigator.share({ title: item.title, url: item.url }).catch(() => copyFallback(item.url));
-            else copyFallback(item.url);
+        function isRunningAsInstalledApp() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
+        async function handlePwaInstallClick() {
+            if (isRunningAsInstalledApp()) { showToast('অ্যাপটি ইতিমধ্যেই ইনস্টল করা আছে!'); return; }
+            if (deferredPwaPrompt) { deferredPwaPrompt.prompt(); const c = await deferredPwaPrompt.userChoice; showToast(c?.outcome === 'accepted' ? 'অ্যাপ ইনস্টল শুরু হয়েছে!' : 'ইনস্টল বাতিল করা হয়েছে'); deferredPwaPrompt = null; return; }
+            document.getElementById('pwa-guide-modal').classList.replace('hidden', 'flex');
         }
-
-        function initRealtimeDbSync() {
-            if (!sb || typeof sb.channel !== 'function') return;
-            try {
-                realtimeDbChannel = sb
-                    .channel('satyadharma-db-sync')
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'media_items' }, async (payload) => {
-                        await loadSupabaseData();
-                        const row = payload?.new;
-                        if (row && normalizeMediaStatus(row.status) === 'approved' && normalizeMediaType(row.type) === 'program') {
-                            pushNotification('নতুন অনুষ্ঠান সূচি প্রকাশিত!', row.title || 'অনুষ্ঠান সূচি আপলোড হয়েছে', 'utsav');
-                        }
-                    })
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'upcoming_utsab' }, async (payload) => {
-                        await loadSupabaseData();
-                        if (payload?.new?.title) {
-                            pushNotification('নতুন নিমন্ত্রণ পত্র প্রকাশিত!', payload.new.title, 'home');
-                        }
-                    })
-                    .on('postgres_changes', { event: '*', schema: 'public', table: 'site_settings' }, async () => {
-                        await loadSupabaseData();
-                    })
-                    .subscribe();
-            } catch (_) {}
-        }
-
-        function initRealtimePresence() {
-            const el = document.getElementById('online-count');
-            if (el) el.textContent = '1';
-            if (!sb || typeof sb.channel !== 'function') return;
-            try {
-                presenceKey = `visitor_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
-                presenceChannel = sb.channel('satyadharma-online-users', { config: { presence: { key: presenceKey } } });
-                const renderCount = () => {
-                    const state = presenceChannel?.presenceState?.() || {};
-                    const total = Object.values(state).reduce((sum, arr) => sum + (Array.isArray(arr) ? arr.length : 0), 0);
-                    if (el) el.textContent = String(Math.max(1, total));
-                };
-                presenceChannel.on('presence', { event: 'sync' }, renderCount).subscribe(async (s) => {
-                    if (s === 'SUBSCRIBED') {
-                        try { await presenceChannel.track({ online_at: new Date().toISOString() }); } catch (_) {}
-                        renderCount();
-                    }
-                });
-            } catch (_) {}
-        }
-
-        setInterval(nextSlide, 6000);
-
-        try {
-            loadSavedBrandLogo();
-            loadViewAndVisitorState();
-            loadAdSenseConfig();
-            loadNotifications();
-            loadSangeetSubTabs();
-            loadMenuConfig();
-            renderFestivalControls();
-            renderUpcoming();
-            renderAllSections();
-            initRealtimePresence();
-            initRealtimeDbSync();
-            loadSupabaseData().then(() => recordUniqueVisit());
-        } catch (err) {
-            console.error(err);
-        }
-
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js').catch(() => {});
-            });
-        }
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPwaPrompt = e; });
+        if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+        renderAllMenuUI(); loadSupabaseData();
     </script>
 </body>
 </html>
