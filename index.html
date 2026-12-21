@@ -163,7 +163,7 @@
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span id="online-count">1</span>
                 </div>
-                <div class="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-xs font-semibold" title="মোট ভিজিটর / Total Visitors">
+                <div class="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full bg-gold-500/10 border border-gold-400/30 text-gold-300 text-[11px] sm:text-xs font-semibold" title="মোট ভিজিটর / Total Visitors">
                     <i class="fa-solid fa-eye text-[10px]"></i>
                     <span id="visitor-count">1</span>
                 </div>
@@ -197,7 +197,7 @@
                     <span class="hidden sm:inline">Upload</span>
                 </button>
 
-                <!-- Right-side Menu Drawer Toggle (in place of Admin button) -->
+                <!-- Right-side Menu Drawer Toggle -->
                 <button type="button" onclick="toggleMenuDrawer()" class="relative w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/35 text-gold-300 flex items-center justify-center shrink-0 cursor-pointer transition" title="মেনু ও অ্যাডমিন / Menu & Admin">
                     <i class="fa-solid fa-bars text-sm sm:text-base"></i>
                     <span id="pending-badge" class="hidden -top-1.5 -right-1.5 absolute min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
@@ -400,7 +400,6 @@
             <div id="sangeetpath-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
         </section>
 
-        <!-- Dynamic Custom Menu Section -->
         <section id="section-custom" class="hidden space-y-5 animate-fade-up">
             <div class="glass-card rounded-3xl p-6 border-gold-400/30 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
@@ -423,6 +422,14 @@
                 <p class="text-slate-400 text-sm leading-relaxed">
                     যেকোনো ভিজিটর ফাইল বা শাস্ত্রপাঠের YouTube লিংক Upload করতে পারেন, তবে অ্যাডমিন অনুমোদনের পর তা Public হয়।
                 </p>
+            </div>
+        </section>
+
+        <!-- Google AdSense Container -->
+        <section id="adsense-slot-section" class="hidden">
+            <div class="glass-card rounded-2xl p-4 border-gold-400/20 text-center space-y-2">
+                <span class="block text-[10px] uppercase tracking-wider text-slate-400">Sponsored / Advertisement</span>
+                <div id="adsense-slot-box" class="min-h-[90px] flex items-center justify-center overflow-hidden"></div>
             </div>
         </section>
     </main>
@@ -589,6 +596,22 @@
                         <button type="button" onclick="resetBrandLogo()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold cursor-pointer">ডিফল্ট লোগো / Reset</button>
                     </div>
                 </div>
+
+                <!-- Google AdSense Settings -->
+                <form onsubmit="saveAdSenseSettings(event)" class="space-y-3 border-t border-gold-400/15 pt-4">
+                    <div class="flex items-center justify-between gap-2">
+                        <h4 class="text-sm font-bold text-gold-300"><i class="fa-solid fa-rectangle-ad mr-1.5"></i>Google AdSense সেটিংস</h4>
+                        <label class="inline-flex items-center gap-2 text-xs text-slate-200 cursor-pointer">
+                            <input id="adsense-enabled-input" type="checkbox" class="accent-amber-400 w-4 h-4">
+                            <span>চালু করুন / Enable</span>
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input id="adsense-client-input" type="text" placeholder="Client ID (যেমন: ca-pub-1234567890)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                        <input id="adsense-slot-input" type="text" placeholder="Slot ID (যেমন: 1234567890)" class="w-full px-3.5 py-2 rounded-xl bg-obsidian border border-gold-400/25 text-sm text-white">
+                    </div>
+                    <button type="submit" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">AdSense সংরক্ষণ করুন</button>
+                </form>
             </div>
         </div>
     </div>
@@ -675,6 +698,7 @@
         const VISITOR_COUNT_KEY = 'satyadharma_total_visitors_v1';
         const MEDIA_VIEWS_KEY = 'satyadharma_media_views_v1';
         const OWNED_MEDIA_KEY = 'satyadharma_owned_media_ids';
+        const ADSENSE_KEY = 'satyadharma_adsense_config_v1';
         const DEFAULT_SANGEET_SUBTABS = ['সব / All', 'ভজন', 'কীর্তন', 'পাঠ'];
 
         const DEFAULT_MENUS = [
@@ -698,6 +722,7 @@
         let notifAlertEnabled = true;
         let totalVisitors = 1;
         let mediaViewCounts = {};
+        let adsenseConfig = { enabled: false, clientId: '', slotId: '' };
         let selectedInvitationFile = null;
         let selectedProgramFile = null;
         let selectedUploadFile = null;
@@ -763,7 +788,34 @@
             }
         ];
 
-        // --- CORE HELPERS (Restored) ---
+        function extractYouTubeId(url) {
+            const raw = String(url || '').trim();
+            if (!raw) return '';
+            const patterns = [
+                /(?:youtube\.com\/watch\?v=|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtube\.com\/live\/)([A-Za-z0-9_-]{11})/,
+                /youtu\.be\/([A-Za-z0-9_-]{11})/
+            ];
+            for (const re of patterns) {
+                const match = raw.match(re);
+                if (match && match[1]) return match[1];
+            }
+            return '';
+        }
+
+        function updateYouTubePreview() {
+            const inp = document.getElementById('up-youtube-url');
+            const box = document.getElementById('up-yt-preview');
+            if (!inp || !box) return;
+            const id = extractYouTubeId(inp.value);
+            if (!id) {
+                box.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+            box.classList.remove('hidden');
+            box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${id}?rel=0" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+        }
+
         function normalizeMediaType(type) {
             const t = String(type || '').trim().toLowerCase();
             if (t === 'video' || t === 'videos') return 'videos';
@@ -1160,6 +1212,76 @@
             renderVisitorCount();
         }
 
+        // --- GOOGLE ADSENSE ---
+        function loadAdSenseConfig() {
+            try {
+                const raw = localStorage.getItem(ADSENSE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && typeof parsed === 'object') {
+                        adsenseConfig = {
+                            enabled: Boolean(parsed.enabled),
+                            clientId: String(parsed.clientId || '').trim(),
+                            slotId: String(parsed.slotId || '').trim()
+                        };
+                    }
+                }
+            } catch (_) {}
+            renderAdSenseSlot();
+        }
+
+        function renderAdSenseSlot() {
+            const section = document.getElementById('adsense-slot-section');
+            const box = document.getElementById('adsense-slot-box');
+            if (!section || !box) return;
+
+            const clientId = String(adsenseConfig.clientId || '').trim();
+            const slotId = String(adsenseConfig.slotId || '').trim();
+            if (!adsenseConfig.enabled || !clientId || !slotId) {
+                section.classList.add('hidden');
+                box.innerHTML = '';
+                return;
+            }
+
+            if (!document.querySelector('script[data-satyadharma-adsense="1"]')) {
+                const script = document.createElement('script');
+                script.async = true;
+                script.src = `https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${encodeURIComponent(clientId)}`;
+                script.crossOrigin = 'anonymous';
+                script.dataset.satyadharmaAdsense = '1';
+                document.head.appendChild(script);
+            }
+
+            box.innerHTML = `<ins class="adsbygoogle" style="display:block;width:100%;" data-ad-client="${clientId}" data-ad-slot="${slotId}" data-ad-format="auto" data-full-width-responsive="true"></ins>`;
+            section.classList.remove('hidden');
+
+            try {
+                (window.adsbygoogle = window.adsbygoogle || []).push({});
+            } catch (_) {}
+        }
+
+        async function saveAdSenseSettings(e) {
+            e.preventDefault();
+            if (!isAdminAuthenticated) {
+                showToast('শুধুমাত্র Admin AdSense সেটিংস পরিবর্তন করতে পারবেন', 'error');
+                return;
+            }
+            const enabled = Boolean(document.getElementById('adsense-enabled-input')?.checked);
+            const clientId = (document.getElementById('adsense-client-input')?.value || '').trim();
+            const slotId = (document.getElementById('adsense-slot-input')?.value || '').trim();
+
+            adsenseConfig = { enabled, clientId, slotId };
+            try { localStorage.setItem(ADSENSE_KEY, JSON.stringify(adsenseConfig)); } catch (_) {}
+
+            if (sb) {
+                try {
+                    await sb.from('site_settings').upsert({ key: 'adsense_config', value: JSON.stringify(adsenseConfig) }, { onConflict: 'key' });
+                } catch (_) {}
+            }
+            renderAdSenseSlot();
+            showToast('Google AdSense সেটিংস সংরক্ষিত হয়েছে!');
+        }
+
         function renderVisitorCount() {
             const el = document.getElementById('visitor-count');
             if (el) el.textContent = String(totalVisitors);
@@ -1271,6 +1393,46 @@
             if (input) input.value = '';
             const info = document.getElementById('inv-file-info');
             if (info) info.textContent = 'ছবি (max 2MB) সরাসরি আপলোড করতে পারেন অথবা নিচে URL দিন।';
+        }
+
+        async function saveInvitationLetter(e) {
+            e.preventDefault();
+            if (!isAdminAuthenticated) { showToast('শুধুমাত্র Admin নিমন্ত্রণ পত্র আপডেট করতে পারবেন', 'error'); return; }
+            const title = (document.getElementById('inv-title')?.value || '').trim();
+            const date = (document.getElementById('inv-date')?.value || '').trim();
+            const venue = (document.getElementById('inv-venue')?.value || '').trim();
+            const desc = (document.getElementById('inv-desc')?.value || '').trim();
+            let img = (document.getElementById('inv-img')?.value || '').trim();
+
+            if (sb && selectedInvitationFile) {
+                const safeName = `invitation_${Date.now()}_${selectedInvitationFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+                const storagePath = `invitations/${safeName}`;
+                const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(storagePath, selectedInvitationFile, { upsert: true, contentType: selectedInvitationFile.type || undefined });
+                if (upErr) { showToast('Invitation Upload Error: ' + upErr.message, 'error'); return; }
+                const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(storagePath);
+                img = pub?.publicUrl || img;
+            } else if (invitationFileDataUrl) {
+                img = invitationFileDataUrl;
+            }
+
+            upcomingUtsab = { title, date, venue, desc, img: img || upcomingUtsab.img };
+            renderUpcoming();
+
+            if (sb) {
+                const { error } = await sb.from('upcoming_utsab').upsert({
+                    id: 1,
+                    title,
+                    date,
+                    venue,
+                    description: desc,
+                    image_url: upcomingUtsab.img,
+                    updated_at: new Date().toISOString()
+                }, { onConflict: 'id' });
+                if (error) { showToast('DB Error: ' + error.message, 'error'); return; }
+            }
+            clearInvitationFile();
+            showToast('নিমন্ত্রণ পত্র সংরক্ষিত হয়েছে!');
+            pushNotification('নতুন নিমন্ত্রণ পত্র!', `${title} — ${date}`, 'home');
         }
 
         function openEditMediaModal(id) {
@@ -2042,6 +2204,7 @@
                 return;
             }
             isAdminAuthenticated = true;
+            await loadSupabaseData();
             syncAdminUI();
             showToast('অ্যাডমিন লগইন সফল!');
         }
@@ -2051,6 +2214,42 @@
             isAdminAuthenticated = false;
             syncAdminUI();
             showToast('লগআউট সম্পন্ন');
+        }
+
+        async function refreshAdminPending() {
+            await loadSupabaseData();
+            syncAdminUI();
+            showToast('Pending তালিকা রিফ্রেশ হয়েছে');
+        }
+
+        async function approveMedia(id) {
+            if (!isAdminAuthenticated) return;
+            if (sb && isUuid(id)) {
+                const { error } = await sb.from('media_items').update({ status: 'approved' }).eq('id', id);
+                if (error) { showToast('Approve Error: ' + error.message, 'error'); return; }
+                await loadSupabaseData();
+            } else {
+                const item = mediaItems.find(m => String(m.id) === String(id));
+                if (item) item.status = 'approved';
+            }
+            renderSlider();
+            renderAllSections();
+            syncAdminUI();
+            showToast('অনুমোদিত হয়েছে!');
+        }
+
+        async function rejectMedia(id) {
+            if (!isAdminAuthenticated) return;
+            if (sb && isUuid(id)) {
+                const { error } = await sb.from('media_items').delete().eq('id', id);
+                if (error) { showToast('Reject Error: ' + error.message, 'error'); return; }
+                await loadSupabaseData();
+            } else {
+                mediaItems = mediaItems.filter(m => String(m.id) !== String(id));
+            }
+            renderAllSections();
+            syncAdminUI();
+            showToast('বাতিল করা হয়েছে');
         }
 
         function syncAdminUI() {
@@ -2068,158 +2267,89 @@
             document.getElementById('inv-img').value = upcomingUtsab.img;
             document.getElementById('inv-desc').value = upcomingUtsab.desc;
 
+            const adsEnabled = document.getElementById('adsense-enabled-input');
+            const adsClient = document.getElementById('adsense-client-input');
+            const adsSlot = document.getElementById('adsense-slot-input');
+            if (adsEnabled) adsEnabled.checked = Boolean(adsenseConfig.enabled);
+            if (adsClient) adsClient.value = adsenseConfig.clientId || '';
+            if (adsSlot) adsSlot.value = adsenseConfig.slotId || '';
+
             const pending = mediaItems.filter(m => String(m.status || '').toLowerCase() === 'pending');
-            const pendingCountEl = document.getElementById('admin-pending-count');
-            if (pendingCountEl) pendingCountEl.textContent = `(${pending.length})`;
-            const pendingList = document.getElementById('pending-list');
-            if (pendingList) {
-                pendingList.innerHTML = pending.length
-                    ? pending.map(m => `
-                        <div class="p-3 rounded-xl bg-obsidian/80 border border-gold-400/20 flex flex-wrap items-center justify-between gap-3">
+            const countEl = document.getElementById('admin-pending-count');
+            if (countEl) countEl.textContent = `(${pending.length})`;
+
+            const listEl = document.getElementById('pending-list');
+            if (listEl) {
+                listEl.innerHTML = pending.length
+                    ? pending.map(item => `
+                        <div class="p-3 rounded-xl bg-obsidian/85 border border-gold-400/20 flex items-center justify-between gap-3">
                             <div class="min-w-0">
-                                <p class="text-sm font-semibold text-white truncate">${m.title}</p>
-                                <p class="text-xs text-slate-400 truncate">${formatMediaMeta(m)} • ${m.type}</p>
+                                <p class="text-xs sm:text-sm font-bold text-white truncate">${item.title}</p>
+                                <p class="text-[11px] text-gold-400 truncate">${item.type} • ${formatMediaMeta(item)}</p>
                             </div>
-                            <div class="flex items-center gap-2 shrink-0">
-                                <button type="button" onclick="approveMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">Approve</button>
-                                <button type="button" onclick="rejectMedia('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">Reject</button>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <button type="button" onclick="approveMedia('${item.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-bold cursor-pointer">Approve</button>
+                                <button type="button" onclick="rejectMedia('${item.id}')" class="px-3 py-1.5 rounded-lg bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold cursor-pointer">Reject</button>
                             </div>
                         </div>
                     `).join('')
-                    : '<p class="text-xs text-slate-400">কোনো Pending ফাইল নেই।</p>';
+                    : '<p class="text-xs text-slate-400 py-2">কোনো অপেক্ষমান ফাইল নেই।</p>';
             }
-        }
-
-        async function refreshAdminPending() {
-            await loadSupabaseData();
-            syncAdminUI();
-            showToast('Pending তালিকা রিফ্রেশ হয়েছে');
-        }
-
-        function extractYouTubeId(url) {
-            if (!url) return '';
-            const str = String(url).trim();
-            const patterns = [
-                /(?:youtube\.com\/watch\?.*v=|youtube-nocookie\.com\/watch\?.*v=|m\.youtube\.com\/watch\?.*v=|youtube\.com\/embed\/|youtube\.com\/shorts\/|youtu\.be\/)([A-Za-z0-9_-]{11})/
-            ];
-            for (const rx of patterns) {
-                const match = str.match(rx);
-                if (match && match[1]) return match[1];
-            }
-            return '';
-        }
-
-        function updateYouTubePreview() {
-            const box = document.getElementById('up-yt-preview');
-            const input = document.getElementById('up-youtube-url');
-            if (!box || !input) return;
-            const ytId = extractYouTubeId(input.value);
-            box.classList.toggle('hidden', !input.value.trim());
-            if (!ytId) {
-                box.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-rose-300">বৈধ YouTube লিংক নয়</div>`;
-                return;
-            }
-            box.innerHTML = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}?rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>`;
-        }
-
-        async function approveMedia(id) {
-            const item = mediaItems.find(m => String(m.id) === String(id));
-            if (sb && isUuid(id)) {
-                const { error } = await sb.from('media_items').update({ status: 'approved' }).eq('id', id);
-                if (error) { showToast(error.message, 'error'); return; }
-                await loadSupabaseData();
-            } else if (item) {
-                item.status = 'approved';
-            }
-            renderSlider();
-            renderAllSections();
-            syncAdminUI();
-            showToast('Approved & Public!');
-            if (item && normalizeMediaType(item.type) === 'program') {
-                pushNotification('নতুন অনুষ্ঠান সূচি প্রকাশিত!', item.title, 'utsav');
-            }
-        }
-
-        async function rejectMedia(id) {
-            if (sb && isUuid(id)) {
-                const { error } = await sb.from('media_items').delete().eq('id', id);
-                if (error) { showToast(error.message, 'error'); return; }
-                await loadSupabaseData();
-            } else {
-                mediaItems = mediaItems.filter(m => m.id !== id);
-            }
-            renderAllSections();
-            syncAdminUI();
-            showToast('Rejected & Removed');
-        }
-
-        async function saveInvitationLetter(e) {
-            e.preventDefault();
-            let imgVal = (invitationFileDataUrl || document.getElementById('inv-img').value).trim();
-            if (sb && selectedInvitationFile) {
-                const safeName = `${Date.now()}_${selectedInvitationFile.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-                const path = `invitations/${safeName}`;
-                const { error: upErr } = await sb.storage.from(STORAGE_BUCKET).upload(path, selectedInvitationFile, { upsert: true });
-                if (upErr) { showToast('Storage RLS: ' + upErr.message, 'error'); return; }
-                const { data: pub } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-                imgVal = pub.publicUrl;
-            }
-            const payload = {
-                title: document.getElementById('inv-title').value.trim(),
-                date: document.getElementById('inv-date').value.trim(),
-                venue: document.getElementById('inv-venue').value.trim(),
-                image_url: imgVal,
-                description: document.getElementById('inv-desc').value.trim()
-            };
-            if (sb) {
-                const { error } = await sb.from('upcoming_utsab').update(payload).eq('id', 1);
-                if (error) { showToast(error.message, 'error'); return; }
-                await loadSupabaseData();
-            } else {
-                upcomingUtsab = { ...payload, img: payload.image_url, desc: payload.description };
-            }
-            selectedInvitationFile = null;
-            invitationFileDataUrl = '';
-            renderUpcoming();
-            closeModal('admin-modal');
-            pushNotification('নতুন নিমন্ত্রণ পত্র প্রকাশিত!', payload.title, 'home');
         }
 
         async function loadSupabaseData() {
             if (!sb) {
-                mediaItems = [...FALLBACK_MEDIA_ITEMS];
+                if (!mediaItems.length) mediaItems = [...FALLBACK_MEDIA_ITEMS];
                 renderUpcoming();
                 renderSlider();
                 renderAllSections();
                 return;
             }
             try {
-                const { data: sess } = await sb.auth.getSession();
-                isAdminAuthenticated = Boolean(sess?.session);
-                const { data: media } = await sb.from('media_items').select('*').order('created_at', { ascending: false });
-                if (Array.isArray(media) && media.length > 0) mediaItems = media;
-                else if (!mediaItems.length) mediaItems = [...FALLBACK_MEDIA_ITEMS];
+                const { data: sessionData } = await sb.auth.getSession();
+                isAdminAuthenticated = Boolean(sessionData?.session);
 
-                const { data: inv } = await sb.from('upcoming_utsab').select('*').eq('id', 1).maybeSingle();
-                if (inv) {
+                const { data: mediaRows, error: mediaErr } = await sb
+                    .from('media_items')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (!mediaErr && Array.isArray(mediaRows)) {
+                    mediaItems = mediaRows.map(r => ({
+                        ...r,
+                        type: normalizeMediaType(r.type),
+                        status: normalizeMediaStatus(r.status)
+                    }));
+                } else if (!mediaItems.length) {
+                    mediaItems = [...FALLBACK_MEDIA_ITEMS];
+                }
+
+                const { data: upcomingRows } = await sb.from('upcoming_utsab').select('*').eq('id', 1).maybeSingle();
+                if (upcomingRows) {
                     upcomingUtsab = {
-                        title: inv.title || upcomingUtsab.title,
-                        date: inv.date || upcomingUtsab.date,
-                        venue: inv.venue || upcomingUtsab.venue,
-                        img: inv.image_url || upcomingUtsab.img,
-                        desc: inv.description || upcomingUtsab.desc
+                        title: upcomingRows.title || upcomingUtsab.title,
+                        date: upcomingRows.date || upcomingUtsab.date,
+                        venue: upcomingRows.venue || upcomingUtsab.venue,
+                        desc: upcomingRows.description || upcomingUtsab.desc,
+                        img: upcomingRows.image_url || upcomingUtsab.img
                     };
                 }
 
-                const { data: settings } = await sb.from('site_settings').select('key, value');
+                const { data: settings } = await sb.from('site_settings').select('key,value');
                 if (Array.isArray(settings)) {
                     const logoRow = settings.find(s => s.key === 'brand_logo');
-                    if (logoRow?.value) applyBrandLogo(logoRow.value);
-                    const visitorRow = settings.find(s => s.key === 'total_visitors');
-                    if (visitorRow?.value) {
-                        const remoteVisitors = parseInt(visitorRow.value, 10) || 1;
-                        totalVisitors = Math.max(totalVisitors, remoteVisitors);
-                        renderVisitorCount();
+                    if (logoRow?.value) {
+                        applyBrandLogo(logoRow.value);
+                        try { localStorage.setItem(LOGO_STORAGE_KEY, logoRow.value); } catch (_) {}
+                    }
+                    const visitorsRow = settings.find(s => s.key === 'total_visitors');
+                    if (visitorsRow?.value) {
+                        const rv = parseInt(visitorsRow.value, 10) || 0;
+                        if (rv > totalVisitors) {
+                            totalVisitors = rv;
+                            try { localStorage.setItem(VISITOR_COUNT_KEY, String(totalVisitors)); } catch (_) {}
+                            renderVisitorCount();
+                        }
                     }
                     const viewsRow = settings.find(s => s.key === 'media_views');
                     if (viewsRow?.value) {
@@ -2227,6 +2357,7 @@
                             const parsedViews = JSON.parse(viewsRow.value);
                             if (parsedViews && typeof parsedViews === 'object') {
                                 mediaViewCounts = { ...parsedViews, ...mediaViewCounts };
+                                localStorage.setItem(MEDIA_VIEWS_KEY, JSON.stringify(mediaViewCounts));
                             }
                         } catch (_) {}
                     }
@@ -2238,6 +2369,21 @@
                                 menuConfig = parsed;
                                 localStorage.setItem(CUSTOM_MENUS_KEY, menuRow.value);
                                 renderAllMenuUI();
+                            }
+                        } catch (_) {}
+                    }
+                    const adsRow = settings.find(s => s.key === 'adsense_config');
+                    if (adsRow?.value) {
+                        try {
+                            const parsedAds = JSON.parse(adsRow.value);
+                            if (parsedAds && typeof parsedAds === 'object') {
+                                adsenseConfig = {
+                                    enabled: Boolean(parsedAds.enabled),
+                                    clientId: String(parsedAds.clientId || '').trim(),
+                                    slotId: String(parsedAds.slotId || '').trim()
+                                };
+                                localStorage.setItem(ADSENSE_KEY, adsRow.value);
+                                renderAdSenseSlot();
                             }
                         } catch (_) {}
                     }
@@ -2417,6 +2563,7 @@
         try {
             loadSavedBrandLogo();
             loadViewAndVisitorState();
+            loadAdSenseConfig();
             loadNotifications();
             loadSangeetSubTabs();
             loadMenuConfig();
