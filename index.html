@@ -239,7 +239,18 @@
 
         <section id="section-utsav" class="hidden space-y-6">
             <div class="glass-card rounded-3xl p-6 space-y-4">
-                <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">অনুষ্ঠান সূচি / Program</h2>
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="font-serif text-2xl sm:text-3xl font-bold gold-gradient-text">অনুষ্ঠান সূচি / Program</h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <select id="utsav-filter-festival" onchange="renderAllSections()" class="px-3.5 py-2 rounded-xl bg-obsidian/90 border border-gold-400/25 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-gold-400">
+                            <option value="">সব উৎসব / All Festivals</option>
+                        </select>
+                        <select id="utsav-filter-year" onchange="renderAllSections()" class="px-3.5 py-2 rounded-xl bg-obsidian/90 border border-gold-400/25 text-xs sm:text-sm text-slate-200 focus:outline-none focus:border-gold-400">
+                            <option value="">সব সাল / All Years</option>
+                        </select>
+                        <button type="button" onclick="resetUtsavFilters()" class="px-3 py-2 rounded-xl bg-surface border border-gold-400/25 text-xs text-gold-300 hover:bg-gold-500/15 cursor-pointer">রিসেট</button>
+                    </div>
+                </div>
                 <div id="festival-pills" class="flex flex-wrap gap-2"></div>
             </div>
             <div id="utsav-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -324,9 +335,9 @@
                 <div id="up-file-box" class="p-3.5 rounded-2xl bg-obsidian/80 border border-dashed border-gold-400/35 space-y-2">
                     <label class="px-3.5 py-2 rounded-xl bg-gold-500/15 border border-gold-400/40 text-gold-200 text-xs font-semibold cursor-pointer inline-block">
                         ডিভাইস থেকে ফাইল / Choose Files
-                        <input id="up-file" type="file" accept="image/*,video/*" multiple onchange="handlePublicFileChange(event)" class="hidden">
+                        <input id="up-file" type="file" accept="image/*,video/*,application/pdf,.pdf" multiple onchange="handlePublicFileChange(event)" class="hidden">
                     </label>
-                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি বা ভিডিও ফাইল নির্বাচন করুন।</p>
+                    <p id="up-file-info" class="text-[11px] text-slate-400">ছবি, PDF বা ভিডিও ফাইল নির্বাচন করুন।</p>
                 </div>
                 <button type="submit" class="btn-gold w-full py-3 rounded-xl text-sm font-bold cursor-pointer">জমা দিন / Submit</button>
             </form>
@@ -402,12 +413,30 @@
         </div>
     </div>
 
+    <!-- PDF / DOCUMENT VIEWER MODAL -->
+    <div id="pdf-viewer-modal" onclick="if(event.target===this) closeModal('pdf-viewer-modal')" class="fixed inset-0 z-[72] hidden items-center justify-center bg-black/90 p-3 sm:p-5">
+        <div class="glass-card rounded-3xl max-w-5xl w-full h-[88vh] flex flex-col overflow-hidden border-gold-400/40">
+            <div class="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3.5 border-b border-gold-400/20">
+                <h3 id="pdf-viewer-title" class="text-sm sm:text-base font-bold text-gold-300 truncate">PDF Preview</h3>
+                <div class="flex items-center gap-2">
+                    <a id="pdf-viewer-open-tab" href="#" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-surface border border-gold-400/30 text-xs text-gold-200 hover:bg-gold-500/15">নতুন ট্যাবে খুলুন</a>
+                    <button id="pdf-viewer-download-btn" type="button" class="btn-gold px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"><i class="fa-solid fa-download mr-1"></i>ডাউনলোড</button>
+                    <button onclick="closeModal('pdf-viewer-modal')" class="px-3 py-1.5 rounded-xl bg-surface text-slate-300 hover:text-white text-xs cursor-pointer">বন্ধ</button>
+                </div>
+            </div>
+            <iframe id="pdf-viewer-frame" src="" class="flex-1 w-full bg-obsidian" title="PDF Viewer"></iframe>
+        </div>
+    </div>
+
     <!-- IMAGE ZOOM & PWA GUIDE MODALS -->
     <div id="image-zoom-modal" onclick="if(event.target===this) closeModal('image-zoom-modal')" class="fixed inset-0 z-[70] hidden items-center justify-center bg-black/95 p-4">
         <div class="max-w-5xl w-full flex flex-col items-center gap-3">
             <div class="w-full flex items-center justify-between text-white">
                 <div><p id="zoom-img-title" class="font-bold text-gold-300"></p><p class="text-xs text-slate-300"><span id="zoom-img-views">0</span> বার দেখা হয়েছে</p></div>
-                <button onclick="closeModal('image-zoom-modal')" class="px-3 py-1.5 rounded-xl bg-surface text-white cursor-pointer">বন্ধ</button>
+                <div class="flex items-center gap-2">
+                    <button id="zoom-img-download-btn" type="button" class="btn-gold px-3.5 py-1.5 rounded-xl text-xs font-bold cursor-pointer"><i class="fa-solid fa-download mr-1"></i>ডাউনলোড</button>
+                    <button onclick="closeModal('image-zoom-modal')" class="px-3 py-1.5 rounded-xl bg-surface text-white cursor-pointer">বন্ধ</button>
+                </div>
             </div>
             <img id="zoom-img-el" src="" alt="Zoom" class="max-h-[80vh] object-contain rounded-2xl">
         </div>
@@ -504,6 +533,7 @@
             if (notifAlertEnabled) showToast(`${title}: ${body}`);
         }
         function extractYouTubeId(u) { const m = String(u || '').match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/); return m ? m[1] : ''; }
+        function isPdfUrl(url) { return /\.pdf(\?|#|$)/i.test(String(url || '')); }
         function updateYouTubePreview() {
             const id = extractYouTubeId(document.getElementById('up-youtube-url')?.value);
             const box = document.getElementById('up-yt-preview');
@@ -525,6 +555,34 @@
             if (fFest) fFest.innerHTML = `<option value="">সব উৎসব</option>` + FESTIVALS.map(f => `<option value="${f}">${f}</option>`).join('');
             const upFest = document.getElementById('up-festival');
             if (upFest) upFest.innerHTML = FESTIVALS.map(f => `<option value="${f}">${f}</option>`).join('');
+            syncUtsavFilterOptions();
+        }
+        function syncUtsavFilterOptions() {
+            const festSel = document.getElementById('utsav-filter-festival');
+            if (festSel) {
+                const prev = festSel.value;
+                festSel.innerHTML = `<option value="">সব উৎসব / All Festivals</option>` + FESTIVALS.map(f => `<option value="${f}">${f}</option>`).join('');
+                festSel.value = prev;
+            }
+            const yearSel = document.getElementById('utsav-filter-year');
+            if (yearSel) {
+                const prevYear = yearSel.value;
+                const years = Array.from(new Set(
+                    mediaItems
+                        .filter(m => m.type === 'program' || m.type === 'utsav' || isPdfUrl(m.url))
+                        .map(m => String(m.year || m.event_date || '').match(/\d{4}/)?.[0] || String(m.year || '').trim())
+                        .filter(Boolean)
+                )).sort((a, b) => b.localeCompare(a));
+                yearSel.innerHTML = `<option value="">সব সাল / All Years</option>` + years.map(y => `<option value="${y}">${y}</option>`).join('');
+                yearSel.value = years.includes(prevYear) ? prevYear : '';
+            }
+        }
+        function resetUtsavFilters() {
+            const festSel = document.getElementById('utsav-filter-festival');
+            const yearSel = document.getElementById('utsav-filter-year');
+            if (festSel) festSel.value = '';
+            if (yearSel) yearSel.value = '';
+            renderAllSections();
         }
         function switchTab(tab) {
             currentTab = tab;
@@ -547,6 +605,8 @@
             const title = document.getElementById('up-title').value.trim();
             const type = document.getElementById('up-type').value;
             const festival = document.getElementById('up-festival').value;
+            const year = document.getElementById('up-year').value.trim() || null;
+            const event_date = document.getElementById('up-date').value.trim() || null;
             if (!sb) { showToast('Supabase সংযুক্ত নয়', 'error'); return; }
             let url = '';
             if (type === 'shastrapath' || uploadSourceMode === 'youtube') {
@@ -558,7 +618,7 @@
                 if (error) { showToast(error.message, 'error'); return; }
                 url = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path).data.publicUrl;
             }
-            const { error } = await sb.from('media_items').insert({ title, type, festival, url, status: 'pending' });
+            const { error } = await sb.from('media_items').insert({ title, type, festival, url, year, event_date, status: 'pending' });
             if (error) { showToast(error.message, 'error'); return; }
             closeModal('upload-modal'); showToast('Pending-এ জমা হয়েছে!'); await loadSupabaseData();
         }
@@ -610,23 +670,102 @@
             try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (_) {}
         }
         function openInvitationViewer() { document.getElementById('inv-viewer-img').src = upcomingUtsab.img; document.getElementById('inv-viewer-modal').classList.replace('hidden', 'flex'); }
-        function downloadInvitationLetter() { const a = document.createElement('a'); a.href = upcomingUtsab.img; a.download = 'invitation'; a.target = '_blank'; a.click(); }
+        function downloadInvitationLetter() { downloadMediaFile(upcomingUtsab.img, 'invitation-letter'); }
         function shareInvitationLetter() { navigator.share?.({ title: upcomingUtsab.title, url: upcomingUtsab.img }); }
+
+        function openPdfViewer(title, url, id) {
+            if (id) mediaViewCounts[id] = (mediaViewCounts[id] || 0) + 1;
+            const viewerUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(url)}`;
+            document.getElementById('pdf-viewer-title').textContent = title || 'PDF Preview';
+            document.getElementById('pdf-viewer-open-tab').href = url;
+            const frame = document.getElementById('pdf-viewer-frame');
+            frame.src = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ? viewerUrl : url;
+            document.getElementById('pdf-viewer-download-btn').onclick = () => downloadMediaFile(url, title || 'document.pdf');
+            document.getElementById('pdf-viewer-modal').classList.replace('hidden', 'flex');
+            renderAllSections();
+        }
+
+        async function downloadMediaFile(url, filename = 'download') {
+            if (!url) return;
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('fetch failed');
+                const blob = await res.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 1500);
+                showToast('ডাউনলোড শুরু হয়েছে');
+            } catch (_) {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        function openMediaItemView(id) {
+            const item = mediaItems.find(m => String(m.id) === String(id));
+            if (!item) return;
+            if (isPdfUrl(item.url) || item.type === 'program' || item.type === 'utsav') {
+                openPdfViewer(item.title, item.url, item.id);
+                return;
+            }
+            const ytId = extractYouTubeId(item.url);
+            if (ytId) {
+                window.open(`https://www.youtube.com/watch?v=${ytId}`, '_blank', 'noopener,noreferrer');
+                return;
+            }
+            openImageZoom(item.title, item.url, item.id);
+        }
+
         function openImageZoom(title, url, id) {
             mediaViewCounts[id] = (mediaViewCounts[id] || 0) + 1;
             document.getElementById('zoom-img-title').textContent = title;
             document.getElementById('zoom-img-views').textContent = mediaViewCounts[id];
             document.getElementById('zoom-img-el').src = url;
+            document.getElementById('zoom-img-download-btn').onclick = () => downloadMediaFile(url, `${title || 'image'}.jpg`);
             document.getElementById('image-zoom-modal').classList.replace('hidden', 'flex');
             renderAllSections();
         }
         function mediaCardHTML(item) {
             const ytId = extractYouTubeId(item.url);
+            const isPdf = isPdfUrl(item.url) || item.type === 'program' || item.type === 'utsav';
             const views = mediaViewCounts[item.id] || 0;
-            const preview = ytId
-                ? `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`
-                : `<img onclick="openImageZoom('${item.title.replace(/'/g, "\\'")}','${item.url}','${item.id}')" src="${item.url}" class="media-thumb w-full h-full object-cover cursor-zoom-in">`;
-            return `<article class="media-card glass-card rounded-2xl overflow-hidden flex flex-col"><div class="aspect-[16/10] bg-obsidian">${preview}</div><div class="p-4 flex justify-between items-center gap-2"><div><span class="text-[11px] text-gold-400">${item.festival || ''}</span><h3 class="font-bold text-white text-sm">${item.title}</h3></div><span class="text-xs text-slate-400"><i class="fa-regular fa-eye"></i> ${views}</span></div></article>`;
+            const safeTitle = String(item.title || '').replace(/'/g, "\\'");
+            const safeUrl = String(item.url || '').replace(/'/g, "\\'");
+            let preview = '';
+            if (ytId) {
+                preview = `<iframe class="w-full h-full" src="https://www.youtube.com/embed/${ytId}" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+            } else if (isPdf) {
+                const embedUrl = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(item.url)}`;
+                preview = `<div class="relative w-full h-full flex flex-col items-center justify-center bg-midnight/95 p-3 text-center">
+                    <iframe src="${embedUrl}" class="w-full h-full rounded-xl border border-gold-400/15 bg-white" loading="lazy" title="${item.title}"></iframe>
+                </div>`;
+            } else {
+                preview = `<img onclick="openImageZoom('${safeTitle}','${safeUrl}','${item.id}')" src="${item.url}" class="media-thumb w-full h-full object-cover cursor-zoom-in">`;
+            }
+            return `<article class="media-card glass-card rounded-2xl overflow-hidden flex flex-col">
+                <div class="aspect-[16/10] bg-obsidian">${preview}</div>
+                <div class="p-4 flex flex-col gap-3 flex-1 justify-between">
+                    <div class="flex justify-between items-start gap-2">
+                        <div>
+                            <span class="text-[11px] text-gold-400">${item.festival || ''}${item.year ? ` • ${item.year}` : ''}</span>
+                            <h3 class="font-bold text-white text-sm">${item.title}</h3>
+                        </div>
+                        <span class="text-xs text-slate-400 shrink-0"><i class="fa-regular fa-eye"></i> ${views}</span>
+                    </div>
+                    <div class="flex items-center gap-2 pt-2 border-t border-gold-400/15">
+                        <button type="button" onclick="openMediaItemView('${item.id}')" class="flex-1 py-2 px-3 rounded-xl bg-surface hover:bg-gold-500/15 border border-gold-400/35 text-gold-200 text-xs font-semibold cursor-pointer flex items-center justify-center gap-1.5">
+                            <i class="fa-regular fa-eye"></i><span>View</span>
+                        </button>
+                        <button type="button" onclick="downloadMediaFile('${safeUrl}', '${safeTitle}${isPdf ? '.pdf' : ''}')" class="flex-1 py-2 px-3 rounded-xl btn-gold text-xs font-bold cursor-pointer flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-download"></i><span>ডাউনলোড</span>
+                        </button>
+                    </div>
+                </div>
+            </article>`;
         }
         function renderSlider() {
             const el = document.getElementById('recent-slider');
@@ -634,7 +773,7 @@
             if (!el || !items.length) return;
             const item = items[slideIndex % items.length];
             const ytId = extractYouTubeId(item.url);
-            const img = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : item.url;
+            const img = ytId ? `https://img.youtube.com/vi/${ytId}/hqdefault.jpg` : (isPdfUrl(item.url) ? 'https://placehold.co/1200x500/121826/E2BA5A?text=PDF+Program+Schedule' : item.url);
             el.innerHTML = `<img src="${img}" class="w-full h-full object-cover"><div class="absolute inset-0 bg-gradient-to-t from-obsidian/90 to-transparent flex items-end p-6"><h3 class="text-2xl font-bold text-white">${item.title}</h3></div>`;
         }
         function prevSlide() { slideIndex = Math.max(0, slideIndex - 1); renderSlider(); }
@@ -643,13 +782,24 @@
             const q = (document.getElementById('search-input')?.value || '').toLowerCase();
             const cat = document.getElementById('filter-category')?.value || '';
             const fest = document.getElementById('filter-festival')?.value || '';
+            const utsavFest = document.getElementById('utsav-filter-festival')?.value || '';
+            const utsavYear = document.getElementById('utsav-filter-year')?.value || '';
             const approved = mediaItems.filter(m => m.status === 'approved' && (!cat || m.type === cat) && (!fest || m.festival === fest) && (!q || (m.title || '').toLowerCase().includes(q)));
             document.getElementById('home-grid').innerHTML = approved.map(mediaCardHTML).join('') || '<p class="text-slate-400 text-sm">কোনো ফাইল নেই।</p>';
             document.getElementById('image-grid').innerHTML = approved.filter(m => m.type === 'image').map(mediaCardHTML).join('');
             document.getElementById('videos-grid').innerHTML = approved.filter(m => m.type === 'videos').map(mediaCardHTML).join('');
             document.getElementById('shastrapath-grid').innerHTML = approved.filter(m => m.type === 'shastrapath').map(mediaCardHTML).join('');
             document.getElementById('sangeetpath-grid').innerHTML = approved.filter(m => m.type === 'sangeetpath').map(mediaCardHTML).join('');
-            document.getElementById('utsav-grid').innerHTML = approved.filter(m => m.type === 'program').map(mediaCardHTML).join('');
+            const utsavItems = approved.filter(m => {
+                if (m.type !== 'program' && m.type !== 'utsav') return false;
+                if (utsavFest && m.festival !== utsavFest) return false;
+                if (utsavYear) {
+                    const itemYear = String(m.year || m.event_date || '');
+                    if (!itemYear.includes(utsavYear)) return false;
+                }
+                return true;
+            });
+            document.getElementById('utsav-grid').innerHTML = utsavItems.map(mediaCardHTML).join('') || '<p class="text-slate-400 text-sm">এই ফিল্টারে কোনো অনুষ্ঠান সূচি পাওয়া যায়নি।</p>';
         }
         async function loadSupabaseData() {
             if (!sb) return;
@@ -664,6 +814,7 @@
             document.getElementById('upcoming-date').textContent = upcomingUtsab.date;
             document.getElementById('upcoming-venue').textContent = upcomingUtsab.venue;
             document.getElementById('upcoming-img').src = upcomingUtsab.img;
+            syncUtsavFilterOptions();
             renderSlider(); renderAllSections(); if (isAdminAuthenticated) syncAdminUI();
         }
         function isRunningAsInstalledApp() { return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
