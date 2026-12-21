@@ -1,25 +1,25 @@
 {
-  "name": "সত্যধর্ম্ম / SATYADHARMA",
-  "short_name": "সত্যধর্ম্ম",
-  "description": "সত্যধর্ম্ম পবিত্র ডিজিটাল সংরক্ষণাগার / Satyadharma Digital Archive",
-  "start_url": "/?source=pwa",
-  "scope": "/",
-  "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#07090F",
-  "theme_color": "#07090F",
-  "icons": [
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2307090F'/%3E%3Ccircle cx='96' cy='96' r='74' fill='none' stroke='%23E2BA5A' stroke-width='6'/%3E%3Ctext x='96' y='116' text-anchor='middle' font-size='64' font-family='serif' fill='%23F3D78B'%3Eস%3C/text%3E%3C/svg%3E",
-      "sizes": "192x192",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='104' fill='%2307090F'/%3E%3Ccircle cx='256' cy='256' r='196' fill='none' stroke='%23E2BA5A' stroke-width='14'/%3E%3Ctext x='256' y='308' text-anchor='middle' font-size='172' font-family='serif' fill='%23F3D78B'%3Eস%3C/text%3E%3C/svg%3E",
-      "sizes": "512x512",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+"name": "সত্যধর্ম্ম / SATYADHARMA",
+"short_name": "সত্যধর্ম্ম",
+"description": "সত্যধর্ম্ম পবিত্র ডিজিটাল সংরক্ষণাগার / Satyadharma Digital Archive",
+"start_url": "/?source=pwa",
+"scope": "/",
+"display": "standalone",
+"orientation": "portrait-primary",
+"background_color": "#07090F",
+"theme_color": "#07090F",
+"icons": [
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='40' fill='%2307090F'/%3E%3Ccircle cx='96' cy='96' r='74' fill='none' stroke='%23E2BA5A' stroke-width='6'/%3E%3Ctext x='96' y='116' text-anchor='middle' font-size='64' font-family='serif' fill='%23F3D78B'%3Eস%3C/text%3E%3C/svg%3E",
+"sizes": "192x192",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+},
+{
+"src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='104' fill='%2307090F'/%3E%3Ccircle cx='256' cy='256' r='196' fill='none' stroke='%23E2BA5A' stroke-width='14'/%3E%3Ctext x='256' y='308' text-anchor='middle' font-size='172' font-family='serif' fill='%23F3D78B'%3Eস%3C/text%3E%3C/svg%3E",
+"sizes": "512x512",
+"type": "image/svg+xml",
+"purpose": "any maskable"
+}
+]
 }
