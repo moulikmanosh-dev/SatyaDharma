@@ -151,10 +151,10 @@
 
         <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 space-y-2">
             <nav id="top-nav-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar rounded-2xl bg-surface/80 border border-gold-400/15 p-1.5"></nav>
-            <div class="flex items-center gap-2 relative">
+            <div class="flex items-center gap-2 relative" role="search">
                 <div class="relative flex-1">
                     <i class="fa-solid fa-magnifying-glass text-gold-400/70 text-xs absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-                    <input id="search-input" type="search" oninput="renderAllSections()" placeholder="খুঁজুন (শিরোনাম, অনুষ্ঠান সূচি, উৎসব)..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-surface/85 border border-gold-400/20 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-400">
+                    <input id="search-input" name="archive_query" type="text" inputmode="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-form-type="other" oninput="renderAllSections()" placeholder="খুঁজুন (শিরোনাম, অনুষ্ঠান সূচি, উৎসব)..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-surface/85 border border-gold-400/20 text-xs sm:text-sm text-white placeholder:text-slate-500 focus:outline-none focus:border-gold-400">
                 </div>
                 <button type="button" onclick="toggleFilterPanel()" class="w-10 h-9 sm:h-10 rounded-xl bg-surface/85 hover:bg-gold-500/15 border border-gold-400/30 text-gold-300 flex items-center justify-center cursor-pointer">
                     <i class="fa-solid fa-sliders text-sm"></i>
@@ -344,7 +344,7 @@
         </div>
     </div>
 
-    <!-- ADMIN MODAL (Full Original Features + Logo Upload Restored) -->
+    <!-- ADMIN MODAL -->
     <div id="admin-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4">
         <div class="glass-card rounded-3xl max-w-3xl w-full max-h-[88vh] overflow-y-auto p-6 space-y-6 border-gold-400/40">
             <div class="flex items-center justify-between border-b border-gold-400/15 pb-3">
@@ -355,9 +355,9 @@
                 </div>
             </div>
             <div id="admin-login" class="space-y-3 py-4">
-                <input id="admin-email-input" type="email" placeholder="Admin Email" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/30 text-sm text-white">
+                <input id="admin-email-input" type="email" autocomplete="username" placeholder="Admin Email" class="w-full px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/30 text-sm text-white">
                 <div class="flex gap-2">
-                    <input id="admin-pin-input" type="password" placeholder="Password" class="flex-1 px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/30 text-sm text-white">
+                    <input id="admin-pin-input" type="password" autocomplete="current-password" placeholder="Password" class="flex-1 px-4 py-2.5 rounded-xl bg-obsidian border border-gold-400/30 text-sm text-white">
                     <button type="button" onclick="verifyAdminPin()" class="btn-gold px-5 py-2.5 rounded-xl text-sm font-bold cursor-pointer">Login</button>
                 </div>
                 <p id="admin-login-error" class="hidden text-xs text-rose-400"></p>
